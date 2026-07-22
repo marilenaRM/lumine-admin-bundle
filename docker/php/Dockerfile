@@ -33,4 +33,8 @@ COPY docker/php/php.ini /usr/local/etc/php/conf.d/app.ini
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
+# The bundle checkout is bind-mounted and owned by the host user, while the
+# container runs as root — tell Git to trust it so Composer/Flex git calls work.
+RUN git config --global --add safe.directory '*'
+
 WORKDIR /srv
