@@ -9,23 +9,21 @@ run() {
     docker compose exec -T php "$@"
 }
 
-run_at() {
-    workdir="$1"
-    shift
+TEST_DB="postgresql://app:app@db:5432/app_test?serverVersion=16&charset=utf8"
+CONSOLE="tests/Application/bin/console"
 
-    printf "\n\033[1;34m(cd %s) %s\033[0m\n" "$workdir" "$*"
-    docker compose exec -T --workdir "$workdir" php "$@"
-}
-
-run_at /srv composer validate
 run composer validate
-run_at /srv php app/vendor/bin/phpstan analyse --configuration phpstan.neon --memory-limit=512M
-run composer test
-run php bin/console lint:container
-run php bin/console lint:twig /srv/templates
-run php bin/console lint:twig templates
-run php bin/console lint:yaml --parse-tags /srv/config
-run php bin/console lint:yaml config
+
+run php -d memory_limit=2G vendor/bin/phpstan analyse --configuration phpstan.neon --memory-limit=2G
+
+# Prepare the test database schema, then run the PHPUnit suite.
+run sh -c "DATABASE_URL='$TEST_DB' $CONSOLE doctrine:database:create --if-not-exists --env=test"
+run sh -c "DATABASE_URL='$TEST_DB' $CONSOLE doctrine:schema:update --force --env=test"
+run vendor/bin/phpunit --configuration phpunit.xml.dist
+
+run php "$CONSOLE" lint:container
+run php "$CONSOLE" lint:twig templates
+run php "$CONSOLE" lint:yaml --parse-tags config
 
 # JS tests — run on host; skips gracefully if npm is absent.
 printf "\n\033[1;34mJS tests (Vitest)\033[0m\n"

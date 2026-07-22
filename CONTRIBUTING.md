@@ -10,12 +10,16 @@ No local PHP installation needed — everything runs in Docker.
 ## Setup
 
 ```bash
-git clone https://github.com/marilenaRM/admin-bundle.git
-cd admin-bundle
+git clone https://github.com/marilenaRM/lumine-admin-bundle.git
+cd lumine-admin-bundle
 make install
 ```
 
-App: **http://localhost:8081** — `admin@example.com` / `admin`
+`make install` builds the Docker image, installs Composer dependencies and
+downloads the importmap assets for the **self-contained test application** under
+`tests/Application/` — the bundle's suite runs without any external app. Looking
+for the running showcase (dashboards, CRUD, demo data)? It lives in the companion
+[demo application](https://github.com/marilenaRM/lumine-admin-app).
 
 ## Running validation
 
@@ -128,19 +132,22 @@ make tailwind
 ## Project structure
 
 ```
-src/           Bundle PHP source (auto-loaded via Composer path repo)
+src/           Bundle PHP source
 templates/     Twig templates
 assets/        Stimulus controllers (chart_controller.js)
 translations/  YAML, one file per locale (see "Translations" above)
 config/        services.yaml, routes.yaml
+recipe/        Symfony Flex recipe
 tests/
-├── Functional/   WebTestCase — full HTTP tests
-├── Component/    LiveComponent tests
-├── Unit/         Field, Action, Resource, Maker unit tests
-└── js/           Vitest unit tests for Stimulus controllers
-app/           Minimal Symfony 7 test application
+├── Functional/    WebTestCase — full HTTP tests
+├── Component/     LiveComponent tests
+├── Unit/          Field, Action, Resource, Maker unit tests
+├── Fixtures/      Test resources and Doctrine entities
+├── Application/   Self-contained Symfony test app (kernel, entities, config)
+└── js/            Vitest unit tests for Stimulus controllers
 docs/          Field and configuration reference
 examples/      Annotated usage examples
+website/       Astro documentation site
 ```
 
 ## Issue templates

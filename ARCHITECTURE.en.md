@@ -735,16 +735,19 @@ tests/
 ├── Fixtures/
 │   ├── Admin/                             # Test Resources (ProductResource, UserResource…)
 │   └── Entity/                            # Doctrine test entities (Product, User, Tag…)
-└── app/                                   # Embedded Symfony sandbox application for tests
-    ├── composer.json                      # Sandbox app dependencies
-    ├── compose.yaml                       # Docker (PHP + PostgreSQL)
-    └── …
+└── Application/                           # Self-contained Symfony test application (the suite runs with no external app)
+    ├── src/                               # Test kernel + copied entities/resources (Tests\Application namespace)
+    ├── config/                            # bundles.php, packages/*, security, services
+    ├── templates/ · translations/ · assets/ · importmap.php
+    └── bin/console
 ```
 
 Run the test suite:
 ```bash
-docker exec adminbundle-php-1 php /srv/app/bin/phpunit \
-  --configuration /srv/phpunit.xml.dist --testdox
+make test
+# or directly in the container:
+docker compose exec php vendor/bin/phpunit \
+  --configuration phpunit.xml.dist --testdox
 ```
 
 ---

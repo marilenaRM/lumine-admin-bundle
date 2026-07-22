@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-cd /srv/app
+cd /srv
 
 echo "▶ Installing PHP dependencies..."
 composer install --no-interaction

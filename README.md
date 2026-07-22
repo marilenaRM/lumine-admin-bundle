@@ -1,6 +1,6 @@
 # AdminBundle
 
-[![CI](https://github.com/marilenaRM/admin-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/marilenaRM/admin-bundle/actions/workflows/ci.yml)
+[![CI](https://github.com/marilenaRM/lumine-admin-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/marilenaRM/lumine-admin-bundle/actions/workflows/ci.yml)
 [![PHP](https://img.shields.io/badge/PHP-%3E%3D8.3-8892BF)](https://php.net)
 [![Symfony](https://img.shields.io/badge/Symfony-6.4%7C7.x-000000)](https://symfony.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -213,7 +213,7 @@ Optional:
 - [Custom page reference](docs/pages.md)
 - [Security reference](docs/security.md)
 - [Configuration reference](docs/configuration.md)
-- [Demo coverage matrix](docs/demo-coverage.md)
+- [Demo coverage matrix](https://github.com/marilenaRM/lumine-admin-app/blob/main/docs/demo-coverage.md) (in the demo app repo)
 - [Public API and BC policy](docs/public-api.md)
 - [Examples](examples/)
 - [CHANGELOG](CHANGELOG.md)

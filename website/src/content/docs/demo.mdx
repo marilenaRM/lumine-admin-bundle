@@ -11,13 +11,13 @@ Try LumineAdminBundle in a fully functional Symfony environment, directly in you
 
 Launch a cloud environment pre-configured with PHP 8.3, PostgreSQL 16, Nginx, and sample data.
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/marilenaRM/admin-bundle?quickstart=1)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/marilenaRM/lumine-admin-app?quickstart=1)
 
 <Aside type="tip">
 First launch builds the Docker image and loads fixtures (~2–3 min). When setup is complete, a notification appears in Codespaces — click it and navigate to `/admin`.
 </Aside>
 
-Once the notification appears, open the forwarded port 8080 and navigate to **`/admin`**.
+Once the notification appears, open the forwarded port 8081 and navigate to **`/admin`**.
 
 **Demo credentials:**
 
@@ -35,30 +35,29 @@ Once the notification appears, open the forwarded port 8080 and navigate to **`/
 
 <Steps>
 
-1. **Clone the repository**
+1. **Clone the demo app and the bundle side by side**
+
+   The demo consumes the bundle through a Composer path repository, so both
+   repositories must sit in the same parent directory:
 
    ```bash
-   git clone https://github.com/marilenaRM/admin-bundle.git
-   cd admin-bundle
+   git clone https://github.com/marilenaRM/lumine-admin-bundle.git
+   git clone https://github.com/marilenaRM/lumine-admin-app.git
+   cd lumine-admin-app
    ```
 
-2. **Start the stack and install dependencies**
+2. **Build and install**
 
    ```bash
-   docker compose up -d
-   docker compose exec php composer install --no-interaction
+   make install
    ```
 
-3. **Initialize the database**
+   Starts the Docker stack, installs dependencies, creates the database schema,
+   loads the demo fixtures and compiles Tailwind.
 
-   ```bash
-   docker compose exec php php bin/console doctrine:schema:update --force
-   docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
-   ```
+3. **Open the admin panel**
 
-4. **Open the admin panel**
-
-   → [http://localhost:8080/admin](http://localhost:8080/admin)
+   → [http://localhost:8081](http://localhost:8081)
 
    Login: `admin@example.com` / `admin`
 
@@ -79,5 +78,5 @@ Once the notification appears, open the forwarded port 8080 and navigate to **`/
 Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
 
 <Aside>
-The demo app source lives in the [`app/`](https://github.com/marilenaRM/admin-bundle/tree/main/app) directory. It is the same application used for the bundle's own test suite.
+The demo application lives in its own repository — [marilenaRM/lumine-admin-app](https://github.com/marilenaRM/lumine-admin-app) — and consumes the bundle through a Composer path repository. The bundle's own test suite is independent: it runs against a self-contained test application under [`tests/Application/`](https://github.com/marilenaRM/lumine-admin-bundle/tree/main/tests/Application).
 </Aside>

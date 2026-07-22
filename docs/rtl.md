@@ -19,7 +19,7 @@ Applications with a fully custom locale list only need to list the RTL ones they
 
 ## Audit methodology
 
-The audit scans `templates/**/*.twig` (bundle templates only; the demo app under `app/templates/` is out of scope for this ticket) for physical directional Tailwind utilities, one category at a time, with word-boundary regexes to exclude look-alikes such as `rounded-lg` (size) matching a naive `rounded-l*` pattern:
+The audit scans `templates/**/*.twig` (bundle templates only; the demo application, which lives in a separate repository, is out of scope) for physical directional Tailwind utilities, one category at a time, with word-boundary regexes to exclude look-alikes such as `rounded-lg` (size) matching a naive `rounded-l*` pattern:
 
 ```bash
 grep -rnoE '\bml-[0-9a-z\./%-]+' templates/ | wc -l   # etc. per category

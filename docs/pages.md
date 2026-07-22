@@ -268,6 +268,8 @@ Registering the mutating action through `#[AdminAction]` too, instead of a plain
 
 On successful submission the controller redirects (Post/Redirect/Get); on validation failure it re-renders the same template so the styled errors from `@LumineAdmin/form_theme.html.twig` stay visible.
 
-- `App\Form\ContactRequestType` (`app/src/Form/ContactRequestType.php`)
-- `App\Controller\ContactFormController` (`app/src/Controller/ContactFormController.php`)
-- `app/templates/admin/contact_form.html.twig`
+This example lives in the [demo application](https://github.com/marilenaRM/lumine-admin-app) repository:
+
+- `App\Form\ContactRequestType` (`src/Form/ContactRequestType.php`)
+- `App\Controller\ContactFormController` (`src/Controller/ContactFormController.php`)
+- `templates/admin/contact_form.html.twig`
