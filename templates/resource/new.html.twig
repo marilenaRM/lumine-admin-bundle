@@ -1,0 +1,81 @@
+{% extends '@LumineAdmin/layout.html.twig' %}
+
+{% block title %}{{ 'action.new'|trans({}, 'LumineAdminBundle') }} — {{ resource.label|trans }} — {{ admin.title }}{% endblock %}
+
+{% block page_showcase %}
+    {% if admin.showcase_features %}
+        {% include '@LumineAdmin/components/_page_showcase.html.twig' with { features: resource.getShowcasedFeatures() } only %}
+    {% endif %}
+{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ path('admin_dashboard') }}" class="hover:text-ink-700 dark:hover:text-ink-200">{{ admin.title }}</a>
+    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+    </svg>
+    <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}" class="hover:text-ink-700 dark:hover:text-ink-200">
+        {{ resource.label|trans }}
+    </a>
+    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+    </svg>
+    <span class="text-ink-700 dark:text-ink-200 font-medium">{{ 'action.new'|trans({}, 'LumineAdminBundle') }}</span>
+{% endblock %}
+
+{% block content %}
+    <div class="mb-6 flex items-center gap-4">
+        <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}"
+           class="inline-flex items-center gap-1.5 text-sm text-ink-500 dark:text-ink-400 hover:text-ink-700 dark:hover:text-ink-200 transition">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+            {{ 'action.back'|trans({}, 'LumineAdminBundle') }}
+        </a>
+        <h1 class="text-2xl font-semibold tracking-[var(--tracking-tight)] text-ink-900 dark:text-white">
+            {{ 'action.new'|trans({}, 'LumineAdminBundle') }} — {{ resource.label|trans }}
+        </h1>
+    </div>
+
+    <div class="mx-auto max-w-2xl">
+        <div class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)]">
+            {{ form_start(form, {attr: {class: 'divide-y divide-ink-100 dark:divide-ink-700', 'data-controller': 'lumine-reactive-form lumine-form-guard', 'data-lumine-reactive-form-compute-url-value': path('admin_reactive_compute'), 'data-lumine-reactive-form-resource-slug-value': resource.slug}}) }}
+
+            {{ form_errors(form) }}
+
+            <div class="space-y-5 p-6">
+                {% include '@LumineAdmin/components/_form_fields.html.twig' %}
+            </div>
+
+            <div class="flex items-center justify-end gap-3 px-6 py-4 bg-ink-50 dark:bg-ink-900/30 rounded-b-xl">
+                <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}"
+                   class="rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-4 py-2 text-sm font-medium text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-ink-700 transition">
+                    {{ 'action.cancel'|trans({}, 'LumineAdminBundle') }}
+                </a>
+                {% set formInvalid = form.vars.submitted and not form.vars.valid %}
+                <button type="submit" name="_redirect" value="list"
+                        data-lumine-form-guard-target="submit"
+                        {% if formInvalid %}disabled aria-disabled="true"{% endif %}
+                        class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    {{ 'action.create'|trans({}, 'LumineAdminBundle') }}
+                </button>
+                <button type="submit" name="_redirect" value="edit"
+                        data-lumine-form-guard-target="submit"
+                        {% if formInvalid %}disabled aria-disabled="true"{% endif %}
+                        class="rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-4 py-2 text-sm font-medium text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-ink-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    {{ 'action.save_and_continue'|trans({}, 'LumineAdminBundle') }}
+                </button>
+                <button type="submit" name="_redirect" value="new"
+                        data-lumine-form-guard-target="submit"
+                        {% if formInvalid %}disabled aria-disabled="true"{% endif %}
+                        class="rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-4 py-2 text-sm font-medium text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-ink-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    {{ 'action.save_and_new'|trans({}, 'LumineAdminBundle') }}
+                </button>
+            </div>
+
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,83 @@
+---
+title: Live Demo
+description: Try LumineAdminBundle in your browser with GitHub Codespaces — no local install required.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Try LumineAdminBundle in a fully functional Symfony environment, directly in your browser — no local install required.
+
+## Option 1 — GitHub Codespaces
+
+Launch a cloud environment pre-configured with PHP 8.3, PostgreSQL 16, Nginx, and sample data.
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/marilenaRM/admin-bundle?quickstart=1)
+
+<Aside type="tip">
+First launch builds the Docker image and loads fixtures (~2–3 min). When setup is complete, a notification appears in Codespaces — click it and navigate to `/admin`.
+</Aside>
+
+Once the notification appears, open the forwarded port 8080 and navigate to **`/admin`**.
+
+**Demo credentials:**
+
+| Email | Password | Role |
+|---|---|---|
+| `admin@example.com` | `admin` | Super Admin |
+| `hr@example.com` | `hr` | Admin + HR (demonstrates field-level permissions) |
+| `alice@example.com` | `password` | User (active) |
+| `bob@example.com` | `password` | User (active) |
+| `carol@example.com` | `password` | User (inactive — demonstrates boolean field) |
+
+**Sample dataset:** 24 products · 5 categories · 5 tags · 5 users · 23 orders · 24 articles · 15 employees — all dates relative to the load date, so dashboards always look current.
+
+## Option 2 — Local Docker
+
+<Steps>
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/marilenaRM/admin-bundle.git
+   cd admin-bundle
+   ```
+
+2. **Start the stack and install dependencies**
+
+   ```bash
+   docker compose up -d
+   docker compose exec php composer install --no-interaction
+   ```
+
+3. **Initialize the database**
+
+   ```bash
+   docker compose exec php php bin/console doctrine:schema:update --force
+   docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
+   ```
+
+4. **Open the admin panel**
+
+   → [http://localhost:8080/admin](http://localhost:8080/admin)
+
+   Login: `admin@example.com` / `admin`
+
+</Steps>
+
+## What to explore
+
+| Section | Features demonstrated |
+|---|---|
+| **Products** | List, search, column filters, ManyToOne relation, ManyToMany tags, boolean field, CSV export |
+| **Categories** | Simple CRUD, OneToMany reverse relation |
+| **Tags** | ManyToMany, used as relation field in Products |
+| **Users** | Boolean field, role display, field-level visibility |
+| **Employees** | Form tabs, table summary, field-level permissions (`setPermission()`) — log in as `hr@example.com` to see salary and hire date |
+| **Weather** | Custom non-Doctrine `DataProviderInterface` backed by the live Open-Meteo API, with cached responses (1h) and a deterministic offline fallback; neutral-query filtering/sorting/pagination in memory |
+| **Dashboard** | Stats cards, line chart, bar chart via Chart.js |
+
+Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+
+<Aside>
+The demo app source lives in the [`app/`](https://github.com/marilenaRM/admin-bundle/tree/main/app) directory. It is the same application used for the bundle's own test suite.
+</Aside>

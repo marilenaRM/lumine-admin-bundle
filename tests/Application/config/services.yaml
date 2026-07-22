@@ -1,0 +1,107 @@
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Application\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Entity/'
+            # Registered only in when@dev/when@prod below: if the service existed
+            # in test envs, autowiring would inject it into WeatherDataProvider's
+            # nullable $source despite the null default (type resolution wins),
+            # silently re-enabling live fetches in tests.
+            - '../src/Weather/OpenMeteoForecastSource.php'
+
+    Sensiolabs\LumineAdminBundle\Tests\Application\Admin\:
+        resource: '../src/Admin/'
+        autoconfigure: true
+        autowire: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Application\Weather\:
+        resource: '../src/Weather/'
+        exclude:
+            - '../src/Weather/OpenMeteoForecastSource.php'
+        autoconfigure: true
+        autowire: true
+
+    # Override the bundle default (DoctrineOrmDataProvider) with the composite
+    # WeatherDataProvider which handles WeatherForecast in-memory and delegates
+    # all other resources to DoctrineOrmDataProvider.
+    #
+    # Constraint: this is a single global alias — a per-resource DataProvider
+    # registry does not exist yet.
+    Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface:
+        alias: Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider
+        public: true
+
+    # symfony/asset-mapper is a dev-only dependency of the bundle, so TwigBundle
+    # does not register the importmap() Twig function (ContainerBuilder::willBeAvailable
+    # only wires it for a non-dev dependency). The bundle layout calls importmap('app'),
+    # so register the extension + runtime explicitly here (autoconfigure adds the
+    # twig.extension / twig.runtime tags).
+    Symfony\Bridge\Twig\Extension\ImportMapRuntime:
+        arguments: ['@asset_mapper.importmap.renderer']
+        tags: ['twig.runtime']
+    Symfony\Bridge\Twig\Extension\ImportMapExtension:
+        tags: ['twig.extension']
+
+    # symfony/expression-language is a dev-only dependency of the bundle, so
+    # SecurityExtension removes security.access.expression_voter (willBeAvailable).
+    # The test app exercises Expression-based field permissions (EmployeeResource
+    # hireDate/salary), so re-register the voter under distinct test.* ids — the
+    # security.* ids are removed, but a security.voter-tagged service under another
+    # id is still collected by the AddSecurityVotersPass.
+    test.security.expression_language:
+        class: Symfony\Component\Security\Core\Authorization\ExpressionLanguage
+        arguments: [null]
+        autowire: false
+        autoconfigure: false
+    test.security.access.expression_voter:
+        class: Symfony\Component\Security\Core\Authorization\Voter\ExpressionVoter
+        arguments:
+            - '@test.security.expression_language'
+            - '@security.authentication.trust_resolver'
+            - '@security.authorization_checker'
+            - '@?security.role_hierarchy'
+        autowire: false
+        autoconfigure: false
+        tags:
+            - { name: security.voter, priority: 245 }
+
+# Live Open-Meteo source wired in dev/prod only. Test environments (test,
+# test_no_events, test_impersonation) never compile these blocks, so
+# $source stays null there and WeatherDataProvider always falls back to the
+# deterministic generator — zero network calls in any test run.
+when@dev:
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        # $cache autowires to cache.app; only $client needs pinning to the
+        # scoped http_client defined in framework.yaml.
+        Sensiolabs\LumineAdminBundle\Tests\Application\Weather\OpenMeteoForecastSource:
+            arguments:
+                $client: '@open_meteo.client'
+
+        Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider:
+            arguments:
+                $source: '@Sensiolabs\LumineAdminBundle\Tests\Application\Weather\OpenMeteoForecastSource'
+
+when@prod:
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        Sensiolabs\LumineAdminBundle\Tests\Application\Weather\OpenMeteoForecastSource:
+            arguments:
+                $client: '@open_meteo.client'
+
+        Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider:
+            arguments:
+                $source: '@Sensiolabs\LumineAdminBundle\Tests\Application\Weather\OpenMeteoForecastSource'

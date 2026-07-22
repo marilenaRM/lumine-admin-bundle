@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.0/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache">
+    <php>
+        <ini name="error_reporting" value="-1"/>
+        <env name="APP_ENV" value="test" force="true"/>
+        <env name="KERNEL_CLASS" value="Sensiolabs\LumineAdminBundle\Tests\Application\Kernel"/>
+        <env name="DATABASE_URL" value="postgresql://app:app@db:5432/app_test?serverVersion=16&amp;charset=utf8" force="true"/>
+        <env name="SYMFONY_DEPRECATIONS_HELPER" value="weak"/>
+    </php>
+    <extensions>
+        <bootstrap class="Symfony\Bridge\PhpUnit\SymfonyExtension"/>
+    </extensions>
+    <testsuites>
+        <!--
+            Unit first: several functional tests boot the kernel, which installs
+            Symfony's debug ErrorHandler and leaves it registered. That handler
+            swallows the E_USER_DEPRECATED that NumberFieldTest::testSetMinIsDeprecated
+            asserts via expectUserDeprecationMessage(). Running unit tests before the
+            kernel-booting suites keeps that assertion reliable.
+        -->
+        <testsuite name="AdminBundle">
+            <directory>tests/Unit</directory>
+            <directory>tests/Functional</directory>
+            <directory>tests/Component</directory>
+            <directory>tests/Integration</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+        <exclude>
+            <file>src/LumineAdminBundle.php</file>
+            <directory>src/Maker</directory>
+        </exclude>
+    </source>
+    <coverage>
+        <report>
+            <html outputDirectory="var/coverage/html"/>
+            <clover outputFile="var/coverage/clover.xml"/>
+            <text outputFile="php://stdout" showUncoveredFiles="false"/>
+        </report>
+    </coverage>
+</phpunit>

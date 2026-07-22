@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+{% set text_direction = app.request.locale in admin.rtl_locales ? 'rtl' : 'ltr' %}
+<html lang="{{ app.request.locale }}" dir="{{ text_direction }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ admin.title }}{% endblock %}</title>
+    <script>
+        (function () {
+            var stored = localStorage.getItem('theme');
+            var defaultDark = {{ admin.dark_mode ? 'true' : 'false' }};
+            if (stored === 'dark' || (stored === null && defaultDark)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    <style>
+        :root {
+            {% set primaryFallbacks = {
+                50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc',
+                400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca',
+                800: '#3730a3', 900: '#312e81', 950: '#1e1b4b'
+            } %}
+            {% for shade, fallback in primaryFallbacks %}
+            --color-primary-{{ shade }}: var(--color-{{ admin.primary_color }}-{{ shade }}, {{ fallback }});
+            {% endfor %}
+        }
+    </style>
+    {% block stylesheets %}{% endblock %}
+    {{ importmap('app') }}
+</head>
+<body class="bg-ink-50 dark:bg-ink-950 font-sans text-ink-800 dark:text-ink-200 antialiased"
+      data-controller="lumine-modal-action lumine-confirm-modal lumine-layout lumine-modal-crud"
+      data-lumine-layout-transition-value="200"
+      data-lumine-layout-hidden-class="hidden"
+      data-lumine-layout-overlay-enter-class="transition ease-linear duration-200"
+      data-lumine-layout-overlay-enter-from-class="opacity-0"
+      data-lumine-layout-overlay-enter-to-class="opacity-100"
+      data-lumine-layout-overlay-leave-class="transition ease-linear duration-200"
+      data-lumine-layout-overlay-leave-from-class="opacity-100"
+      data-lumine-layout-overlay-leave-to-class="opacity-0"
+      data-lumine-layout-sidebar-open-class="translate-x-0"
+      data-lumine-layout-sidebar-closed-class="-translate-x-full rtl:translate-x-full"
+      data-lumine-layout-sidebar-transition-class="transition-transform duration-200 ease-in-out"
+      data-lumine-modal-action-centered-class="m-auto max-w-lg w-full rounded-xl"
+      data-lumine-modal-action-slide-over-class="fixed inset-y-0 end-0 w-full max-w-md h-full rounded-none m-0"
+      data-lumine-modal-action-enter-class="transition"
+      data-lumine-modal-action-enter-from-class="opacity-0 translate-y-4"
+      data-lumine-modal-action-enter-to-class="opacity-100 translate-y-0"
+      data-lumine-modal-action-leave-class="transition"
+      data-lumine-modal-action-leave-from-class="opacity-100 translate-y-0"
+      data-lumine-modal-action-leave-to-class="opacity-0 translate-y-4"
+      data-lumine-modal-crud-enter-class="transition"
+      data-lumine-modal-crud-enter-from-class="opacity-0 translate-y-4"
+      data-lumine-modal-crud-enter-to-class="opacity-100 translate-y-0"
+      data-lumine-modal-crud-leave-class="transition"
+      data-lumine-modal-crud-leave-from-class="opacity-100 translate-y-0"
+      data-lumine-modal-crud-leave-to-class="opacity-0 translate-y-4">
+
+    <div data-lumine-layout-target="overlay"
+         data-action="click->lumine-layout#closeSidebar"
+         class="hidden fixed inset-0 z-20 bg-ink-950/50 backdrop-blur-[2px] lg:hidden"
+         aria-hidden="true">
+    </div>
+
+    {% include '@LumineAdmin/components/sidebar.html.twig' %}
+
+    <div class="lg:ps-64 flex flex-col min-h-screen">
+
+        <header class="sticky top-0 z-10 flex h-16 items-center gap-4 border-b border-ink-200 dark:border-ink-800 bg-white/90 dark:bg-ink-900/90 backdrop-blur-sm px-4 sm:px-6">
+            <button data-action="click->lumine-layout#openSidebar"
+                    data-lumine-layout-target="openButton"
+                    aria-expanded="false"
+                    aria-controls="lumine-sidebar"
+                    class="text-ink-500 hover:text-ink-700 dark:text-ink-400 dark:hover:text-white lg:hidden">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+            </button>
+
+            <nav class="flex flex-1 items-center gap-2 text-sm text-ink-500 dark:text-ink-400">
+                {% block breadcrumb %}
+                    <a href="{{ path('admin_dashboard') }}" class="hover:text-ink-700 dark:hover:text-ink-200 transition-colors">
+                        {{ admin.title }}
+                    </a>
+                    {% if page is defined %}
+                        <span class="text-ink-300 dark:text-ink-600">/</span>
+                        <span class="font-medium text-ink-800 dark:text-ink-100">{{ page.title|trans }}</span>
+                    {% endif %}
+                {% endblock %}
+            </nav>
+
+            {% block header_actions %}{% endblock %}
+
+            {{ component('Admin:GlobalSearch') }}
+
+            {% include '@LumineAdmin/components/notifications_panel.html.twig' with {
+                notifications: lumine_notifications(),
+                unread_count: lumine_notifications_unread_count(),
+                mark_read_url: path('admin_notifications_mark_read'),
+                clear_url: path('admin_notifications_clear'),
+                csrf_token: csrf_token('lumine_admin_notifications'),
+            } only %}
+
+            {% if admin.locales|length > 1 %}
+                <form action="{{ path('admin_locale_switch') }}" method="post">
+                    <input type="hidden" name="_locale_token" value="{{ csrf_token('lumine_admin_locale_switch') }}">
+                    <input type="hidden" name="target" value="{{ app.request.requestUri }}">
+                    <label for="lumine-locale-switcher" class="sr-only">{{ 'language.switch'|trans({}, 'LumineAdminBundle') }}</label>
+                    <select id="lumine-locale-switcher"
+                            name="locale"
+                            onchange="this.form.submit()"
+                            class="rounded-lg border border-ink-200 bg-white px-2 py-1.5 text-sm text-ink-700 shadow-[var(--shadow-raised)] hover:bg-ink-50 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-ink-700 dark:bg-ink-800 dark:text-ink-100 dark:hover:bg-ink-700 transition-colors">
+                        {% set locale_labels = {
+                            en: 'language.english'|trans({}, 'LumineAdminBundle'),
+                            fr: 'language.french'|trans({}, 'LumineAdminBundle')
+                        } %}
+                        {% for locale in admin.locales %}
+                            <option value="{{ locale }}" {{ app.request.locale == locale ? 'selected' : '' }}>
+                                {{ locale_labels[locale]|default(locale|upper) }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+            {% endif %}
+
+            <button data-action="click->lumine-layout#toggleDarkMode"
+                    title="{{ 'theme.toggle'|trans({}, 'LumineAdminBundle') }}"
+                    class="rounded-lg p-2 text-ink-500 hover:bg-ink-100 hover:text-ink-700 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-white transition-colors">
+                <svg data-lumine-layout-target="moonIcon" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+                </svg>
+                <svg data-lumine-layout-target="sunIcon" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                </svg>
+            </button>
+        </header>
+
+        <main class="flex-1 p-4 sm:p-6 lg:p-8">
+            {% block page_showcase %}{% endblock %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    {% include '@LumineAdmin/components/confirm_delete_modal.html.twig' %}
+    {% include '@LumineAdmin/components/modal_action_modal.html.twig' %}
+    {% include '@LumineAdmin/components/modal_crud_modal.html.twig' %}
+    {% include '@LumineAdmin/components/inline_create_modal.html.twig' %}
+    {% include '@LumineAdmin/components/flash_messages.html.twig' %}
+
+</body>
+</html>

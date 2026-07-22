@@ -1,0 +1,67 @@
+{% from '@LumineAdmin/components/_section.html.twig' import field_row %}
+
+<div data-controller="lumine-wizard"
+     data-lumine-wizard-step-count-value="{{ stepsData|length }}"
+     data-lumine-wizard-storage-key-value="lumine-wizard-{{ wizardKey }}"
+     data-lumine-wizard-active-button-classes="border-primary-600 text-primary-700 dark:text-primary-400 dark:border-primary-400"
+     data-lumine-wizard-inactive-button-classes="border-transparent text-ink-500 dark:text-ink-400 hover:text-ink-700 dark:hover:text-ink-300 hover:border-ink-300 dark:hover:border-ink-500"
+     data-lumine-wizard-active-badge-classes="bg-primary-600 text-white"
+     data-lumine-wizard-inactive-badge-classes="bg-ink-200 dark:bg-ink-700 text-ink-500 dark:text-ink-400"
+     class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden">
+
+    {# Stepper header #}
+    <div class="flex border-b border-ink-200 dark:border-ink-700 overflow-x-auto">
+        {% for stepEntry in stepsData %}
+            <button type="button"
+                    id="lumine-wizard-{{ wizardKey }}-btn-{{ loop.index0 }}"
+                    aria-controls="lumine-wizard-{{ wizardKey }}-panel-{{ loop.index0 }}"
+                    data-lumine-wizard-target="button"
+                    data-action="click->lumine-wizard#goTo"
+                    class="relative flex items-center gap-2 shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed">
+                <span data-step-badge
+                      class="inline-flex items-center justify-center h-5 w-5 rounded-full text-xs font-bold">
+                    {{ loop.index }}
+                </span>
+                {{ stepEntry.step.getLabel()|trans }}
+            </button>
+        {% endfor %}
+    </div>
+
+    {# Step panels — all panels stay in the DOM for form submission; Stimulus manages visibility #}
+    {% for stepEntry in stepsData %}
+        <div data-lumine-wizard-target="panel"
+             id="lumine-wizard-{{ wizardKey }}-panel-{{ loop.index0 }}"
+             role="group"
+             aria-labelledby="lumine-wizard-{{ wizardKey }}-btn-{{ loop.index0 }}"
+             class="px-5 py-5 space-y-5">
+            {% for field in stepEntry.fields %}
+                {{ field_row(form[field.name]) }}
+            {% endfor %}
+        </div>
+    {% endfor %}
+
+    {# Navigation footer — prevBtn is wrapped in a div so justify-between keeps nextBtn right-aligned when prevBtn is hidden #}
+    <div class="flex items-center justify-between px-5 py-4 border-t border-ink-200 dark:border-ink-700">
+        <div>
+            <button type="button"
+                    data-lumine-wizard-target="prevBtn"
+                    data-action="click->lumine-wizard#goPrev"
+                    class="inline-flex items-center gap-2 rounded-lg border border-ink-300 dark:border-ink-600 bg-white dark:bg-ink-800 px-3 py-2 text-sm font-medium text-ink-700 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-700 transition">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                </svg>
+                {{ 'wizard.previous'|trans({}, 'LumineAdminBundle') }}
+            </button>
+        </div>
+        <button type="button"
+                data-lumine-wizard-target="nextBtn"
+                data-action="click->lumine-wizard#goNext"
+                class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700 transition">
+            {{ 'wizard.next'|trans({}, 'LumineAdminBundle') }}
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+            </svg>
+        </button>
+    </div>
+</div>
+

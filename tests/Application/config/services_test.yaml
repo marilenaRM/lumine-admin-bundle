@@ -1,0 +1,91 @@
+services:
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Pages\:
+        resource: '../../Fixtures/Admin/Pages/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Dashboards\:
+        resource: '../../Fixtures/Admin/Dashboards/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\BulkDelete\:
+        resource: '../../Fixtures/Admin/BulkDelete/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ImportExport\:
+        resource: '../../Fixtures/Admin/ImportExport/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ModalActions\:
+        resource: '../../Fixtures/Admin/ModalActions/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\RelationManagers\:
+        resource: '../../Fixtures/Admin/RelationManagers/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\GlobalSearch\InvalidFieldSearchResource:
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Pagination\:
+        resource: '../../Fixtures/Admin/Pagination/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Summaries\:
+        resource: '../../Fixtures/Admin/Summaries/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Showcase\:
+        resource: '../../Fixtures/Admin/Showcase/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\CodeNamedRecordResource:
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\TabScope\:
+        resource: '../../Fixtures/Admin/TabScope/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\InlineCreate\:
+        resource: '../../Fixtures/Admin/InlineCreate/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\InlineModal\:
+        resource: '../../Fixtures/Admin/InlineModal/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Grouping\GroupableArticleResource:
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\FormOptions\:
+        resource: '../../Fixtures/Admin/FormOptions/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ToggleableColumns\:
+        resource: '../../Fixtures/Admin/ToggleableColumns/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\FieldPermission\:
+        resource: '../../Fixtures/Admin/FieldPermission/'
+        autowire: true
+        autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Functional\TestCrudEventListener:
+        public: true
+        autoconfigure: true

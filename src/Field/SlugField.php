@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sensiolabs\LumineAdminBundle\Field;
+
+use Sensiolabs\LumineAdminBundle\Form\Type\SlugType;
+
+final class SlugField extends AbstractField
+{
+    private string $sourceField = '';
+
+    public function generatedFrom(string $sourceField): static
+    {
+        $this->sourceField = $sourceField;
+
+        return $this;
+    }
+
+    public function getFormType(): string
+    {
+        return SlugType::class;
+    }
+
+    public function getFormOptions(): array
+    {
+        return array_merge(parent::getFormOptions(), [
+            'source_field' => $this->sourceField,
+            'empty_data' => '',
+        ]);
+    }
+
+    public function renderValue(mixed $value): string
+    {
+        if ($value === null || $value === '') {
+            return '<span class="text-ink-400">—</span>';
+        }
+
+        $escaped = htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+        return '<code class="text-sm font-mono text-ink-600 dark:text-ink-300">' . $escaped . '</code>';
+    }
+}

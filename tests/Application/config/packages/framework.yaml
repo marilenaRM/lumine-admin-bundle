@@ -1,0 +1,31 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    # symfony/asset is a dev-only dependency of the bundle, so framework.assets
+    # is not auto-enabled here (ContainerBuilder::willBeAvailable ignores dev-only
+    # deps). The bundle layout uses asset(); enable it explicitly for the test app.
+    assets:
+        enabled: true
+    router:
+        utf8: true
+    session:
+        handler_id: null
+        cookie_secure: auto
+        cookie_samesite: lax
+        cookie_lifetime: 0
+    csrf_protection: true
+    property_access: true
+    enabled_locales: [en, fr]
+    set_locale_from_accept_language: true
+    http_client:
+        scoped_clients:
+            open_meteo.client:
+                base_uri: 'https://api.open-meteo.com/'
+                timeout: 5
+                max_duration: 10
+                headers: { 'User-Agent': 'LumineAdminBundle-demo (+https://github.com/marilenaRM/admin-bundle)' }
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

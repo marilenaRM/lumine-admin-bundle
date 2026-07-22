@@ -1,0 +1,23 @@
+# Docker
+.env.local
+
+# Coverage / cache
+/var/
+
+# Bundle dependencies (library — composer.lock not committed)
+/vendor/
+/composer.lock
+/.phpunit.cache/
+
+# Test application (tests/Application) runtime artifacts
+tests/Application/var/
+tests/Application/assets/vendor/
+tests/Application/public/uploads/images/*
+!tests/Application/public/uploads/images/.gitkeep
+
+# PHP
+*.cache
+phpunit.xml
+
+# JS
+node_modules/

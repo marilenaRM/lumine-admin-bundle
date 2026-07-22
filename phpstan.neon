@@ -1,0 +1,41 @@
+parameters:
+    level: 0
+    paths:
+        - src
+        - tests
+    excludePaths:
+        analyse:
+            # Fixture "test application" (copied harness code); autoloaded for
+            # symbol resolution but not analysed itself — keeps PHPStan fast.
+            - tests/Application
+    parallel:
+        processTimeout: 900.0
+    bootstrapFiles:
+        - vendor/autoload.php
+    tmpDir: var/phpstan
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # PhpSpreadsheet is an optional Composer suggestion used only for XLSX export.
+        -
+            identifier: class.notFound
+            path: src/Controller/AdminController.php
+
+        # VichUploaderBundle is detected at runtime when installed by the host app.
+        -
+            identifier: class.notFound
+            path: src/Field/FileField.php
+        -
+            identifier: class.notFound
+            path: src/Field/ImageField.php
+        -
+            identifier: class.notFound
+            path: src/Field/AvatarField.php
+
+        # symfony/mercure is an optional runtime integration (real-time updates);
+        # the subscriber and its test guard on class_exists()/markTestSkipped().
+        -
+            identifier: class.notFound
+            path: src/EventSubscriber/MercureResourceSubscriber.php
+        -
+            identifier: class.notFound
+            path: tests/Unit/EventSubscriber/MercureResourceSubscriberTest.php
