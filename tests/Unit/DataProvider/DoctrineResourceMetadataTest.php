@@ -29,6 +29,13 @@ final class DoctrineResourceMetadataTest extends TestCase
             isDevMode: true,
         );
 
+        // var-exporter 8+ (PHP 8.4 / Symfony 8) dropped the LazyGhost trait, so the
+        // ORM must use PHP 8.4 native lazy objects for its proxies. Guarded so the
+        // PHP 8.3 matrix (var-exporter 7, no such method on ORM 2) is unaffected.
+        if (\PHP_VERSION_ID >= 80400 && method_exists($config, 'enableNativeLazyObjects')) {
+            $config->enableNativeLazyObjects(true);
+        }
+
         $connection = \Doctrine\DBAL\DriverManager::getConnection(
             ['driver' => 'pdo_sqlite', 'memory' => true],
             $config,

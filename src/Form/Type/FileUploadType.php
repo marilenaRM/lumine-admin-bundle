@@ -145,7 +145,7 @@ class FileUploadType extends AbstractType
             $fileOptions['maxSize'] = $options['max_size'];
         }
 
-        return [new File($fileOptions)];
+        return [new File(...$fileOptions)];
     }
 
     private static function ensureUploadDirectory(string $absoluteDir): void
