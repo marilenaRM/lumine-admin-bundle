@@ -67,6 +67,33 @@ final class DataProviderRegistryPassTest extends TestCase
         self::assertSame('app.old_provider', (string) $fallbackArgument);
     }
 
+    public function testTaggedProviderWithInterfaceDefinitionReHomesItAsFallback(): void
+    {
+        $container = new ContainerBuilder();
+        // DataProviderInterface registered as a concrete definition under the
+        // interface id (not an alias): setAlias() below would erase it, so the
+        // pass must re-home it before capturing it as the fallback.
+        $container->register(DataProviderInterface::class, PassFixtureFallbackProvider::class);
+
+        $container->register('app.alpha_provider', PassFixtureAlphaProvider::class)
+            ->addTag(DataProviderRegistryPass::TAG, ['for' => PassFixtureAlphaDto::class]);
+
+        (new DataProviderRegistryPass())->process($container);
+
+        $alias = $container->getAlias(DataProviderInterface::class);
+        self::assertSame(DataProviderRegistry::class, (string) $alias);
+
+        self::assertTrue($container->hasDefinition('lumine_admin.data_provider.fallback'));
+        self::assertSame(
+            PassFixtureFallbackProvider::class,
+            $container->getDefinition('lumine_admin.data_provider.fallback')->getClass(),
+        );
+
+        $fallbackArgument = $container->getDefinition(DataProviderRegistry::class)->getArgument(1);
+        self::assertInstanceOf(Reference::class, $fallbackArgument);
+        self::assertSame('lumine_admin.data_provider.fallback', (string) $fallbackArgument);
+    }
+
     public function testTwoDifferentServicesTaggedForSameClassThrowsAmbiguousLogicException(): void
     {
         $container = new ContainerBuilder();
