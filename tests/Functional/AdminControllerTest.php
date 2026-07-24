@@ -2545,7 +2545,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($admin);
         $crawler = $this->client->request('GET', '/admin/order');
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('.badge-yellow svg');
+        $this->assertSelectorExists('[class~="bg-yellow-100"] svg');
     }
 
     public function testOrderResourceShowDisplaysRelationManager(): void

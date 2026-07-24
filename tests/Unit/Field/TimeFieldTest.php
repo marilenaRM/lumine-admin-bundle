@@ -63,7 +63,7 @@ final class TimeFieldTest extends TestCase
     {
         $html = TimeField::make('startTime')->badge()->renderValue(new \DateTimeImmutable('2024-06-15 14:30:00'));
 
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
         self::assertStringContainsString('14:30', $html);
     }
 }

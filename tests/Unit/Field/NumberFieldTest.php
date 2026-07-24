@@ -12,6 +12,8 @@ use Symfony\Component\Form\Extension\Core\Type\NumberType;
 
 final class NumberFieldTest extends TestCase
 {
+    use BadgeHtmlTrait;
+
     public function testGetFormType(): void
     {
         self::assertSame(NumberType::class, NumberField::make('price')->getFormType());
@@ -45,14 +47,14 @@ final class NumberFieldTest extends TestCase
     public function testBadgeModeRendersSpan(): void
     {
         $html = NumberField::make('priority')->badge()->renderValue(5);
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
         self::assertStringContainsString('5.00', $html);
     }
 
     public function testBadgeWithCallbackColor(): void
     {
         $html = NumberField::make('priority')->badge()->color(fn ($v) => $v > 5 ? 'red' : 'green')->renderValue(8);
-        self::assertSame('<span class="badge badge-red">8.00</span>', $html);
+        self::assertSame(self::badgeHtml('red', '8.00'), $html);
     }
 
     public function testSummaryConfiguration(): void

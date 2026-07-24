@@ -107,7 +107,7 @@ final class PercentFieldTest extends TestCase
     {
         $html = PercentField::make('discount')->badge()->renderValue(20);
 
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
         self::assertStringContainsString('20%', $html);
     }
 

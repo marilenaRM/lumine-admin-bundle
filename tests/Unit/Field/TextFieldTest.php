@@ -10,6 +10,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 final class TextFieldTest extends TestCase
 {
+    use BadgeHtmlTrait;
+
     public function testGetFormType(): void
     {
         self::assertSame(TextType::class, TextField::make('name')->getFormType());
@@ -27,12 +29,12 @@ final class TextFieldTest extends TestCase
     public function testBadgeModeRendersSpan(): void
     {
         $html = TextField::make('name')->badge()->renderValue('hello');
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
     }
 
     public function testBadgeCallbackOnTextField(): void
     {
         $html = TextField::make('name')->badge()->color(fn ($v) => 'red')->renderValue('x');
-        self::assertSame('<span class="badge badge-red">x</span>', $html);
+        self::assertSame(self::badgeHtml('red', 'x'), $html);
     }
 }
