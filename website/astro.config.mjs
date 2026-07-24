@@ -46,7 +46,10 @@ export default defineConfig({
                 },
                 {
                     label: 'Extending',
-                    link: '/extending/',
+                    items: [
+                        { label: 'Overview', link: '/extending/' },
+                        { label: 'Data Provider (ORM-agnostic)', link: '/data-provider/' },
+                    ],
                 },
                 {
                     label: 'Cookbook',
