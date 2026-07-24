@@ -104,6 +104,10 @@
                 {% endif %}
             </div>
         {% elseif 'lumine_repeater' in formField.vars.block_prefixes %}
+            {# An empty collection has no children, so Symfony never flags it as rendered
+               and form_end()/form_rest() would dump an orphan label + widget below the form.
+               Mark it rendered explicitly now that we render it by hand. #}
+            {% do formField.setRendered() %}
             <div>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-ink-700 dark:text-ink-300 mb-2'}}) }}
                 <div data-controller="lumine-repeater"
@@ -190,6 +194,9 @@
                 {% endif %}
             </div>
         {% elseif 'lumine_builder' in formField.vars.block_prefixes %}
+            {# Same empty-collection caveat as the repeater: flag it rendered so an empty
+               builder is not dumped again by form_end()/form_rest(). #}
+            {% do formField.setRendered() %}
             {% set _builderMeta = formField.vars.block_definitions_meta %}
             {% set _blockLabelMap = {} %}
             {% for def in _builderMeta %}
