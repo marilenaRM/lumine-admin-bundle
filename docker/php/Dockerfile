@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM php:8.3-fpm-alpine
+FROM php:8.4-fpm-alpine
 
 RUN --mount=type=cache,target=/var/cache/apk \
     apk add \
