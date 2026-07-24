@@ -247,7 +247,7 @@ The neutral path is not only for EM-less applications: a resource whose entity c
 - `matches(GenericDataQuery $query, object $record): bool` — evaluates the query's recorded expressions against one record. Simple comparisons and `AND`/`OR` composites are supported; association and collection criteria throw a `\LogicException` (they require a join semantics no in-memory evaluation can honour). Backed-enum record values are compared by their backing value.
 - `propertyName(string $field, string $alias): string` — strips the query alias from a criteria field path (`e.city` → `city`) to resolve the record property.
 
-The demo `WeatherDataProvider` is the reference consumer: it filters with `matches()`, then applies the query's sorts and pagination itself.
+The `WeatherDataProvider` in the bundle's test application (`tests/Application/src/Weather/`) is the reference consumer: it filters with `matches()`, then applies the query's sorts and pagination itself.
 
 To register a custom data provider, implement the interface and declare the service in `config/services.yaml`, explicitly aliasing `DataProviderInterface` to your implementation:
 

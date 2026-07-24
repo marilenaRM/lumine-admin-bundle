@@ -156,6 +156,7 @@ Open **`/admin`** — done.
 | Feature | Details |
 |---|---|
 | CRUD | Auto-generated list, create, edit, delete, show |
+| Data source | Doctrine entities by default, or any DTO / non-Doctrine class served through a custom `DataProviderInterface` (routed automatically per resource). See [DTO and non-Doctrine backends](docs/resources.md#dto-and-non-doctrine-backends) |
 | Live search | Debounced AJAX via Symfony UX LiveComponent |
 | Sorting, columns & pagination | Column sort, per-resource page size, resource-scoped toggleable column preferences |
 | Fields | TextField, EmailField, TextareaField, UrlField, TelephoneField, NumberField, MoneyField, PercentField, BooleanField, DateTimeField, ChoiceField, EnumField, RelationField, OneToManyField, CollectionField, FileField, ImageField, RichTextField, ColorField, PasswordField, TagsField, RangeField, SlugField, KeyValueField, HiddenField, IdField |

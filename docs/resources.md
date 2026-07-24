@@ -2,7 +2,18 @@
 
 For the public API and backward compatibility contract, see the [Public API and BC policy](public-api.md).
 
-Resources are the main extension point of LumineAdminBundle. A resource maps one Doctrine entity class to one admin section and declares the fields, actions, filters, permissions and optional workflows available for that entity.
+Resources are the main extension point of LumineAdminBundle. A resource maps one class (a Doctrine entity, or a plain DTO backed by a custom data provider) to one admin section and declares the fields, actions, filters, permissions and optional workflows available for that class.
+
+## Contents
+
+- [Resource Lifecycle](#resource-lifecycle)
+- [Live polling](#live-polling)
+- [Mercure Topics](#mercure-topics)
+- [Required Methods](#required-methods)
+- [Optional Hooks](#optional-hooks)
+- [Permissions](#permissions)
+- [Custom Data Queries](#custom-data-queries) — including [DTO and non-Doctrine backends](#dto-and-non-doctrine-backends)
+- [Soft Delete](#soft-delete)
 
 ## Resource Lifecycle
 
@@ -700,9 +711,18 @@ The list component and export currently assume a single Doctrine identifier fiel
 
 **Non-Doctrine backends:** if you register a custom `DataProviderInterface` implementation the bundle calls `findCollection(DataQueryInterface $query)` on your provider instead of `findDataCollection()`. You do not need to override `findDataCollection()` in that case. See [Data Provider](public-api.md#data-provider) for the registration contract.
 
-#### Custom Data Provider — DTO example
+#### DTO and non-Doctrine backends
 
-The demo application ships a `WeatherForecast` DTO resource without any Doctrine dependency. It fetches its forecasts from the live Open-Meteo API (`api.open-meteo.com/v1/forecast`, no API key) through a scoped HTTP client, caches the responses (`cache.app`, TTL 3600s) and falls back to a deterministic in-memory generator when the network is unavailable. It shows how to wire up a non-Doctrine data provider:
+An administered class does not have to be a Doctrine entity. Any plain object — a DTO backed by a remote API, an in-memory store or a file — works as long as a `DataProviderInterface` can serve it.
+
+The bundle's own test application (`tests/Application/`) ships a test-covered `WeatherForecast` DTO resource with no Doctrine dependency. It fetches its forecasts from the live Open-Meteo API (`api.open-meteo.com/v1/forecast`, no API key) through a scoped HTTP client, caches the responses (`cache.app`, TTL 3600s) and falls back to a deterministic in-memory generator when the network is unavailable. The reference sources to read are:
+
+- `tests/Application/src/Weather/WeatherForecast.php` — the DTO
+- `tests/Application/src/Weather/WeatherDataProvider.php` — the provider
+- `tests/Application/src/Admin/WeatherResource.php` — the resource
+- `tests/Functional/WeatherResourceTest.php`, `tests/Integration/WeatherDataProviderQueryTest.php`, `tests/Integration/WeatherDataProviderFallbackTest.php` — the coverage
+
+It wires up a non-Doctrine data provider in four steps:
 
 1. **DTO class** — a `readonly` PHP class (`WeatherForecast`) with typed constructor properties and `getId(): int`.
 2. **DataProvider** — `WeatherDataProvider` implements `DataProviderInterface`. It fetches 10 cities in one Open-Meteo request and maps WMO weather codes to `WeatherCondition`, caching the result for 1h and falling back to a deterministic generator on any failure. When it receives a neutral `GenericDataQuery` targeting `WeatherForecast`, it executes it in memory over those records: filtering through `InMemoryCriteriaEvaluator::matches()`, then sorting via the shared `InMemoryCriteriaEvaluator::sort()` and paginating from the query's recorded sorts and page. Every other query delegates to `DoctrineOrmDataProvider`.
