@@ -17,6 +17,7 @@
         "symfony/security-bundle": "^6.4|^7.0|^8.0",
         "symfony/validator": "^6.4|^7.0|^8.0",
         "symfony/ux-live-component": "^2.0",
+        "symfony/ux-icons": "^2.36",
         "doctrine/inflector": "^2.0"
     },
     "require-dev": {
@@ -36,15 +37,13 @@
         "symfony/maker-bundle": "^1.58",
         "symfony/phpunit-bridge": "^7.0",
         "symfony/property-access": "^6.4|^7.0|^8.0",
-        "symfony/ux-icons": "^2.36",
         "symfony/yaml": "^6.4|^7.0|^8.0",
         "symfonycasts/tailwind-bundle": "^0.12.0"
     },
     "suggest": {
         "doctrine/doctrine-bundle": "Required to use the built-in Doctrine ORM data provider.",
         "doctrine/orm": "Required to use the built-in Doctrine ORM data provider.",
-        "phpoffice/phpspreadsheet": "Required to enable Excel .xlsx exports.",
-        "symfony/ux-icons": "Required to render icons on badge fields configured via AbstractField::icons()."
+        "phpoffice/phpspreadsheet": "Required to enable Excel .xlsx exports."
     },
     "autoload": {
         "psr-4": {
