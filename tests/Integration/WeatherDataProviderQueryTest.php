@@ -7,11 +7,9 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Integration;
 use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherCondition;
 use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider;
 use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherForecast;
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
 use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
 use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
 
 /**
@@ -21,15 +19,16 @@ use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
  * InMemoryCriteriaEvaluator, exactly like the reference InMemoryDataProvider
  * (see CustomDataProviderTest::testProviderExecutesPlainGenericDataQueryFilterSortAndPagination).
  *
- * DoctrineOrmDataProvider is final and cannot be mocked, so a real instance
- * (backed by a stubbed EntityManagerInterface it never actually calls for
- * WeatherForecast queries) stands in for delegation targets.
+ * WeatherDataProvider no longer wraps a Doctrine delegation target (BKL-277):
+ * it is a standalone, per-resource provider routed to by DataProviderRegistry,
+ * so it only ever handles GenericDataQuery for WeatherForecast and guards
+ * against anything else with InvalidArgumentException.
  */
 final class WeatherDataProviderQueryTest extends TestCase
 {
     public function testFiltersSortsAndPaginatesThroughPlainGenericDataQuery(): void
     {
-        $provider = new WeatherDataProvider($this->realDoctrineProvider());
+        $provider = new WeatherDataProvider();
 
         $query = new GenericDataQuery(WeatherForecast::class);
         $query->where(new Comparison('e.city', Operator::Contains, 's'));
@@ -67,7 +66,7 @@ final class WeatherDataProviderQueryTest extends TestCase
 
     public function testDefaultPathWithNoSortReturnsUnsortedInsertionOrder(): void
     {
-        $provider = new WeatherDataProvider($this->realDoctrineProvider());
+        $provider = new WeatherDataProvider();
 
         $query = new GenericDataQuery(WeatherForecast::class);
 
@@ -88,7 +87,7 @@ final class WeatherDataProviderQueryTest extends TestCase
 
     public function testEnumEqualComparisonAsEmittedBySelectFilterMatchesOnlySameCondition(): void
     {
-        $provider = new WeatherDataProvider($this->realDoctrineProvider());
+        $provider = new WeatherDataProvider();
 
         // SelectFilter::apply() (non-multiple branch) sends the raw filter
         // value straight through as a Comparison(field, Operator::Equal,
@@ -123,39 +122,31 @@ final class WeatherDataProviderQueryTest extends TestCase
     }
 
     /**
-     * DoctrineOrmDataProvider is final and cannot be mocked with expects(),
-     * so delegation is proven via its own distinguishing behavior instead:
-     * DoctrineOrmDataProvider::findCollection()/countCollection() throw
-     * InvalidArgumentException for anything that is not a DoctrineDataQuery
-     * (see DoctrineOrmDataProvider.php). A GenericDataQuery for a class other
-     * than WeatherForecast must reach that guard — proving WeatherDataProvider
-     * routed it to the injected Doctrine provider instead of handling it
-     * in-memory (which would instead return an empty/zero result, never throw).
+     * WeatherDataProvider (BKL-277) no longer delegates to an injected Doctrine
+     * provider: it is a standalone, per-resource provider that only ever handles
+     * GenericDataQuery for WeatherForecast, guarding against anything else with
+     * InvalidArgumentException — resource classes it does not serve are routed
+     * elsewhere by DataProviderRegistry before ever reaching this provider.
      */
-    public function testGenericDataQueryForADifferentClassDelegatesToInjectedProvider(): void
+    public function testFindCollectionForADifferentClassThrowsInvalidArgumentException(): void
     {
-        $provider = new WeatherDataProvider($this->realDoctrineProvider());
+        $provider = new WeatherDataProvider();
         $query = new GenericDataQuery(\stdClass::class);
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage(DoctrineOrmDataProvider::class);
+        $this->expectExceptionMessage(WeatherDataProvider::class);
 
         $provider->findCollection($query);
     }
 
-    public function testCountCollectionForADifferentClassDelegatesToInjectedProvider(): void
+    public function testCountCollectionForADifferentClassThrowsInvalidArgumentException(): void
     {
-        $provider = new WeatherDataProvider($this->realDoctrineProvider());
+        $provider = new WeatherDataProvider();
         $query = new GenericDataQuery(\stdClass::class);
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage(DoctrineOrmDataProvider::class);
+        $this->expectExceptionMessage(WeatherDataProvider::class);
 
         $provider->countCollection($query);
-    }
-
-    private function realDoctrineProvider(): DoctrineOrmDataProvider
-    {
-        return new DoctrineOrmDataProvider($this->createStub(EntityManagerInterface::class));
     }
 }

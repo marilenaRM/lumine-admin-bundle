@@ -14,8 +14,10 @@ use Sensiolabs\LumineAdminBundle\Controller\InlineCreateController;
 use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
 use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderRegistry;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
 use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
-use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\DataProviderPass;
+use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\DataProviderRegistryPass;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\LumineAdminBundle;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver;
@@ -60,37 +62,55 @@ final class CustomDataProviderTest extends TestCase
 
         self::assertTrue($container->hasAlias(DataProviderInterface::class));
         self::assertSame(InMemoryDataProvider::class, (string) $container->getAlias(DataProviderInterface::class));
+        self::assertFalse($container->hasDefinition(DataProviderRegistry::class), 'Without any tagged provider the registry must not be interposed.');
     }
 
     /**
-     * Proves that DataProviderPass accepts a custom provider when it is the only
+     * Proves that DataProviderRegistryPass accepts a custom provider when it is the only
      * DataProviderInterface implementation registered — simulating the "Doctrine absent"
      * scenario without manipulating class_exists.
      */
-    public function testDataProviderPassAcceptsCustomProviderWithoutDoctrine(): void
+    public function testDataProviderRegistryPassAcceptsCustomProviderWithoutDoctrine(): void
     {
         $container = new ContainerBuilder();
         $container->register(InMemoryDataProvider::class)->setSynthetic(true)->setPublic(true);
         $container->setAlias(DataProviderInterface::class, InMemoryDataProvider::class)->setPublic(true);
 
-        // Must NOT throw — a custom provider satisfies the DataProviderPass guard
-        (new DataProviderPass())->process($container);
+        // Must NOT throw — a custom provider satisfies the DataProviderRegistryPass guard
+        (new DataProviderRegistryPass())->process($container);
 
         $this->addToAssertionCount(1);
     }
 
     /**
-     * Proves DataProviderPass throws a clear LogicException when no
+     * Proves DataProviderRegistryPass throws a clear LogicException when no
      * DataProviderInterface implementation is registered.
      */
-    public function testDataProviderPassThrowsWhenNoImplementationRegistered(): void
+    public function testDataProviderRegistryPassThrowsWhenNoImplementationRegistered(): void
     {
         $container = new ContainerBuilder();
 
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('No DataProviderInterface implementation found');
 
-        (new DataProviderPass())->process($container);
+        (new DataProviderRegistryPass())->process($container);
+    }
+
+    /**
+     * Default-Doctrine BC proof: when the test app's real bundle loading resolves
+     * DataProviderInterface to DoctrineOrmDataProvider (no tagged provider anywhere),
+     * DataProviderRegistryPass must leave that alias untouched and never register
+     * DataProviderRegistry — the mono-provider path stays a pure no-op guard.
+     */
+    public function testDataProviderRegistryPassLeavesDefaultDoctrineAliasUntouched(): void
+    {
+        $container = $this->loadBundle();
+
+        (new DataProviderRegistryPass())->process($container);
+
+        self::assertSame([], $container->findTaggedServiceIds(DataProviderRegistryPass::TAG));
+        self::assertTrue($container->hasAlias(DataProviderInterface::class));
+        self::assertSame(DoctrineOrmDataProvider::class, (string) $container->getAlias(DataProviderInterface::class));
     }
 
     /**
