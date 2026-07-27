@@ -1,0 +1,220 @@
+---
+title: Data Provider
+description: ORM-agnostic data access — serve admin resources from any persistence layer, not just Doctrine ORM.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+The **data provider** layer decouples the admin bundle from any specific persistence
+mechanism. Every read and write a resource performs (list, detail, create, edit, delete,
+export, import) goes through a single `DataProviderInterface`, so a resource can be backed
+by a remote API, an in-memory store, or a non-Doctrine ORM without changing any admin code.
+
+The default implementation, `DoctrineOrmDataProvider`, is registered automatically when
+`doctrine/orm` is installed. You only touch this layer when a resource is not a Doctrine
+entity, or when the whole application runs without Doctrine ORM.
+
+## `DataProviderInterface`
+
+`Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface` is the primary
+extension point. Seven methods cover the full lifecycle:
+
+```php
+public function findCollection(DataQueryInterface $query): iterable;   // list rows (paginated)
+public function countCollection(DataQueryInterface $query): int;       // total, ignoring pagination
+public function findOne(string $resourceClass, mixed $id): ?object;    // single record, or null
+public function persist(object $record): void;                         // stage an insert/update
+public function remove(object $record): void;                          // stage a delete
+public function flush(): void;                                         // commit staged writes
+public function getResourceMetadata(string $resourceClass): ResourceMetadataInterface;
+```
+
+`getResourceMetadata()` returns schema introspection (field names, identifiers,
+associations) so ORM-agnostic consumers (list search, global search, relation
+autocomplete) can validate user-supplied field names without Doctrine's `ClassMetadata`.
+
+<Aside type="caution" title="Don't forget getResourceMetadata()">
+All seven methods are mandatory. It is the one most easily missed when hand-rolling a
+provider: search and autocomplete call it to build their field allowlists.
+</Aside>
+
+## The neutral query
+
+For non-Doctrine resources the bundle hands your provider a `GenericDataQuery`: a plain
+data carrier that accumulates criteria expressions, sort directives and pagination
+(`getExpressions()`, `getSorts()`, `getPage()`, `getItemsPerPage()`) with no query engine
+attached. Your provider executes it against its own storage.
+
+`InMemoryCriteriaEvaluator` does that execution for you against plain PHP objects, so a
+custom provider rarely has to read the query structure by hand. Three static helpers:
+
+```php
+InMemoryCriteriaEvaluator::matches(GenericDataQuery $query, object $record): bool
+InMemoryCriteriaEvaluator::sort(GenericDataQuery $query, array $records): array
+InMemoryCriteriaEvaluator::propertyName(string $field, string $alias): string
+```
+
+`matches()` evaluates the recorded criteria against one record (simple comparisons and
+`AND`/`OR` composites; backed enums compare by their backing value). `sort()` applies the
+recorded ordering as a stable multi-key sort. Association and collection criteria throw a
+`\LogicException`: they need join semantics no in-memory pass can honour.
+
+## Registering a provider
+
+Implement the interface and alias `DataProviderInterface` to your service in
+`config/services.yaml`. The alias **must be public**:
+
+```yaml
+# config/services.yaml
+services:
+    App\Admin\ApiDataProvider:
+        autowire: true
+
+    Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface:
+        alias: App\Admin\ApiDataProvider
+        public: true
+```
+
+<Aside type="note" title="One provider, all resources">
+The alias is global: a per-resource provider registry does not exist yet. When
+`doctrine/orm` is installed, inject `DoctrineOrmDataProvider` and delegate every resource
+you don't handle yourself, so the Doctrine-backed resources keep working (see below).
+</Aside>
+
+## Worked example: a composite provider
+
+This is the pattern the [live demo](/lumine-admin-bundle/demo/) uses for its `Weather`
+resource: a DTO served entirely from memory, with everything else delegated to Doctrine.
+
+```php
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
+use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator;
+use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
+
+final class WeatherDataProvider implements DataProviderInterface
+{
+    public function __construct(
+        private readonly DoctrineOrmDataProvider $doctrineProvider,
+    ) {
+    }
+
+    public function findCollection(DataQueryInterface $query): iterable
+    {
+        if ($query instanceof GenericDataQuery && $query->getResourceClass() === WeatherForecast::class) {
+            $matched = array_values(array_filter(
+                $this->loadForecasts(),
+                static fn (WeatherForecast $f): bool => InMemoryCriteriaEvaluator::matches($query, $f),
+            ));
+            $sorted = InMemoryCriteriaEvaluator::sort($query, $matched);
+
+            $offset = ($query->getPage() - 1) * $query->getItemsPerPage();
+
+            return array_slice($sorted, $offset, $query->getItemsPerPage());
+        }
+
+        return $this->doctrineProvider->findCollection($query);
+    }
+
+    public function countCollection(DataQueryInterface $query): int
+    {
+        if ($query instanceof GenericDataQuery && $query->getResourceClass() === WeatherForecast::class) {
+            return count(array_filter(
+                $this->loadForecasts(),
+                static fn (WeatherForecast $f): bool => InMemoryCriteriaEvaluator::matches($query, $f),
+            ));
+        }
+
+        return $this->doctrineProvider->countCollection($query);
+    }
+
+    public function findOne(string $resourceClass, mixed $id): ?object
+    {
+        if ($resourceClass === WeatherForecast::class) {
+            foreach ($this->loadForecasts() as $forecast) {
+                if ($forecast->id === (int) $id) {
+                    return $forecast;
+                }
+            }
+
+            return null;
+        }
+
+        return $this->doctrineProvider->findOne($resourceClass, $id);
+    }
+
+    public function persist(object $record): void
+    {
+        // handle WeatherForecast yourself, or delegate:
+        $this->doctrineProvider->persist($record);
+    }
+
+    public function remove(object $record): void
+    {
+        $this->doctrineProvider->remove($record);
+    }
+
+    public function flush(): void
+    {
+        $this->doctrineProvider->flush();
+    }
+
+    public function getResourceMetadata(string $resourceClass): ResourceMetadataInterface
+    {
+        if ($resourceClass === WeatherForecast::class) {
+            return new class () implements ResourceMetadataInterface {
+                public function getFieldNames(): array { return ['id', 'city', 'country', 'date', 'minTemp', 'maxTemp']; }
+                public function getIdentifierFieldNames(): array { return ['id']; }
+                public function isAssociation(string $field): bool { return false; }
+                public function getAssociationTargetClass(string $field): string
+                {
+                    throw new \InvalidArgumentException(sprintf('Field "%s" is not an association.', $field));
+                }
+                public function isNullable(string $field): bool { return false; }
+                public function isTextSearchable(string $field): bool { return \in_array($field, ['city', 'country'], true); }
+            };
+        }
+
+        return $this->doctrineProvider->getResourceMetadata($resourceClass);
+    }
+}
+```
+
+`isTextSearchable()` guards search: only `city`/`country` are plain text, so the list's
+search box never runs a `LIKE` against the numeric or enum fields and silently returns
+nothing.
+
+## Doctrine vs. ORM-agnostic operations
+
+The container compiles and boots **without** `doctrine/orm`; `EntityManagerInterface` is
+treated as an optional dependency. Two tiers of behaviour result.
+
+Fully ORM-agnostic (work through `DataProviderInterface` alone):
+
+- Create, edit, delete (`persist`/`remove`/`flush`)
+- The show/detail page (`findOne`)
+- The navigation sidebar
+- The **list** page — search, sort, filters and pagination, through a neutral `GenericDataQuery`
+- CSV/XLSX **export** and CSV **import**
+- The **global-search** field and **relation autocomplete** (field names validated via `ResourceMetadataInterface`)
+
+Require `doctrine/orm` (degrade gracefully when absent):
+
+- Replicate, relation managers, and dashboard/table widgets aggregate through Doctrine: they respond `501` or render unresolved rather than fatally.
+- The list's summary row and per-tab badge counts are Doctrine SQL aggregates; they render empty. The list rows themselves stay agnostic.
+- On the agnostic path, table tabs (a Doctrine `QueryBuilder` callback) and relation (dotted-field) filters/sorts need a join and are unsupported. Simple scalar criteria work.
+
+<Aside type="tip" title="Not only for Doctrine-less apps">
+Even with `doctrine/orm` installed, a resource whose entity class is not Doctrine-mapped
+(a plain DTO) is routed through the neutral path automatically; the routing is decided per
+resource via `ClassMetadataFactory::isTransient()`. Mapped entities keep the Doctrine path
+unchanged, transient classes get the agnostic path, with the same graceful degradations
+(adjacent-record navigation, summary row and tab badges disabled).
+</Aside>
+
+## See also
+
+- [Live Demo — the `Weather` resource](/lumine-admin-bundle/demo/) — a working non-Doctrine provider backed by the Open-Meteo API
+- [Extending](/lumine-admin-bundle/extending/) — `findDataCollection()` / `findDataItem()` overrides on the Doctrine path
