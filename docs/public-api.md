@@ -247,16 +247,18 @@ The neutral path is not only for EM-less applications: a resource whose entity c
 - `matches(GenericDataQuery $query, object $record): bool` — evaluates the query's recorded expressions against one record. Simple comparisons and `AND`/`OR` composites are supported; association and collection criteria throw a `\LogicException` (they require a join semantics no in-memory evaluation can honour). Backed-enum record values are compared by their backing value.
 - `propertyName(string $field, string $alias): string` — strips the query alias from a criteria field path (`e.city` → `city`) to resolve the record property.
 
-The `WeatherDataProvider` in the bundle's test application (`tests/Application/src/Weather/`) is the reference consumer: it filters with `matches()`, then applies the query's sorts and pagination itself.
+The demo `WeatherDataProvider` is the reference consumer: it filters with `matches()`, then applies the query's sorts and pagination itself. It is registered via `#[AsDataProvider(WeatherForecast::class)]` and no longer delegates to Doctrine for any resource class.
 
-To register a custom data provider, implement the interface and declare the service in `config/services.yaml`, explicitly aliasing `DataProviderInterface` to your implementation:
+To register a custom data provider, implement the interface and declare the service for the resource class(es) it serves with the `#[AsDataProvider]` attribute:
 
 ```php
 namespace App\Admin;
 
+use Sensiolabs\LumineAdminBundle\Attribute\AsDataProvider;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
 
+#[AsDataProvider(Report::class)]
 final class MyDataProvider implements DataProviderInterface
 {
     public function findCollection(DataQueryInterface $query): iterable
@@ -282,18 +284,42 @@ final class MyDataProvider implements DataProviderInterface
 }
 ```
 
+`App\Admin\MyDataProvider` only needs to be autowired/autoconfigured as a service; with autoconfiguration enabled (the Symfony default), the attribute alone applies the `lumine_admin.data_provider` tag — no YAML is required. The equivalent manual tag, for applications that declare services explicitly, is:
+
 ```yaml
 # config/services.yaml
 services:
     App\Admin\MyDataProvider:
         autowire: true
-
-    Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface:
-        alias: App\Admin\MyDataProvider
-        public: true
+        tags:
+            - { name: lumine_admin.data_provider, for: App\Admin\Report }
 ```
 
-The bundle's `DataProviderPass` compiler pass verifies that an alias or definition for `DataProviderInterface` exists at container compile time and throws a `\LogicException` if none is found.
+`#[AsDataProvider]` is repeatable and variadic: stack the attribute or pass several class-strings to one instance to register the same provider for multiple resource classes, e.g. `#[AsDataProvider(Report::class, Invoice::class)]`.
+
+#### Per-resource routing and fallback
+
+When at least one service carries the `lumine_admin.data_provider` tag, the bundle builds `Sensiolabs\LumineAdminBundle\DataProvider\DataProviderRegistry` and aliases `DataProviderInterface` to it, so the ~8 existing consumers keep injecting `DataProviderInterface` unchanged. The registry routes each call by an **exact class match** on the resource class FQCN — there is no hierarchy walk, so a provider tagged for a parent class is never used for a subclass:
+
+- `findCollection()` and `countCollection()` route via `DataQueryInterface::getResourceClass()`.
+- `findOne()` and `getResourceMetadata()` route via the `$resourceClass` argument.
+- `persist()` and `remove()` route via `$record::class`.
+
+A resource class with no tagged provider falls back to the **fallback provider**: whatever `DataProviderInterface` resolved to before the registry was interposed (`DoctrineOrmDataProvider` by default, or your own alias override). If a class has neither a tagged provider nor a fallback, the registry throws a runtime `\LogicException` naming the class — a fully tag-driven application (every resource DTO-backed, no Doctrine involved) is a legitimate setup, so this is only an error at the point an unregistered class is actually routed, not at compile time.
+
+#### `flush()` semantics
+
+`DataProviderRegistry::flush()` flushes every provider that received a `persist()`/`remove()` call since the last `flush()` (the **dirty set**), plus the fallback provider **unconditionally**, even when it received no write in that flush cycle. Tagged providers that are not dirty are never flushed.
+
+The unconditional fallback flush exists because several bundle code paths call `flush()` without a prior `persist()`/`remove()` and rely on the underlying ORM's own change tracking — for example the edit submit flow and reorder actions detect in-place property changes through Doctrine's unit of work rather than an explicit `persist()`. If `flush()` only flushed the dirty set, those paths would never reach the fallback provider and Doctrine edits would silently no-op in a multi-provider application.
+
+#### Compile-time guarantees
+
+The bundle's `DataProviderRegistryPass` compiler pass builds the registry described above and enforces it at container compile time:
+
+- Two different services tagged for the same resource class raise a `\LogicException` (ambiguous registration).
+- A service tagged `lumine_admin.data_provider` without a `for` attribute raises a `\LogicException`.
+- With **zero** tagged services, the pass changes nothing: no registry is built, no alias is touched, and the existing single-alias `DataProviderInterface` target (`DoctrineOrmDataProvider` by default, or an application override such as `DataProviderInterface: { alias: App\MyProvider }`) is used exactly as before. This is the historical, fully backward-compatible path — the same `\LogicException` as before is still raised if no alias or definition for `DataProviderInterface` exists at all.
 
 ### `DataQueryInterface`
 

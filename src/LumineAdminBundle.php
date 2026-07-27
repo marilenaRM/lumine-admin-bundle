@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle;
 
+use Sensiolabs\LumineAdminBundle\Attribute\AsDataProvider;
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
 use Sensiolabs\LumineAdminBundle\DataCollector\AdminDataCollector;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\AdminActionPass;
-use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\DataProviderPass;
+use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\DataProviderRegistryPass;
 use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -42,7 +44,16 @@ class LumineAdminBundle extends AbstractBundle
         $container->registerForAutoconfiguration(WidgetInterface::class)
             ->addTag('lumine_admin.widget');
 
-        $container->addCompilerPass(new DataProviderPass());
+        $container->registerAttributeForAutoconfiguration(
+            AsDataProvider::class,
+            static function (ChildDefinition $definition, AsDataProvider $attribute): void {
+                foreach ($attribute->classes as $resourceClass) {
+                    $definition->addTag(DataProviderRegistryPass::TAG, ['for' => $resourceClass]);
+                }
+            },
+        );
+
+        $container->addCompilerPass(new DataProviderRegistryPass());
         $container->addCompilerPass(new AdminActionPass());
     }
 

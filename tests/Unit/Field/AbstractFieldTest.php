@@ -13,6 +13,8 @@ use Symfony\UX\Icons\IconRendererInterface;
 
 final class AbstractFieldTest extends TestCase
 {
+    use BadgeHtmlTrait;
+
     public function testGetName(): void
     {
         $field = TextField::make('firstName');
@@ -216,25 +218,25 @@ final class AbstractFieldTest extends TestCase
     public function testRenderValueWithBadgeDefaultColorGray(): void
     {
         $html = TextField::make('name')->badge()->renderValue('hello');
-        self::assertSame('<span class="badge badge-gray">hello</span>', $html);
+        self::assertSame(self::badgeHtml('gray', 'hello'), $html);
     }
 
     public function testRenderValueWithBadgeStaticColorMap(): void
     {
         $html = TextField::make('name')->badge()->colors(['active' => 'green'])->renderValue('active');
-        self::assertSame('<span class="badge badge-green">active</span>', $html);
+        self::assertSame(self::badgeHtml('green', 'active'), $html);
     }
 
     public function testRenderValueWithBadgeCallbackColor(): void
     {
         $html = TextField::make('name')->badge()->color(fn ($v) => 'red')->renderValue('error');
-        self::assertSame('<span class="badge badge-red">error</span>', $html);
+        self::assertSame(self::badgeHtml('red', 'error'), $html);
     }
 
     public function testBadgeColorFallsBackToGrayOnUnknownColor(): void
     {
         $html = TextField::make('name')->badge()->colors(['foo' => 'unknown-color'])->renderValue('foo');
-        self::assertSame('<span class="badge badge-gray">foo</span>', $html);
+        self::assertSame(self::badgeHtml('gray', 'foo'), $html);
     }
 
     public function testBadgeNullAlwaysReturnsDash(): void
@@ -246,21 +248,21 @@ final class AbstractFieldTest extends TestCase
     public function testBadgeEscapesXssInLabel(): void
     {
         $html = TextField::make('name')->badge()->renderValue('<script>alert(1)</script>');
-        self::assertSame('<span class="badge badge-gray">&lt;script&gt;alert(1)&lt;/script&gt;</span>', $html);
+        self::assertSame(self::badgeHtml('gray', '&lt;script&gt;alert(1)&lt;/script&gt;'), $html);
     }
 
     public function testColorsAutoEnablesBadgeMode(): void
     {
         $field = TextField::make('name')->colors(['active' => 'green']);
         self::assertTrue($field->isBadge());
-        self::assertSame('<span class="badge badge-green">active</span>', $field->renderValue('active'));
+        self::assertSame(self::badgeHtml('green', 'active'), $field->renderValue('active'));
     }
 
     public function testColorAutoEnablesBadgeMode(): void
     {
         $field = TextField::make('name')->color(fn ($v) => 'blue');
         self::assertTrue($field->isBadge());
-        self::assertStringContainsString('badge-blue', $field->renderValue('x'));
+        self::assertStringContainsString('bg-blue-100', $field->renderValue('x'));
     }
 
     public function testColorsAfterColorThrowsLogicException(): void
@@ -290,7 +292,7 @@ final class AbstractFieldTest extends TestCase
     public function testRenderValueWithoutIconRendererIgnoresIconMapping(): void
     {
         $html = TextField::make('name')->badge()->icons(['active' => 'tabler:check'])->renderValue('active');
-        self::assertSame('<span class="badge badge-gray">active</span>', $html);
+        self::assertSame(self::badgeHtml('gray', 'active'), $html);
     }
 
     public function testRenderValueWithIconRendererInjectsMatchingIcon(): void
@@ -309,7 +311,7 @@ final class AbstractFieldTest extends TestCase
             ->renderValue('active');
 
         self::assertSame(
-            '<span class="badge badge-green"><svg data-icon="tabler:check"></svg>active</span>',
+            self::badgeHtml('green', '<svg data-icon="tabler:check"></svg>active'),
             $html,
         );
     }
@@ -325,7 +327,7 @@ final class AbstractFieldTest extends TestCase
             ->withIconRenderer($iconRenderer)
             ->renderValue('inactive');
 
-        self::assertSame('<span class="badge badge-gray">inactive</span>', $html);
+        self::assertSame(self::badgeHtml('gray', 'inactive'), $html);
     }
 
     public function testWithIconRendererReturnsSelf(): void

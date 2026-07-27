@@ -63,7 +63,7 @@ final class DateFieldTest extends TestCase
     {
         $html = DateField::make('birthDate')->badge()->renderValue(new \DateTimeImmutable('2024-06-15'));
 
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
         self::assertStringContainsString('15/06/2024', $html);
     }
 

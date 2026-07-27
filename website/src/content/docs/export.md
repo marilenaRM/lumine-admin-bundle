@@ -43,4 +43,4 @@ TextField::make('internalNote')
     ->hideOnIndex()    // hidden on index and therefore excluded from exports
 ```
 
-To include a field in the export but hide it from the visual table (not supported in the current version — export mirrors the index view).
+There is currently no way to include a field in the export while hiding it from the visual table: the export mirrors the index view exactly.

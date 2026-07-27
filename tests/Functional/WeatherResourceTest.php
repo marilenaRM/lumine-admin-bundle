@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
 
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderRegistry;
+use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\WeatherResource;
 use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
+use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -37,6 +41,23 @@ final class WeatherResourceTest extends WebTestCase
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $this->em->getConnection()->executeStatement('TRUNCATE TABLE "user" RESTART IDENTITY CASCADE');
         $this->em->clear();
+    }
+
+    public function testCountDataCollectionCountsForecastsThroughTheInterposedRegistry(): void
+    {
+        // Regression (BKL-277): once the per-resource registry is interposed, the
+        // resource is injected the DataProviderRegistry, not the concrete
+        // WeatherDataProvider. countDataCollection() must route through the provider
+        // interface (a neutral GenericDataQuery) instead of shortcutting on
+        // `instanceof WeatherDataProvider`, which silently returned 0 and zeroed the
+        // Weather dashboard stat (AdminController::dashboard).
+        $provider = static::getContainer()->get(DataProviderInterface::class);
+        self::assertInstanceOf(DataProviderRegistry::class, $provider);
+
+        $resource = new WeatherResource();
+        $resource->setDataProvider($provider);
+
+        self::assertSame(WeatherDataProvider::FORECAST_HORIZON_DAYS * 10, $resource->countDataCollection());
     }
 
     public function testWeatherDashboardIsAccessible(): void

@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Demo app: the Weather domain now sources its 10-city/7-day forecast from the live Open-Meteo API (CC BY 4.0, no API key) through a dedicated scoped HTTP client, with responses cached for 1h and a deterministic in-memory fallback when the network is unavailable; attribution shown on the Weather dashboard subtitle (BKL-274)
 - 12 additional bundle locales — `ar` (RTL), `cs`, `da`, `el`, `fi`, `hu`, `ja`, `ko`, `ru`, `tr`, `uk`, `zh_CN` — bringing the bundle to 20 locales, each with full key parity against `en` (machine-translated, flagged for native review in `CONTRIBUTING.md`); `ar` is the first shipped RTL locale, exercising the existing `lumine_admin.rtl_locales` support (BKL-272)
 - `ModalAction` implements `TooltipActionInterface` (via `TooltipActionTrait`): `withTooltip()` on a modal action now renders an escaped `title` tooltip (previously a silent no-op) (BKL-273)
+- Per-resource data-provider routing: `#[AsDataProvider(Foo::class)]` / the `lumine_admin.data_provider` tag register a `DataProviderInterface` implementation for specific resource classes; `DataProviderRegistry` (aliased to `DataProviderInterface`) routes each operation to the declared provider with the previous global alias as fallback and dirty-set `flush()` semantics — zero tagged providers keeps the historical single-alias behavior unchanged (BKL-277)
 
 ### Changed
 

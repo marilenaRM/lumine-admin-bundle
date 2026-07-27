@@ -8,10 +8,8 @@ use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\OpenMeteoForecastSour
 use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherCondition;
 use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider;
 use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherForecast;
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -33,7 +31,7 @@ final class WeatherDataProviderFallbackTest extends TestCase
         $logger = new NullLoggerSpy();
         $source = new OpenMeteoForecastSource($failingClient, new ArrayAdapter());
 
-        $provider = new WeatherDataProvider($this->realDoctrineProvider(), $source, $logger);
+        $provider = new WeatherDataProvider($source, $logger);
 
         $forecasts = $provider->getForecasts();
 
@@ -53,7 +51,7 @@ final class WeatherDataProviderFallbackTest extends TestCase
             new MockResponse((string) file_get_contents(__DIR__ . '/../Fixtures/weather/open-meteo-forecast.json')),
         ]);
         $source = new OpenMeteoForecastSource($mockClient, new ArrayAdapter());
-        $provider = new WeatherDataProvider($this->realDoctrineProvider(), $source, new NullLoggerSpy());
+        $provider = new WeatherDataProvider($source, new NullLoggerSpy());
 
         self::assertCount(70, $provider->getForecasts());
 
@@ -78,11 +76,6 @@ final class WeatherDataProviderFallbackTest extends TestCase
 
         self::assertSame(70, $provider->countWeatherForecasts());
         self::assertNull($provider->findOne(WeatherForecast::class, 9999));
-    }
-
-    private function realDoctrineProvider(): DoctrineOrmDataProvider
-    {
-        return new DoctrineOrmDataProvider($this->createStub(EntityManagerInterface::class));
     }
 }
 

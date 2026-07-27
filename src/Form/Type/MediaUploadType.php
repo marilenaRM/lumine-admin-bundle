@@ -188,7 +188,7 @@ class MediaUploadType extends AbstractType
             return [];
         }
 
-        return [new All([new File($fileOptions)])];
+        return [new All([new File(...$fileOptions)])];
     }
 
     private static function ensureUploadDirectory(string $absoluteDir): void

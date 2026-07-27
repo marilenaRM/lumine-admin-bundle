@@ -11,6 +11,8 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 
 final class BooleanFieldTest extends TestCase
 {
+    use BadgeHtmlTrait;
+
     public function testGetFormType(): void
     {
         self::assertSame(CheckboxType::class, BooleanField::make('active')->getFormType());
@@ -44,15 +46,15 @@ final class BooleanFieldTest extends TestCase
     public function testBadgeModeRendersSpan(): void
     {
         $html = BooleanField::make('active')->badge()->renderValue(true);
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
         self::assertStringContainsString('Oui', $html);
     }
 
     public function testBadgeWithColorMapTrueGreen(): void
     {
         $field = BooleanField::make('active')->badge()->colors(['1' => 'green', '0' => 'red']);
-        self::assertSame('<span class="badge badge-green">Oui</span>', $field->renderValue(true));
-        self::assertSame('<span class="badge badge-red">Non</span>', $field->renderValue(false));
+        self::assertSame(self::badgeHtml('green', 'Oui'), $field->renderValue(true));
+        self::assertSame(self::badgeHtml('red', 'Non'), $field->renderValue(false));
     }
 
     public function testWithSwitchDefaultsFalse(): void

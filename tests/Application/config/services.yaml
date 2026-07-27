@@ -28,16 +28,6 @@ services:
         autoconfigure: true
         autowire: true
 
-    # Override the bundle default (DoctrineOrmDataProvider) with the composite
-    # WeatherDataProvider which handles WeatherForecast in-memory and delegates
-    # all other resources to DoctrineOrmDataProvider.
-    #
-    # Constraint: this is a single global alias — a per-resource DataProvider
-    # registry does not exist yet.
-    Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface:
-        alias: Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider
-        public: true
-
     # symfony/asset-mapper is a dev-only dependency of the bundle, so TwigBundle
     # does not register the importmap() Twig function (ContainerBuilder::willBeAvailable
     # only wires it for a non-dev dependency). The bundle layout calls importmap('app'),

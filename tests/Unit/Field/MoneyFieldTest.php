@@ -123,7 +123,7 @@ final class MoneyFieldTest extends TestCase
     {
         $html = MoneyField::make('price')->withLocale('fr')->badge()->renderValue(49.9);
 
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
         self::assertStringContainsString('49,90', $html);
         self::assertStringContainsString('€', $html);
     }

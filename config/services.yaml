@@ -14,6 +14,11 @@ services:
             - '../src/EventSubscriber/'
             - '../src/DataCollector/'
             - '../src/DataProvider/Doctrine/'
+            # DataProviderRegistry is defined exclusively by DataProviderRegistryPass,
+            # which injects a compile-time-built ServiceLocator as its first argument.
+            # The autowire glob must not register it too: autowiring would instead
+            # inject the service container itself as that locator.
+            - '../src/DataProvider/DataProviderRegistry.php'
             # Doctrine-specific extras (BKL-264): registered conditionally in
             # LumineAdminBundle::loadExtension() only when doctrine/orm is present.
             - '../src/Service/ExportService.php'

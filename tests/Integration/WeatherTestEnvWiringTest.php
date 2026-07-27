@@ -7,6 +7,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Integration;
 use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\OpenMeteoForecastSource;
 use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderRegistry;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -21,7 +22,13 @@ final class WeatherTestEnvWiringTest extends KernelTestCase
     {
         self::bootKernel();
 
-        $provider = self::getContainer()->get(DataProviderInterface::class);
+        // WeatherDataProvider is tagged #[AsDataProvider], so DataProviderInterface
+        // now resolves to the routing registry, not WeatherDataProvider directly.
+        self::assertInstanceOf(DataProviderRegistry::class, self::getContainer()->get(DataProviderInterface::class));
+
+        // The test container exposes private services directly, so the provider
+        // itself is fetched by its own id for the reflection assertion below.
+        $provider = self::getContainer()->get(WeatherDataProvider::class);
         self::assertInstanceOf(WeatherDataProvider::class, $provider);
 
         $sourceProperty = new \ReflectionProperty(WeatherDataProvider::class, 'source');

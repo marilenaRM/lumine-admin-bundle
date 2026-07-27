@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Field;
 
+use Sensiolabs\LumineAdminBundle\Infolist\ColorPalette;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\UX\Icons\IconRendererInterface;
 
@@ -14,7 +15,7 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
     use ReactiveFieldTrait;
     use SecuredFieldTrait;
 
-    private const array BADGE_COLORS = ['gray', 'green', 'red', 'yellow', 'blue', 'indigo', 'purple', 'pink'];
+    private const string BADGE_BASE_CLASSES = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold';
     protected ?string $label = null;
     protected bool $sortable = false;
     protected bool $searchable = false;
@@ -269,21 +270,26 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
             ? $this->iconRenderer->renderIcon($icon, ['class' => 'inline-block h-4 w-4 mr-1 -mt-0.5'])
             : '';
 
-        return sprintf('<span class="badge badge-%s">%s%s</span>', $color, $iconHtml, $escapedLabel);
+        return sprintf(
+            '<span class="%s %s">%s%s</span>',
+            self::BADGE_BASE_CLASSES,
+            ColorPalette::badgeClasses($color),
+            $iconHtml,
+            $escapedLabel,
+        );
     }
 
     private function resolveBadgeColor(mixed $value): string
     {
         if ($this->badgeColorCallback !== null) {
-            $resolved = ($this->badgeColorCallback)($value);
-        } else {
-            $key = $value instanceof \BackedEnum ? $value->value
-                : ($value instanceof \UnitEnum ? $value->name
-                : (is_scalar($value) || $value instanceof \Stringable ? (string) $value : ''));
-            $resolved = $this->badgeColorMap[$key] ?? 'gray';
+            return ColorPalette::normalize(($this->badgeColorCallback)($value));
         }
 
-        return in_array($resolved, self::BADGE_COLORS, true) ? $resolved : 'gray';
+        $key = $value instanceof \BackedEnum ? $value->value
+            : ($value instanceof \UnitEnum ? $value->name
+            : (is_scalar($value) || $value instanceof \Stringable ? (string) $value : ''));
+
+        return ColorPalette::normalize($this->badgeColorMap[$key] ?? 'gray');
     }
 
     private function resolveBadgeIcon(mixed $value): ?string
