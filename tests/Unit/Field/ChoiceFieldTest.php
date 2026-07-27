@@ -11,6 +11,8 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 
 final class ChoiceFieldTest extends TestCase
 {
+    use BadgeHtmlTrait;
+
     private ChoiceField $field;
 
     protected function setUp(): void
@@ -107,7 +109,7 @@ final class ChoiceFieldTest extends TestCase
     public function testBadgeSingleValueRendersSpan(): void
     {
         $html = $this->field->badge()->renderValue('active');
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
         self::assertStringContainsString('Active', $html);
     }
 
@@ -118,7 +120,7 @@ final class ChoiceFieldTest extends TestCase
             ->multiple()
             ->badge();
         $html = $field->renderValue(['admin', 'user']);
-        self::assertSame(2, substr_count($html, '<span class="badge'));
+        self::assertSame(2, substr_count($html, '<span class="inline-flex'));
         self::assertStringContainsString('Admin', $html);
         self::assertStringContainsString('User', $html);
     }
@@ -130,6 +132,6 @@ final class ChoiceFieldTest extends TestCase
             ->badge()
             ->colors(['active' => 'green']);
         $html = $field->renderValue('active');
-        self::assertSame('<span class="badge badge-green">Active</span>', $html);
+        self::assertSame(self::badgeHtml('green', 'Active'), $html);
     }
 }

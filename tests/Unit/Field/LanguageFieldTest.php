@@ -59,7 +59,7 @@ final class LanguageFieldTest extends TestCase
     {
         $html = $this->field->badge()->renderValue('fr');
 
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
         self::assertStringContainsString('French', $html);
     }
 }

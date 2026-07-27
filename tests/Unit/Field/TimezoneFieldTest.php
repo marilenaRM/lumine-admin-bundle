@@ -72,7 +72,7 @@ final class TimezoneFieldTest extends TestCase
     {
         $html = $this->field->badge()->renderValue('Europe/Paris');
 
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
         self::assertStringContainsString('Paris', $html);
     }
 }

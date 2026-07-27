@@ -74,7 +74,7 @@ final class CountryFieldTest extends TestCase
     {
         $html = $this->field->badge()->renderValue('FR');
 
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
         self::assertStringContainsString('France', $html);
     }
 }

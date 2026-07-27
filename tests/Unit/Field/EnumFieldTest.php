@@ -32,6 +32,8 @@ enum EnumFieldTestStatusWithLabel: string
 
 final class EnumFieldTest extends TestCase
 {
+    use BadgeHtmlTrait;
+
     public function testGetFormType(): void
     {
         self::assertSame(
@@ -106,7 +108,7 @@ final class EnumFieldTest extends TestCase
         $html = EnumField::forEnum('status', EnumFieldTestStatus::class)
             ->badge()
             ->renderValue(EnumFieldTestStatus::Active);
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
         self::assertStringContainsString('active', $html);
     }
 
@@ -116,7 +118,7 @@ final class EnumFieldTest extends TestCase
             ->badge()
             ->colors([EnumFieldTestStatus::Active->value => 'green'])
             ->renderValue(EnumFieldTestStatus::Active);
-        self::assertSame('<span class="badge badge-green">active</span>', $html);
+        self::assertSame(self::badgeHtml('green', 'active'), $html);
     }
 
     public function testBadgeUsesLabelMethodWhenDefined(): void
@@ -125,7 +127,7 @@ final class EnumFieldTest extends TestCase
             ->badge()
             ->renderValue(EnumFieldTestStatusWithLabel::Active);
         self::assertStringContainsString('Actif', $html);
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
     }
 
     public function testBadgeNullReturnsDash(): void

@@ -81,7 +81,7 @@ final class CurrencyFieldTest extends TestCase
     {
         $html = $this->field->badge()->renderValue('EUR');
 
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
         self::assertStringContainsString('Euro', $html);
     }
 }

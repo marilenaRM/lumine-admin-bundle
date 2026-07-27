@@ -62,7 +62,7 @@ final class LocaleFieldTest extends TestCase
     {
         $html = $this->field->badge()->renderValue('fr_CA');
 
-        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('rounded-full', $html);
         self::assertStringContainsString('French (Canada)', $html);
     }
 }
