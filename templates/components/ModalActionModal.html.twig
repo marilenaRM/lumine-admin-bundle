@@ -1,8 +1,10 @@
+{% props %}
 <dialog data-lumine-modal-action-target="dialog"
         data-action="close->lumine-modal-action#onDialogClose click->lumine-modal-action#backdropClick"
         aria-modal="true"
         aria-labelledby="modal-action-title"
-        class="rounded-xl shadow-[var(--shadow-popover)] bg-white dark:bg-ink-800 p-0 max-w-lg w-full border-0 backdrop:bg-ink-900/60 backdrop:backdrop-blur-sm m-auto">
+        class="rounded-xl shadow-[var(--shadow-popover)] bg-white dark:bg-ink-800 p-0 max-w-lg w-full border-0 backdrop:bg-ink-900/60 backdrop:backdrop-blur-sm m-auto"
+        {{ attributes }}>
     <div class="px-6 pt-6 pb-2 border-b border-ink-100 dark:border-ink-700">
         <div class="flex items-center gap-2">
             <span class="hidden" data-lumine-modal-action-target="modalIcon"></span>

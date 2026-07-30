@@ -1,3 +1,4 @@
+{% props %}
 <div data-controller="lumine-inline-create"
      data-lumine-inline-create-base-url-value="{{ path('admin_inline_create_form', {resourceSlug: 'PLACEHOLDER'}) }}"
      data-lumine-inline-create-enter-class="transition"
@@ -6,7 +7,8 @@
      data-lumine-inline-create-leave-class="transition"
      data-lumine-inline-create-leave-from-class="opacity-100 translate-y-0"
      data-lumine-inline-create-leave-to-class="opacity-0 translate-y-4"
-     data-lumine-inline-create-transition-value="200">
+     data-lumine-inline-create-transition-value="200"
+     {{ attributes }}>
     <dialog data-lumine-inline-create-target="dialog"
             data-action="close->lumine-inline-create#onDialogClose click->lumine-inline-create#backdropClick"
             aria-modal="true"
