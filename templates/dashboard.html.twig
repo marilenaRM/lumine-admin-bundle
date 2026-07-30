@@ -79,7 +79,7 @@
     {% else %}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {% for resource in resources %}
-                {% include '@LumineAdmin/components/stats_card.html.twig' %}
+                <twig:LumineAdmin:StatsCard :resource="resource" :count="stats[resource.slug] ?? 0" />
             {% else %}
                 <div class="col-span-full rounded-xl border border-dashed border-ink-300 dark:border-ink-600 p-12 text-center">
                     <svg class="mx-auto h-12 w-12 text-ink-400" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor">
