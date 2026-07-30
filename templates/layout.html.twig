@@ -93,7 +93,7 @@
 
             {% block header_actions %}{% endblock %}
 
-            {{ component('Admin:GlobalSearch') }}
+            {{ component('Admin:GlobalSearch', {loading: 'lazy'}) }}
 
             {% include '@LumineAdmin/components/notifications_panel.html.twig' with {
                 notifications: lumine_notifications(),
