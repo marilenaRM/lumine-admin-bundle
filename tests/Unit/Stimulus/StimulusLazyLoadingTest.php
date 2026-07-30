@@ -12,10 +12,7 @@ final class StimulusLazyLoadingTest extends TestCase
 
     private const array EAGER_CONTROLLERS = [
         'lumine_layout_controller.js',
-        'lumine_modal_action_controller.js',
         'lumine_confirm_modal_controller.js',
-        'lumine_modal_crud_controller.js',
-        'lumine_toast_controller.js',
     ];
 
     private const array LAZY_CONTROLLERS = [
@@ -31,6 +28,8 @@ final class StimulusLazyLoadingTest extends TestCase
         'lumine_dropdown_controller.js',
         'lumine_form_guard_controller.js',
         'lumine_inline_create_controller.js',
+        'lumine_modal_action_controller.js',
+        'lumine_modal_crud_controller.js',
         'lumine_nav_group_controller.js',
         'lumine_media_upload_controller.js',
         'lumine_notifications_controller.js',
@@ -45,6 +44,7 @@ final class StimulusLazyLoadingTest extends TestCase
         'lumine_table_columns_controller.js',
         'lumine_tabs_controller.js',
         'lumine_tags_controller.js',
+        'lumine_toast_controller.js',
         'lumine_toggle_controller.js',
         'lumine_wizard_controller.js',
     ];

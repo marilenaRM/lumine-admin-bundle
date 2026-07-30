@@ -1,5 +1,4 @@
 {% set flashes = app.flashes %}
-{% if flashes is not empty %}
 <div
     data-controller="lumine-toast"
     data-lumine-toast-hiding-classes="opacity-0 -translate-y-2"
@@ -36,4 +35,3 @@
         {% endfor %}
     {% endfor %}
 </div>
-{% endif %}
