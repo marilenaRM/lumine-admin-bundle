@@ -290,3 +290,17 @@ Consequences :
 - Les widgets built-in (`StatsCard`, `BarChart`, `LineChart`, `PieChart`, `AbstractTableWidget`) gagnent `getTemplate()` et restent rétrocompatibles en comportement.
 - Un widget applicatif peut pointer vers `templates/widgets/my_custom.html.twig` sans surcharge de template bundle.
 - `ResolvableWidgetInterface` remplace `method_exists` et rend le contrat d'extension explicite dans la PHPDoc.
+
+## DEC-019 - `symfony/ux-turbo` reste en `suggest`, jamais en `require`
+
+Statut : accepted
+
+Contexte : le bundle rend des `<turbo-frame>` dans `templates/resource/inline_create_form.html.twig`, `templates/resource/modal_crud_form.html.twig`, `templates/resource/modal_action_form.html.twig` et les modales correspondantes de `templates/components/`, mais `composer.json` ne declarait `symfony/ux-turbo` nulle part (BKL-280). Grep complet du bundle : aucun usage de `TurboStreamResponse`, `#[Broadcast]` ou `TurboBundle::STREAM_FORMAT`. `MercureResourceSubscriber` utilise `Symfony\Component\Mercure\HubInterface` (composant Mercure natif), sans rapport avec le package Turbo.
+
+Decision : declarer `symfony/ux-turbo` en `suggest` dans `composer.json`, pas en `require`. Le bundle ne consomme que le custom element HTML `<turbo-frame>`, jamais l'API PHP du package. La seule dependance reelle est l'asset JavaScript `@hotwired/turbo`, que le PHP ne peut pas verifier a runtime — documente dans `docs/assets.md` et `README.md` (section Requirements).
+
+Consequences :
+
+- pas de garde DI a ajouter (rien n'est charge conditionnellement cote PHP, contrairement a DEC-017/DEC-012) ;
+- si une fonctionnalite PHP du package Turbo (Stream, Broadcast, Mercure via Turbo) est introduite plus tard, cette decision doit etre revisee et `symfony/ux-turbo` passera en `require` ;
+- les consommateurs du bundle doivent ajouter `@hotwired/turbo` a leur importmap eux-memes ; sans cet asset, les modales et le formulaire de creation inline restent bloques en etat de chargement sans erreur serveur.

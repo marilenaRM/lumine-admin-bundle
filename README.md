@@ -193,6 +193,7 @@ Consuming application UI integration:
 
 - `symfony/asset-mapper` + `symfony/asset`
 - `symfonycasts/tailwind-bundle`
+- `@hotwired/turbo` in importmap — required for modal actions and the inline create form (`<turbo-frame>`)
 - Chart.js in importmap for chart widgets
 
 Optional:
