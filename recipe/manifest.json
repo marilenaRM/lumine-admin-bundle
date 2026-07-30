@@ -16,6 +16,10 @@
         "",
         "    $ php bin/console make:admin:resource",
         "",
+        "  Modal actions and the inline create form require Turbo. If not already in your importmap:",
+        "",
+        "    $ php bin/console importmap:require @hotwired/turbo",
+        "",
         "  Documentation: https://github.com/sensiolabs/lumine-admin-bundle",
         ""
     ]

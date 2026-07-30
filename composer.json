@@ -44,7 +44,8 @@
     "suggest": {
         "doctrine/doctrine-bundle": "Required to use the built-in Doctrine ORM data provider.",
         "doctrine/orm": "Required to use the built-in Doctrine ORM data provider.",
-        "phpoffice/phpspreadsheet": "Required to enable Excel .xlsx exports."
+        "phpoffice/phpspreadsheet": "Required to enable Excel .xlsx exports.",
+        "symfony/ux-turbo": "The consuming application needs the @hotwired/turbo JavaScript asset (not this PHP package) for modal actions and the inline create form, which load their content into a <turbo-frame>."
     },
     "autoload": {
         "psr-4": {

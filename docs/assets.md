@@ -76,7 +76,11 @@ return [
 
 Chart entries are only required when chart widgets are used.
 
-Turbo is required for row modal actions because their forms are loaded into a `<turbo-frame>`. Without `@hotwired/turbo` in the entrypoint, the modal opens but keeps displaying its loading state.
+Turbo is required for row modal actions and the inline create form because their content is loaded into a `<turbo-frame>` (`templates/resource/inline_create_form.html.twig`, `templates/resource/modal_crud_form.html.twig`, `templates/resource/modal_action_form.html.twig`). Without `@hotwired/turbo` in the entrypoint, the browser renders `<turbo-frame>` as an unknown element and the modal or inline form opens but keeps displaying its loading state — there is no server-side error, since this is a pure client-side asset requirement.
+
+`symfony/ux-turbo` is declared as a Composer `suggest`, not a hard dependency: the bundle only relies on the `<turbo-frame>` custom element, not on any PHP feature of the package (no `TurboStreamResponse`, no `#[Broadcast]`, no Mercure integration). Installing the PHP package is optional; what the consuming application actually needs is the `@hotwired/turbo` JavaScript asset above.
+
+If AssetMapper reports pages loading correctly but modals/inline forms stay stuck on their loading state, check first that `@hotwired/turbo` is present in `importmap.php` and imported from the entrypoint — this is the most common cause.
 
 The demo app's `assets/controllers.json` enables Symfony UX LiveComponent and auto-imports its CSS:
 
