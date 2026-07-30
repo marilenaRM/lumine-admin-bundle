@@ -1,3 +1,4 @@
+{% props %}
 <dialog data-lumine-confirm-modal-target="dialog"
         data-action="close->lumine-confirm-modal#onDialogClose click->lumine-confirm-modal#backdropClick"
         aria-modal="true"
@@ -8,7 +9,8 @@
         data-lumine-confirm-modal-leave-classes="transition duration-200"
         data-lumine-confirm-modal-leave-from-classes="opacity-100 scale-100"
         data-lumine-confirm-modal-leave-to-classes="opacity-0 scale-95"
-        class="rounded-xl shadow-[var(--shadow-popover)] bg-white dark:bg-ink-800 p-0 max-w-sm w-full border-0 backdrop:bg-ink-900/60 backdrop:backdrop-blur-sm m-auto">
+        class="rounded-xl shadow-[var(--shadow-popover)] bg-white dark:bg-ink-800 p-0 max-w-sm w-full border-0 backdrop:bg-ink-900/60 backdrop:backdrop-blur-sm m-auto"
+        {{ attributes }}>
     <div class="p-6">
         <div class="flex items-start gap-4">
             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/40">
