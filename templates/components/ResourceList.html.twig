@@ -567,7 +567,35 @@
     {% endif %}
 
     <div id="lumine-tab-panel" role="tabpanel" data-controller="lumine-bulk">
-        {% include '@LumineAdmin/components/table.html.twig' with {isInlineModal: isInlineModal, columnLayout: columnLayout, rowGroups: rowGroups, activeGroup: activeGroup} %}
+        <twig:LumineAdmin:Table
+            :rows="rows"
+            :fields="fields"
+            :columnLayout="columnLayout"
+            :actions="actions"
+            :resource="resource"
+            :resourceSlug="resourceSlug"
+            :q="q"
+            :sort="sort"
+            :dir="dir"
+            :filters="filters"
+            :showDeleted="showDeleted"
+            :groupBy="groupBy"
+            :groupDir="groupDir"
+            :tab="tab"
+            :toggleableFieldNames="toggleableFieldNames"
+            :bulkActions="bulkActions"
+            :rowActions="rowActions"
+            :modalActions="modalActions"
+            :actionGroups="actionGroups"
+            :isReorderable="isReorderable"
+            :summaries="summaries"
+            :isInlineModal="isInlineModal"
+            :rowGroups="rowGroups"
+            :activeGroup="activeGroup"
+            :page="page"
+            :perPage="perPage"
+            :total="total"
+        />
 
         {% if not bulkActions.isEmpty %}
             <div data-lumine-bulk-target="bar" hidden data-live-ignore

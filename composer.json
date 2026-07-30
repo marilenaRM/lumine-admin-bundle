@@ -7,18 +7,19 @@
     "prefer-stable": true,
     "require": {
         "php": ">=8.3",
-        "symfony/framework-bundle": "^6.4|^7.0|^8.0",
-        "symfony/translation": "^6.4|^7.0|^8.0",
-        "symfony/twig-bundle": "^6.4|^7.0|^8.0",
+        "doctrine/inflector": "^2.0",
         "symfony/form": "^6.4|^7.0|^8.0",
+        "symfony/framework-bundle": "^6.4|^7.0|^8.0",
         "symfony/html-sanitizer": "^6.4|^7.0|^8.0",
         "symfony/intl": "^6.4|^7.0|^8.0",
         "symfony/mime": "^6.4|^7.0|^8.0",
         "symfony/security-bundle": "^6.4|^7.0|^8.0",
-        "symfony/validator": "^6.4|^7.0|^8.0",
-        "symfony/ux-live-component": "^2.0",
+        "symfony/translation": "^6.4|^7.0|^8.0",
+        "symfony/twig-bundle": "^6.4|^7.0|^8.0",
         "symfony/ux-icons": "^2.36",
-        "doctrine/inflector": "^2.0"
+        "symfony/ux-live-component": "^2.0",
+        "symfony/ux-twig-component": "^2.33|^3.0",
+        "symfony/validator": "^6.4|^7.0|^8.0"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^2.11|^3.0",

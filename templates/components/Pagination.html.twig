@@ -1,6 +1,7 @@
+{% props total, perPage, page, resourceSlug, sort, dir, q, filters, showDeleted, tab %}
 {% set lastPage = (total / perPage)|round(0, 'ceil') %}
 {% if lastPage > 1 %}
-    <div class="flex items-center justify-between border-t border-ink-200 dark:border-ink-700 px-4 py-3">
+    <div {{ attributes }} class="flex items-center justify-between border-t border-ink-200 dark:border-ink-700 px-4 py-3">
         <p class="font-tabular text-sm text-ink-500 dark:text-ink-400">
             {{ 'pagination.page'|trans({}, 'LumineAdminBundle') }} <span class="font-medium text-ink-700 dark:text-ink-200">{{ page }}</span>
             {{ 'pagination.of'|trans({}, 'LumineAdminBundle') }} <span class="font-medium text-ink-700 dark:text-ink-200">{{ lastPage }}</span>
