@@ -218,7 +218,7 @@ final class PublicFormThemeTest extends WebTestCase
         $crawler = $this->client->request('GET', '/admin/tag/new');
 
         $this->assertResponseIsSuccessful();
-        // Classes historically applied inline by templates/components/_section.html.twig,
+        // Classes historically applied inline by templates/components/FieldRow.html.twig,
         // independent from the new public form theme.
         $class = $this->classOf($crawler, 'input[type="text"]');
         self::assertStringContainsString('rounded-lg', $class);

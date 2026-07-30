@@ -1,4 +1,4 @@
-{% from '@LumineAdmin/components/_section.html.twig' import field_row %}
+{% props stepsData, form, wizardKey %}
 
 <div data-controller="lumine-wizard"
      data-lumine-wizard-step-count-value="{{ stepsData|length }}"
@@ -7,7 +7,8 @@
      data-lumine-wizard-inactive-button-classes="border-transparent text-ink-500 dark:text-ink-400 hover:text-ink-700 dark:hover:text-ink-300 hover:border-ink-300 dark:hover:border-ink-500"
      data-lumine-wizard-active-badge-classes="bg-primary-600 text-white"
      data-lumine-wizard-inactive-badge-classes="bg-ink-200 dark:bg-ink-700 text-ink-500 dark:text-ink-400"
-     class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden">
+     class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden"
+     {{ attributes }}>
 
     {# Stepper header #}
     <div class="flex border-b border-ink-200 dark:border-ink-700 overflow-x-auto">
@@ -35,7 +36,7 @@
              aria-labelledby="lumine-wizard-{{ wizardKey }}-btn-{{ loop.index0 }}"
              class="px-5 py-5 space-y-5">
             {% for field in stepEntry.fields %}
-                {{ field_row(form[field.name]) }}
+                <twig:LumineAdmin:FieldRow :formField="form[field.name]" />
             {% endfor %}
         </div>
     {% endfor %}

@@ -46,7 +46,7 @@
             {{ form_start(form, {attr: {class: 'divide-y divide-ink-100 dark:divide-ink-700'}}) }}
 
             <div class="space-y-5 p-6">
-                {% include '@LumineAdmin/components/_form_fields.html.twig' %}
+                <twig:LumineAdmin:FormFields :fieldSections="fieldSections" :form="form" />
             </div>
 
             <div class="flex items-center justify-end gap-3 px-6 py-4 bg-ink-50 dark:bg-ink-900/30 rounded-b-xl">
