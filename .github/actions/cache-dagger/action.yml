@@ -1,0 +1,14 @@
+name: 'Cache Dagger'
+description: 'Restores the Dagger CLI config and engine cache, keyed on the module sources.'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ~/.config/dagger
+          ~/.cache/dagger
+        key: ${{ runner.os }}-dagger-${{ hashFiles('dagger.json', '.dagger/src/**') }}
+        restore-keys: |
+          ${{ runner.os }}-dagger-

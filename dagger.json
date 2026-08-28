@@ -1,0 +1,12 @@
+{
+  "name": "LumineAdminBundle",
+  "engineVersion": "v0.20.7",
+  "sdk": {
+    "source": "php"
+  },
+  "include": [
+    "!.dagger/sdk",
+    "!.dagger/vendor"
+  ],
+  "source": ".dagger"
+}
