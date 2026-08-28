@@ -15,7 +15,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
  * Reuses RepeaterType/the `lumine-repeater` Stimulus controller as-is: a
  * scalar TextType entry with no configured columns renders through
  * RepeaterField's existing non-compound row path (see
- * templates/components/_section.html.twig), so no new form type or
+ * templates/components/FieldRow.html.twig), so no new form type or
  * controller is needed for the "add/remove rows" UI.
  */
 final class ArrayField extends AbstractField

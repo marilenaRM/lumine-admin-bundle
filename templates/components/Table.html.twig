@@ -2,7 +2,7 @@
 {% set actionGroups = actionGroups ?? [] %}
 {% set columnLayout = columnLayout ?? fields %}
 {% set hasActionColumn = actions.has('show') or actions.has('edit') or actions.has('delete') or actions.has('force_delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
-<div {{ attributes }} class="overflow-hidden rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)]">
+<div {{ attributes.defaults({class: 'overflow-hidden rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)]'}) }}>
     {% if rows is empty %}
         <div class="p-12 text-center">
             <svg class="mx-auto h-12 w-12 text-ink-300 dark:text-ink-600" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor">

@@ -1,6 +1,7 @@
+{% props navigationGroups = null %}
 <aside id="lumine-sidebar"
        data-lumine-layout-target="sidebar"
-       class="fixed inset-y-0 start-0 z-30 flex w-64 transform flex-col -translate-x-full rtl:translate-x-full lg:translate-x-0 bg-ink-950 border-e border-ink-900">
+       {{ attributes.defaults({class: 'fixed inset-y-0 start-0 z-30 flex w-64 transform flex-col -translate-x-full rtl:translate-x-full lg:translate-x-0 bg-ink-950 border-e border-ink-900'}) }}>
 
     <div class="flex h-16 shrink-0 items-center justify-between px-6 border-b border-ink-800">
         <a href="{{ path('admin_dashboard') }}" class="flex items-center gap-2.5 text-white font-semibold text-base tracking-tight">
@@ -18,7 +19,7 @@
     </div>
 
     <nav class="min-h-0 flex-1 flex flex-col gap-0.5 p-3 overflow-y-auto">
-{% if navigationGroups is defined and navigationGroups is not empty %}
+{% if navigationGroups is not empty %}
             {% for item in navigationGroups %}
                 {% if item.type == 'separator' %}
                     <hr class="my-2 border-ink-800">

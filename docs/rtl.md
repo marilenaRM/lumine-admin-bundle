@@ -59,20 +59,20 @@ A first pass using an overly narrow character class under-counted `pl-*`/`pr-*`/
 |---|---:|---|
 | `templates/components/ResourceList.html.twig` | 30 | Toolbar, search input, filters, columns dropdown, bulk bar |
 | `templates/components/table.html.twig` | 19 | Header cells, action cells, split-button groups, dropdown menus |
-| `templates/components/_section.html.twig` | 10 | Table cells inside sections, `file:` input spacing, dropdown, toggle switch |
+| `templates/components/Section.html.twig` (formerly `_section.html.twig`) | 10 | Table cells inside sections, `file:` input spacing, dropdown, toggle switch |
 | `templates/components/GlobalSearch.html.twig` | 7 | Search icon, input padding, loading spinner, results dropdown |
 | `templates/resource/show.html.twig` | 7 | Action badges, relation manager table |
-| `templates/components/sidebar.html.twig` | 6 | Fixed position + off-canvas transform, impersonation link |
-| `templates/components/_callout.html.twig` | 5 | Accent border (info/warning/danger/success variants) |
+| `templates/components/Sidebar.html.twig` (formerly `sidebar.html.twig`) | 6 | Fixed position + off-canvas transform, impersonation link |
+| `templates/components/Callout.html.twig` (formerly `_callout.html.twig`) | 5 | Accent border (info/warning/danger/success variants) |
 | `templates/resource/edit.html.twig` | 5 | Action badges, relation manager table |
 | `templates/layout.html.twig` | 4 | Sidebar open/closed transform classes (Stimulus `data-*-class`) |
 | `templates/form/lumine_form_theme.html.twig` | 3 | Tags remove button, password toggle button + input padding |
 | `templates/relation/list.html.twig` | 3 | Header cell, action cell, delete button spacing |
 | `templates/components/flash_messages.html.twig` | 2 | Toast container centering (`left-1/2 -translate-x-1/2`) |
-| `templates/components/notifications_panel.html.twig` | 2 | Unread badge corner position, dropdown panel position |
+| `templates/components/NotificationsPanel.html.twig` (formerly `notifications_panel.html.twig`) | 2 | Unread badge corner position, dropdown panel position |
 | `templates/components/widgets/table_widget.html.twig` | 2 | Header cell, numeric cell alignment |
 | `templates/resource/import.html.twig` | 2 | Result badge spacing, `file:` input spacing |
-| `templates/components/_page_showcase.html.twig` | 1 | Accent border (same pattern as `_callout.html.twig`) |
+| `templates/components/PageShowcase.html.twig` (formerly `_page_showcase.html.twig`) | 1 | Accent border (same pattern as `Callout.html.twig`) |
 | `templates/form_theme.html.twig` | 1 | `file:` input spacing |
 | `templates/infolist/_entry.html.twig` | 1 | Table-type infolist entry header cell |
 
@@ -81,8 +81,8 @@ A first pass using an overly narrow character class under-counted `pl-*`/`pr-*`/
 ## Non-directional look-alikes excluded from the count
 
 - `rounded-lg` (114 raw regex hits before filtering) — Tailwind's "large" size scale, not a directional corner. A naive `rounded-l[a-z0-9-]*` pattern matches it; the corrected pattern requires a `-` after `rounded-l`/`rounded-r` (`rounded-l-md`, `rounded-r-md`, never bare `rounded-lg`).
-- `right-aligned` in a Twig comment (`templates/components/_wizard.html.twig:43`) — prose inside `{# ... #}`, not a CSS class.
-- `left-1/2` / `-translate-x-1/2` pairs (`flash_messages.html.twig`, `lumine_clipboard_controller.js`) and `translate-x-5` / `translate-x-0` on the boolean switch handle (`_section.html.twig:26`) — these are direction-*symmetric* centering/toggle idioms, not asymmetric positioning. They still need an explicit `rtl:` counterpart (see below) because the base transform is only correct in one direction, but they are not simple 1:1 physical→logical renames.
+- `right-aligned` in a Twig comment (`templates/components/Wizard.html.twig` (formerly `_wizard.html.twig:43`)) — prose inside `{# ... #}`, not a CSS class.
+- `left-1/2` / `-translate-x-1/2` pairs (`flash_messages.html.twig`, `lumine_clipboard_controller.js`) and `translate-x-5` / `translate-x-0` on the boolean switch handle (`FieldRow.html.twig`, extracted from `_section.html.twig`'s `field_row` macro) — these are direction-*symmetric* centering/toggle idioms, not asymmetric positioning. They still need an explicit `rtl:` counterpart (see below) because the base transform is only correct in one direction, but they are not simple 1:1 physical→logical renames.
 
 ## Migration approach
 
@@ -91,7 +91,7 @@ Two migration patterns, depending on whether the effect is naturally direction-r
 1. **Direct logical-property rename** (majority of occurrences): `ml-*`→`ms-*`, `mr-*`→`me-*`, `pl-*`→`ps-*`, `pr-*`→`pe-*`, `left-*`→`start-*`, `right-*`→`end-*`, `text-left`→`text-start`, `text-right`→`text-end`, `border-l*`→`border-s*`, `rounded-l-*`→`rounded-s-*`, `rounded-r-*`→`rounded-e-*`. Purely mechanical, no `rtl:` variant needed — Tailwind v4's logical utilities resolve against the nearest ancestor `dir` attribute.
 2. **`rtl:` variant alongside the LTR default**, for cases where a *physical* transform (`translate-x`) has no logical Tailwind equivalent: the sidebar off-canvas transform (`-translate-x-full` hides off the inline-start edge in LTR, but the inline-start edge is on the *right* in RTL, so the same negative X translation would leave it on screen) and the boolean switch handle (moves toward the inline-end edge when checked). Both keep the LTR class and add an `rtl:` counterpart with the opposite sign; the horizontally-centered toasts (`left-1/2`→`start-1/2` plus `rtl:translate-x-1/2` alongside the existing `-translate-x-1/2`) fall in the same bucket since `start-1/2` alone would decenter them in RTL.
 
-Priority order for migration (highest-traffic templates first, per the ticket): layout shell, sidebar, table/list components, forms, dashboards, dropdowns, modals — i.e. `layout.html.twig`, `sidebar.html.twig`, `ResourceList.html.twig`, `table.html.twig`, `GlobalSearch.html.twig`, `_section.html.twig`, `form/lumine_form_theme.html.twig`, `form_theme.html.twig`, then the remaining lower-traffic files.
+Priority order for migration (highest-traffic templates first, per the ticket): layout shell, sidebar, table/list components, forms, dashboards, dropdowns, modals — i.e. `layout.html.twig`, `Sidebar.html.twig`, `ResourceList.html.twig`, `table.html.twig`, `GlobalSearch.html.twig`, `Section.html.twig`, `form/lumine_form_theme.html.twig`, `form_theme.html.twig`, then the remaining lower-traffic files.
 
 ## Verification
 

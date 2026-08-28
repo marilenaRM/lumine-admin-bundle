@@ -1,6 +1,6 @@
 {% props widget %}
 {% set columns = widget.configureColumns() %}
-<div class="col-span-full rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden" {{ attributes }}>
+<div {{ attributes.defaults({class: 'col-span-full rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden'}) }}>
     {% if widget.label %}
         <div class="px-6 py-4 border-b border-ink-200 dark:border-ink-700">
             <h3 class="text-sm font-semibold tracking-[var(--tracking-tight)] text-ink-900 dark:text-white">{{ widget.label|trans }}</h3>

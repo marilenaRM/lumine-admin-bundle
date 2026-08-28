@@ -3,8 +3,7 @@
         data-action="close->lumine-modal-crud#onDialogClose click->lumine-modal-crud#backdropClick"
         aria-modal="true"
         aria-labelledby="modal-crud-title"
-        class="rounded-xl shadow-[var(--shadow-popover)] bg-white dark:bg-ink-800 p-0 max-w-lg w-full border-0 backdrop:bg-ink-900/60 backdrop:backdrop-blur-sm m-auto"
-        {{ attributes }}>
+        {{ attributes.defaults({class: 'rounded-xl shadow-[var(--shadow-popover)] bg-white dark:bg-ink-800 p-0 max-w-lg w-full border-0 backdrop:bg-ink-900/60 backdrop:backdrop-blur-sm m-auto'}) }}>
     <div class="px-6 pt-6 pb-2 border-b border-ink-100 dark:border-ink-700">
         <h2 id="modal-crud-title" class="text-lg font-semibold text-ink-900 dark:text-white">
             {{ 'modal_crud.title'|trans({}, 'LumineAdminBundle') }}

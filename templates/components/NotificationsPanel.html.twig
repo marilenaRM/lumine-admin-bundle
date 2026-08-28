@@ -1,3 +1,4 @@
+{% props notifications, unread_count, mark_read_url, clear_url, csrf_token %}
 <div
   data-controller="lumine-notifications"
   data-lumine-notifications-mark-read-url-value="{{ mark_read_url }}"
@@ -5,7 +6,7 @@
   data-lumine-notifications-csrf-token-value="{{ csrf_token }}"
   data-lumine-notifications-unread-count-value="{{ unread_count }}"
   data-empty-label="{{ 'notifications.empty'|trans({}, 'LumineAdminBundle') }}"
-  class="relative"
+  {{ attributes.defaults({class: 'relative'}) }}
 >
   <!-- Bell trigger button -->
   <button

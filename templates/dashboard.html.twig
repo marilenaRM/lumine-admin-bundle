@@ -11,7 +11,7 @@
 
 {% block page_showcase %}
     {% if admin.showcase_features and currentDashboard is defined %}
-        {% include '@LumineAdmin/components/_page_showcase.html.twig' with { features: currentDashboard.getShowcasedFeatures() } only %}
+        <twig:LumineAdmin:PageShowcase :features="currentDashboard.getShowcasedFeatures()" />
     {% endif %}
 {% endblock %}
 

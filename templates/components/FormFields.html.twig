@@ -1,0 +1,15 @@
+{% props fieldSections, form %}
+{# multi-root fragment: attributes not applicable #}
+{% for item in fieldSections %}
+    {% if item.type == 'section' %}
+        <twig:LumineAdmin:Section :section="item.section" :sectionFields="item.fields" :form="form" />
+    {% elseif item.type == 'tabs' %}
+        <twig:LumineAdmin:Tabs :tabsData="item.tabsData" :form="form" :tabsKey="loop.index" />
+    {% elseif item.type == 'wizard' %}
+        <twig:LumineAdmin:Wizard :stepsData="item.stepsData" :form="form" :wizardKey="loop.index" />
+    {% elseif item.type == 'callout' %}
+        <twig:LumineAdmin:Callout :callout="item.callout" />
+    {% else %}
+        <twig:LumineAdmin:FieldRow :formField="form[item.field.name]" />
+    {% endif %}
+{% endfor %}

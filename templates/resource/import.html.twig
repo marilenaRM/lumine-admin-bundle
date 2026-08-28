@@ -4,7 +4,7 @@
 
 {% block page_showcase %}
     {% if admin.showcase_features %}
-        {% include '@LumineAdmin/components/_page_showcase.html.twig' with { features: resource.getShowcasedFeatures() } only %}
+        <twig:LumineAdmin:PageShowcase :features="resource.getShowcasedFeatures()" />
     {% endif %}
 {% endblock %}
 
