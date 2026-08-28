@@ -123,11 +123,16 @@ When adding a new locale:
 
 ## Modifying templates
 
-After any Twig template change, recompile Tailwind:
+The bundle ships Twig templates carrying Tailwind v4 utility classes, but it
+never ships or builds CSS: compilation happens in the consuming application,
+which scans the bundle templates through its own `@source` rules (see
+[docs/assets.md](docs/assets.md)). There is nothing to recompile here after a
+template change — run `./bin/agent-check`, which lints `templates/`.
 
-```bash
-make tailwind
-```
+One consequence when editing a template: only use complete class names. A class
+assembled at runtime (`text-{{ color }}-500`) is invisible to Tailwind's source
+scan and will never be generated in the host application — map the dynamic value
+to a full class name in PHP instead.
 
 ## Project structure
 
