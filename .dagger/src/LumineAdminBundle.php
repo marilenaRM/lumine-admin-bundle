@@ -155,13 +155,15 @@ class LumineAdminBundle
     #[Doc('Provide a container with all dependencies installed and ready to run tests.')]
     public function test(
         #[DefaultPath('.')]
+        // Keep ./docs/ out of this list: AdminRouteLoaderTest reads
+        // docs/configuration.md and fails with "false is of type string"
+        // when the directory is not uploaded. Same list in testsMatrix().
         #[Ignore(
             './.dagger/sdk/',
             './.dagger/vendor/',
             './.git/',
             './.github/',
             './.phpunit.cache/',
-            './docs/',
             './node_modules/',
             './var/',
             './vendor/',
@@ -215,7 +217,6 @@ class LumineAdminBundle
             './.git/',
             './.github/',
             './.phpunit.cache/',
-            './docs/',
             './node_modules/',
             './var/',
             './vendor/',
