@@ -7,7 +7,7 @@
         {% set _switchChecked = formField.vars.checked ?? false %}
         {% set _switchOnLabel = 'boolean.switch_on'|trans({}, 'LumineAdminBundle') %}
         {% set _switchOffLabel = 'boolean.switch_off'|trans({}, 'LumineAdminBundle') %}
-        <div data-reactive-wrapper class="flex items-center gap-3" {{ attributes }}>
+        <div data-reactive-wrapper {{ attributes.defaults({class: 'flex items-center gap-3'}) }}>
             <div data-controller="lumine-toggle"
                  data-lumine-toggle-on-class-value="bg-primary-600"
                  data-lumine-toggle-off-class-value="bg-ink-200 dark:bg-ink-600"
@@ -27,7 +27,7 @@
             {{ form_errors(formField) }}
         </div>
     {% elseif 'checkbox' in formField.vars.block_prefixes %}
-        <div data-reactive-wrapper class="flex items-start gap-3" {{ attributes }}>
+        <div data-reactive-wrapper {{ attributes.defaults({class: 'flex items-start gap-3'}) }}>
             {{ form_widget(formField, {attr: {class: 'mt-0.5 h-4 w-4 rounded border-ink-300 dark:border-ink-600 text-primary-600 focus:ring-primary-500 cursor-pointer'}}) }}
             <div>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-ink-700 dark:text-ink-300 cursor-pointer'}}) }}

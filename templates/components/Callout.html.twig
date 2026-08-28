@@ -19,7 +19,7 @@
 
 {% set role = (variant == 'danger' or variant == 'warning') ? 'alert' : 'note' %}
 
-<div class="{{ wrapClass }} {{ textClass }}" role="{{ role }}" {{ attributes }}>
+<div role="{{ role }}" {{ attributes.defaults({class: wrapClass ~ ' ' ~ textClass}) }}>
     <div class="flex items-start gap-3">
         {% if callout.showIcon() %}
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5 mt-0.5 shrink-0" aria-hidden="true">

@@ -8,7 +8,7 @@
     </div>
 {% endmacro %}
 
-<div {{ attributes }} class="relative">
+<div {{ attributes.defaults({class: 'relative'}) }}>
     <div class="relative">
         {{ ux_icon('heroicons:magnifying-glass', {class: 'pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400'}) }}
         <input type="search"

@@ -10,8 +10,7 @@
          data-lumine-collapsible-icon-rotated-class="rotate-180"
          data-lumine-collapsible-icon-transition-class="transition-transform duration-200"
          data-lumine-collapsible-transition-value="200"
-         class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden"
-         {{ attributes }}>
+         {{ attributes.defaults({class: 'rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden'}) }}>
         <button type="button"
                 data-lumine-collapsible-target="button"
                 data-action="click->lumine-collapsible#toggle"
@@ -40,7 +39,7 @@
         </div>
     </div>
 {% else %}
-    <div class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden" {{ attributes }}>
+    <div {{ attributes.defaults({class: 'rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden'}) }}>
         <div class="px-5 py-4 border-b border-ink-100 dark:border-ink-700">
             <span class="text-sm font-semibold tracking-[var(--tracking-tight)] text-ink-900 dark:text-white">{{ section.title|trans }}</span>
             {% if section.getDescription %}
