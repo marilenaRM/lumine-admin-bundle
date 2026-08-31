@@ -1,9 +1,11 @@
 .DEFAULT_GOAL := help
-.PHONY: help build up down restart install cc sh logs php composer test-db phpunit test phpstan test-js
+.PHONY: help build up down restart install cc sh logs php composer test-db phpunit test phpstan test-js \
+        dagger-test dagger-matrix dagger-shell dagger-functions
 
 COMPOSE = docker compose
 PHP     = $(COMPOSE) exec -T php
 CONSOLE = php tests/Application/bin/console
+DAGGER  = DAGGER_NO_NAG=1 dagger
 TEST_DB = postgresql://app:app@db:5432/app_test?serverVersion=16\&charset=utf8
 
 ##
@@ -70,3 +72,27 @@ phpstan: ## Analyse statique
 
 test-js: ## Lance la suite Vitest (contrôleurs Stimulus) sur l'hôte
 	npm run test:js
+
+##
+## Matrice de versions (Dagger)
+##
+
+dagger-functions: ## Liste les fonctions exposées par le module Dagger
+	$(DAGGER) functions
+
+dagger-test: ## Une cellule de matrice (ex: make dagger-test PHP_VERSION=8.3 SYMFONY_VERSION='6.4.*' DOCTRINE_ORM='^2.17')
+	$(DAGGER) call test \
+		--php-version '$(or $(PHP_VERSION),8.4)' \
+		--symfony-version '$(or $(SYMFONY_VERSION),7.3.*)' \
+		--doctrine-orm '$(or $(DOCTRINE_ORM),^3.0)' \
+		--doctrine-bundle '$(or $(DOCTRINE_BUNDLE),^2.11)' \
+		phpunit
+
+dagger-matrix: ## Toute la matrice (.dagger/src/matrix-versions.json) — long
+	$(DAGGER) call tests-matrix all
+
+dagger-shell: ## Shell interactif dans une cellule de matrice, base de données incluse
+	$(DAGGER) call test \
+		--php-version '$(or $(PHP_VERSION),8.4)' \
+		--symfony-version '$(or $(SYMFONY_VERSION),7.3.*)' \
+		terminal

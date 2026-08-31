@@ -55,6 +55,47 @@ npm install
 
 The test suite lives in `tests/js/`. `bin/agent-check` calls `bin/test-js` automatically and skips the step gracefully if `npm` is not installed.
 
+## Running the version matrix
+
+`make install` / `make test` exercise a single environment: the one pinned in
+`docker/php/Dockerfile`. The supported combinations of PHP, Symfony and Doctrine
+ORM are covered by a [Dagger](https://dagger.io/) module, which runs the exact
+same pipeline locally and in CI — including a throwaway PostgreSQL service bound
+as `db`, so `phpunit.xml.dist` needs no rewriting.
+
+**Prerequisites**: the `dagger` CLI on the host (Docker is already required).
+
+```bash
+# One cell of the matrix (defaults: PHP 8.4 / Symfony 7.3 / ORM 3):
+make dagger-test
+
+# A specific cell:
+make dagger-test PHP_VERSION=8.3 SYMFONY_VERSION='6.4.*' DOCTRINE_ORM='^2.17' DOCTRINE_BUNDLE='^2.11'
+
+# The whole matrix (long):
+make dagger-matrix
+
+# Interactive shell inside a prepared cell, database included:
+make dagger-shell PHP_VERSION=8.3
+```
+
+The matrix itself lives in [`.dagger/src/matrix-versions.json`](.dagger/src/matrix-versions.json)
+and is the single source of truth: the CI workflow reads that file to build its
+job matrix, so adding a combination is a one-file change. Rows flagged
+`"allow-failure": true` do not fail the build; there are none today.
+
+The Symfony 8 row pins `doctrine/orm` below 3.6.8 on purpose. Symfony 8's
+doctrine-bridge schema listeners call `GenerateSchemaEventArgs::setSchema()`
+behind a `method_exists()` guard, but ORM 3.6.8 defines that method to throw
+unless `doctrine/dbal` provides the `Schema::edit()` API — released in dbal 4.5,
+which does not exist yet. The guard therefore passes and `doctrine:schema:create`
+dies. ORM 3.6.7 has no `setSchema()` at all, so the guard correctly skips it.
+Drop the cap once dbal 4.5 ships.
+
+Other functions: `dagger call test phpstan`, `dagger call test validate-composer`,
+`dagger call test versions`, `dagger call vitest`. `make dagger-functions` lists
+them all.
+
 ## Adding a feature
 
 1. Create a branch: `git checkout -b feat/my-feature`
