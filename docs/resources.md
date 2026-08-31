@@ -729,7 +729,9 @@ It wires up a non-Doctrine data provider in four steps:
 3. **Resource** — `WeatherResource` extends `AbstractResource` with no query override. Because `WeatherForecast` is not a Doctrine-mapped class, the bundle routes the list, export, global search and autocomplete through a neutral `GenericDataQuery` automatically — even when `doctrine/orm` is installed (per-resource routing via `ClassMetadataFactory::isTransient()`).
 4. **Services** — `config/services.yaml` replaces the default alias: `DataProviderInterface: alias: App\Weather\WeatherDataProvider`.
 
-This pattern keeps the Weather domain completely free of Doctrine imports while reusing the full admin UI (list, filters, show, create, edit, delete).
+This pattern keeps the Weather domain completely free of Doctrine imports while reusing the read side of the admin UI (list, filters, show).
+
+`WeatherResource` deliberately exposes `ShowAction` only. `WeatherForecast` is immutable (promoted `readonly` properties), so PropertyAccess cannot write it back on submit — a create or edit POST fails with a `NoSuchPropertyException`. Making the DTO mutable would not help either: `WeatherDataProvider` memoizes its dataset in a per-request property fed by Open-Meteo and its `flush()` is a documented no-op, so a write would be discarded silently at the end of the request. A provider backed by a read-only upstream is honestly modelled read-only. If your own custom provider *does* persist, add `CreateAction`/`EditAction`/`DeleteAction` and make the record writable — the bundle routes writes through `DataProviderInterface::persist()`/`remove()`/`flush()` exactly as it does for Doctrine.
 
 ### `findDataItem()`
 

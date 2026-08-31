@@ -8,9 +8,6 @@ use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\Showcase\ShowcaseFeatur
 use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherCondition;
 use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherForecast;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
@@ -80,13 +77,23 @@ final class WeatherResource extends AbstractResource
         ]);
     }
 
+    /**
+     * Read-only action set: a forecast is observed, not authored.
+     *
+     * WeatherForecast is an immutable DTO (promoted readonly properties), so
+     * PropertyAccess cannot write it back on form submit — create/edit died with
+     * a NoSuchPropertyException (HTTP 500) once the form was actually POSTed.
+     * Making the DTO mutable would not help either: WeatherDataProvider memoizes
+     * its dataset in a per-request property fed by the Open-Meteo API, so a write
+     * dies with the request — delete already returned a "success" redirect while
+     * the row reappeared on the next page load. Exposing write actions here can
+     * only produce a 500 or silent data loss; AuditLogResource is the in-repo
+     * precedent for a show-only action set.
+     */
     public function configureActions(): ActionCollection
     {
         return ActionCollection::make([
-            CreateAction::make(),
             ShowAction::make(),
-            EditAction::make(),
-            DeleteAction::make(),
         ]);
     }
 
