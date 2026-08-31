@@ -42,7 +42,7 @@ final class ContactFormController extends AbstractController
     )]
     public function show(): Response
     {
-        return $this->renderForm($this->createForm(ContactRequestType::class));
+        return $this->renderContactForm($this->createForm(ContactRequestType::class));
     }
 
     #[AdminAction(
@@ -61,10 +61,15 @@ final class ContactFormController extends AbstractController
             return $this->redirectToRoute('app_admin_contact_form');
         }
 
-        return $this->renderForm($form);
+        return $this->renderContactForm($form);
     }
 
-    private function renderForm(FormInterface $form): Response
+    /**
+     * Not named renderForm(): Symfony 6.4's AbstractController still declares a
+     * (deprecated) protected renderForm(), so a private override there is a
+     * fatal error. Removed in 7.0, but the bundle still supports 6.4 LTS.
+     */
+    private function renderContactForm(FormInterface $form): Response
     {
         return $this->render('admin/contact_form.html.twig', [
             'form' => $form,

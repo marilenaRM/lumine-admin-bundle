@@ -23,7 +23,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^2.11|^3.0",
-        "doctrine/doctrine-fixtures-bundle": "^3.5",
+        "doctrine/doctrine-fixtures-bundle": "^3.5|^4.3",
         "doctrine/orm": "^2.17|^3.0",
         "phpoffice/phpspreadsheet": "^5.8",
         "phpstan/phpstan": "^2.1",
