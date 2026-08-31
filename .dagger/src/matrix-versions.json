@@ -79,5 +79,14 @@
         "doctrine-bundle": "^3.0",
         "minimum-stability": "stable",
         "allow-failure": false
+    },
+    {
+        "name": "Symfony '8.0' / PHP '8.5' / ORM '3'",
+        "symfony-version": "8.0.*",
+        "php": "8.5",
+        "doctrine-orm": "^3.0,<3.6.8",
+        "doctrine-bundle": "^3.0",
+        "minimum-stability": "stable",
+        "allow-failure": false
     }
 ]
