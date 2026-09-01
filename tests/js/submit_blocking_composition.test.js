@@ -105,6 +105,40 @@ describe('submit blocking composition (form-guard + dirty-form)', () => {
         });
     }
 
+    it('leaves no marker nor veto in a Turbo snapshot', async () => {
+        const { form, submit, flush, teardown } = mountForm({ identifiers: BOTH_ORDERS[0] });
+        await flush();
+        expect(submit.disabled).toBe(true);
+
+        // Turbo clones the body on turbo:before-cache, BEFORE Stimulus disconnects.
+        // Whatever stands at that instant is what a back navigation restores.
+        document.dispatchEvent(new Event('turbo:before-cache'));
+
+        expect(form.hasAttribute('data-lumine-dirty-form-ready')).toBe(false);
+        expect(form.hasAttribute('data-lumine-form-guard-ready')).toBe(false);
+        expect(submit.hasAttribute('data-lumine-block-clean')).toBe(false);
+        expect(submit.hasAttribute('data-lumine-block-invalid')).toBe(false);
+        expect(submit.disabled).toBe(false);
+        teardown();
+    });
+
+    it('honours an unknown controller veto through the data-lumine-block- prefix', async () => {
+        const { input, submit, flush, teardown } = mountForm({ identifiers: BOTH_ORDERS[0] });
+        await flush();
+
+        // A third controller raises its own veto without either of ours knowing it.
+        submit.toggleAttribute('data-lumine-block-quota', true);
+
+        // Making the form valid and dirty lifts BOTH our vetoes — the stranger's must hold.
+        input.value = 'Marie';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush();
+
+        expect(submit.disabled).toBe(true);
+        expect(submit.getAttribute('aria-disabled')).toBe('true');
+        teardown();
+    });
+
     it('releases the button once both controllers have disconnected', async () => {
         const { form, submit, flush, teardown } = mountForm({ identifiers: BOTH_ORDERS[0] });
         await flush();
