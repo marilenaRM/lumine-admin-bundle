@@ -53,6 +53,14 @@ Loaded on-demand via `stimulusFetch: 'lazy'`. The browser downloads the controll
 | `lumine-toggle` | Collapsible section toggles |
 | `lumine-wizard` | Multi-step wizard forms |
 
+`lumine-dirty-form` and `lumine-form-guard` set a `data-lumine-<identifier>-ready` attribute on their element once `connect()` has run its initial update, and remove it on `disconnect()` — useful for tests and integrations that need to wait for effective connection rather than racing the lazy-loaded chunk.
+
+Both controllers drive the same submit buttons on an edit form, so neither owns `disabled` outright: each raises its own veto — `data-lumine-block-invalid` for `lumine-form-guard`, `data-lumine-block-clean` for `lumine-dirty-form` — and `assets/submit_blocking.js` keeps the button disabled while *any* `data-lumine-block-*` attribute stands. A submit is therefore enabled only once the form is both valid and modified, whichever order the two lazy-loaded controllers connect in.
+
+Detection is by prefix, not by a shared list: a controller that needs to block submission picks its own `data-lumine-block-<reason>` attribute and calls `setVeto()` / `clearVeto()` — there is nothing to register, and no way for one controller to overrule another's veto by writing `disabled` behind its back.
+
+Markers and vetoes are retracted on `disconnect()` **and** on `turbo:before-cache`. Turbo clones the body before Stimulus disconnects, so anything left standing at that instant comes back on a back navigation — a marker would then claim a connection that has not happened yet, on a form whose cloned inputs have lost their values.
+
 ## Lazy loading (BKL-220)
 
 Symfony UX Stimulus supports per-controller lazy loading: a controller file is only fetched by the browser once a matching `data-controller` attribute shows up in the DOM. This is opt-in via a magic comment on the **first line** of the controller file:

@@ -114,6 +114,25 @@ describe('lumine_form_guard_controller', () => {
         teardown();
     });
 
+    it('sets the ready marker on connect', async () => {
+        const { form, flush, teardown } = mountForm();
+        await flush();
+        expect(form.hasAttribute('data-lumine-form-guard-ready')).toBe(true);
+        teardown();
+    });
+
+    it('removes the ready marker on disconnect', async () => {
+        const { form, flush, teardown } = mountForm();
+        await flush();
+        expect(form.hasAttribute('data-lumine-form-guard-ready')).toBe(true);
+
+        form.remove();
+        await flush();
+
+        expect(form.hasAttribute('data-lumine-form-guard-ready')).toBe(false);
+        teardown();
+    });
+
     it('reacts to change event (for select elements)', async () => {
         const { app, form, submit, flush, teardown } = mountForm({ withRequired: false });
 
