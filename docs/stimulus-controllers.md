@@ -55,6 +55,8 @@ Loaded on-demand via `stimulusFetch: 'lazy'`. The browser downloads the controll
 
 `lumine-dirty-form` and `lumine-form-guard` set a `data-lumine-<identifier>-ready` attribute on their element once `connect()` has run its initial update, and remove it on `disconnect()` — useful for tests and integrations that need to wait for effective connection rather than racing the lazy-loaded chunk.
 
+Both controllers drive the same submit buttons on an edit form, so neither owns `disabled` outright: each raises its own veto — `data-lumine-block-invalid` for `lumine-form-guard`, `data-lumine-block-clean` for `lumine-dirty-form` — and the button stays disabled while *any* veto stands. A submit is therefore enabled only once the form is both valid and modified, whichever order the two lazy-loaded controllers connect in. Each withdraws its veto on `disconnect()`. A controller added later that needs to block submission should follow the same convention rather than writing `disabled` directly.
+
 ## Lazy loading (BKL-220)
 
 Symfony UX Stimulus supports per-controller lazy loading: a controller file is only fetched by the browser once a matching `data-controller` attribute shows up in the DOM. This is opt-in via a magic comment on the **first line** of the controller file:
