@@ -181,6 +181,25 @@ describe('lumine_dirty_form_controller', () => {
         teardown();
     });
 
+    it('sets the ready marker on connect', async () => {
+        const { form, flush, teardown } = mountForm();
+        await flush();
+        expect(form.hasAttribute('data-lumine-dirty-form-ready')).toBe(true);
+        teardown();
+    });
+
+    it('removes the ready marker on disconnect', async () => {
+        const { form, flush, teardown } = mountForm();
+        await flush();
+        expect(form.hasAttribute('data-lumine-dirty-form-ready')).toBe(true);
+
+        form.remove();
+        await flush();
+
+        expect(form.hasAttribute('data-lumine-dirty-form-ready')).toBe(false);
+        teardown();
+    });
+
     it('handles multiple submit targets', async () => {
         const { app, form, input, flush, teardown } = mountForm();
 

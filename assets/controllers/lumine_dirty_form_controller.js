@@ -12,11 +12,13 @@ export default class extends Controller {
         this.element.addEventListener('input', this.#onFormChange)
         this.element.addEventListener('change', this.#onFormChange)
         this.#update()
+        this.element.setAttribute('data-lumine-dirty-form-ready', '')
     }
 
     disconnect() {
         this.element.removeEventListener('input', this.#onFormChange)
         this.element.removeEventListener('change', this.#onFormChange)
+        this.element.removeAttribute('data-lumine-dirty-form-ready')
     }
 
     /**

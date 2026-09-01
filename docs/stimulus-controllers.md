@@ -53,6 +53,8 @@ Loaded on-demand via `stimulusFetch: 'lazy'`. The browser downloads the controll
 | `lumine-toggle` | Collapsible section toggles |
 | `lumine-wizard` | Multi-step wizard forms |
 
+`lumine-dirty-form` and `lumine-form-guard` set a `data-lumine-<identifier>-ready` attribute on their element once `connect()` has run its initial update, and remove it on `disconnect()` — useful for tests and integrations that need to wait for effective connection rather than racing the lazy-loaded chunk.
+
 ## Lazy loading (BKL-220)
 
 Symfony UX Stimulus supports per-controller lazy loading: a controller file is only fetched by the browser once a matching `data-controller` attribute shows up in the DOM. This is opt-in via a magic comment on the **first line** of the controller file:
