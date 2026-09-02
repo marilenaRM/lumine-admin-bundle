@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The `lumine-inline-create` Stimulus controller's `+` trigger buttons were rendered outside the controller's DOM scope (the controller sat on the modal component's wrapper div), making the feature inert in the browser. The controller now lives on `<body>` like the other modal controllers, and post-create auto-selection now routes to the opener's autocomplete field rather than using the declared but unwired `lumine-autocomplete` outlet (BKL-285)
+
 ### Added
 
 - ORM-agnostic filter criteria model (`Sensiolabs\LumineAdminBundle\DataProvider\Criteria`: `Expression`, `Comparison`, `CompositeExpression`, `CollectionComparison`, and the `Operator`/`Combinator`/`ValueType` enums) plus `DataQueryInterface::where(Expression)`, letting filters express criteria without depending on Doctrine; `DoctrineDataQuery::where()` translates the tree to parameterized DQL while keeping operator injection structurally impossible (BKL-265)

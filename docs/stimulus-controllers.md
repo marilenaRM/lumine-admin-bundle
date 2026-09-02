@@ -35,7 +35,7 @@ Loaded on-demand via `stimulusFetch: 'lazy'`. The browser downloads the controll
 | `lumine-dirty-form` | Edit pages (disables submit until change) |
 | `lumine-dropdown` | Table action column dropdowns |
 | `lumine-form-guard` | Edit pages (navigation guard) |
-| `lumine-inline-create` | Inline create modal |
+| `lumine-inline-create` | Declared on `<body>` in `layout.html.twig` (lazy, like `lumine-modal-action` and `lumine-modal-crud`) |
 | `lumine-media-upload` | `FileField` / `ImageField` |
 | `lumine-nav-group` | Collapsible sidebar navigation groups |
 | `lumine-notifications` | Notifications panel in sidebar |

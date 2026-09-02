@@ -1,6 +1,6 @@
 # LumineAdminBundle Decisions
 
-Derniere mise a jour : 2026-06-15
+Derniere mise a jour : 2026-09-02
 
 Ce fichier consigne les decisions mainteneur durables. Les taches issues de ces decisions vivent dans `BACKLOG.md`.
 
@@ -304,3 +304,20 @@ Consequences :
 - pas de garde DI a ajouter (rien n'est charge conditionnellement cote PHP, contrairement a DEC-017/DEC-012) ;
 - si une fonctionnalite PHP du package Turbo (Stream, Broadcast, Mercure via Turbo) est introduite plus tard, cette decision doit etre revisee et `symfony/ux-turbo` passera en `require` ;
 - les consommateurs du bundle doivent ajouter `@hotwired/turbo` a leur importmap eux-memes ; sans cet asset, les modales et le formulaire de creation inline restent bloques en etat de chargement sans erreur serveur.
+
+## DEC-020 - Contrôleur `lumine-inline-create` déclaré sur `<body>` avec routage vers l'autocomplete du champ ouvreur
+
+Statut : accepted
+
+Contexte : une seule modale partagée sert N champs inline-create par formulaire. Le contrôleur était déclaré sur l'élément wrapper du composant (un enfant direct de `<body>`), ce qui plaçait les boutons déclencheurs rendus à l'intérieur du `<form>` en dehors du scope Stimulus du contrôleur. Stimulus ne lie `data-action` que dans le scope du contrôleur : les clics étaient silencieusement ignorés et la feature était morte en navigateur (BKL-285). Une outlet `lumine-autocomplete` était déclarée dans le controller mais jamais wirée dans un template, rendant l'auto-sélection post-création non fonctionnelle depuis l'arrivée du feature.
+
+Decision :
+
+1. Déclarer le contrôleur sur `<body>` dans `layout.html.twig` comme les trois autres contrôleurs modaux (`lumine-modal-action`, `lumine-confirm-modal`, `lumine-modal-crud`), en y déplaçant ses `data-lumine-inline-create-*-value` et `-class`. Le composant `InlineCreateModal` se réduit à un élément `<dialog>` racine.
+2. Remplacer l'outlet par du routage basé sur l'ouvreur : le bouton déclencheur enregistre le champ propriétaire via `event.currentTarget.closest('[data-reactive-wrapper]').querySelector('[data-controller~="lumine-autocomplete"]')`, et l'handler `handleSuccess` résout ce contrôleur avec `this.application.getControllerForElementAndIdentifier()` avant d'appeler `selectFromInlineCreate`. L'outlet est supprimé du contrôleur — c'est une API qui n'a jamais fonctionné.
+
+Consequences :
+
+- `static outlets` retiré du contrôleur : un changement d'API, sur une API qui n'a jamais fonctionné ;
+- le marqueur `/* stimulusFetch: 'lazy' */` est conservé, mais comme pour `lumine-modal-action` et `lumine-modal-crud`, déclarer le contrôleur sur `<body>` fait télécharger son chunk sur chaque page — précédent déjà accepté pour ces deux contrôleurs ;
+- le routage par l'ouvreur évite le défaut structurel de l'outlet singulier : sur un formulaire à deux champs inline-create, l'outlet renvoie le premier match du DOM et l'auto-sélection atterrit dans le mauvais champ.
