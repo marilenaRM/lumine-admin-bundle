@@ -13,11 +13,11 @@ Loaded on every page, immediately at bootstrap. These controllers are wired dire
 | Controller | Role |
 |---|---|
 | `lumine-layout` | Sidebar open/close, dark-mode toggle |
-| `lumine-modal-action` | Modal action container in the layout |
+| `lumine-modal-action` | Modal action container, declared on `<body>` in the layout |
 | `lumine-confirm-modal` | Confirmation dialog rendered in the layout |
-| `lumine-modal-crud` | CRUD create/edit modal rendered in the layout |
+| `lumine-modal-crud` | CRUD create/edit modal, declared on `<body>` in the layout |
 | `lumine-inline-create` | Inline-create modal declared on `<body>` in the layout |
-| `lumine-toast` | Flash message display (`flash_messages.html.twig`) |
+| `lumine-toast` | Flash message display, declared on the root of `templates/components/FlashMessages.html.twig` |
 
 ### Lazy (27 controllers)
 
@@ -81,11 +81,11 @@ The AssetMapper / UX Stimulus bridge reads this comment at bundle-generation tim
 | Controller | Why it stays eager |
 |---|---|
 | `lumine-layout` | Sidebar open/close, dark-mode toggle — present on every page |
-| `lumine-modal-action` | Modal action container wired directly into `layout.html.twig` |
+| `lumine-modal-action` | Declared on `<body>`, so its chunk downloads on every page anyway — lazy would only delay registration, and a trigger clicked before the chunk resolves has no bound action and is silently ignored |
 | `lumine-confirm-modal` | Confirmation dialog rendered in the layout on every page |
-| `lumine-modal-crud` | CRUD create/edit modal rendered in the layout on every page |
+| `lumine-modal-crud` | Declared on `<body>`, so its chunk downloads on every page anyway — lazy would only delay registration, and a trigger clicked before the chunk resolves has no bound action and is silently ignored |
 | `lumine-inline-create` | Declared on `<body>`, so its chunk downloads on every page anyway — lazy would only delay registration, and a `+` trigger clicked before the chunk resolves has no bound action and is silently ignored |
-| `lumine-toast` | Flash message display, included via `flash_messages.html.twig` on every page |
+| `lumine-toast` | Declared on the root of `templates/components/FlashMessages.html.twig`, rendered unconditionally by the layout on every page, so its chunk downloads regardless — lazy would only delay registration, and a flash message shown before the chunk resolves has no bound dismiss action until it does, its auto-hide timer starting only once the controller connects |
 
 ## Adding a new controller
 
@@ -93,4 +93,5 @@ The AssetMapper / UX Stimulus bridge reads this comment at bundle-generation tim
 2. Decide eager vs. lazy:
    - **Eager**: the controller must be mounted before any user interaction on every page. Add it to `layout.html.twig` and do **not** add the annotation.
    - **Lazy**: add `/* stimulusFetch: 'lazy' */` as the **first line** of the file.
+   - A controller declared in a template rendered unconditionally on every page (e.g. `layout.html.twig`, `templates/components/FlashMessages.html.twig`) must be eager — `testControllersOnGlobalMountPointsAreEager` in `StimulusLazyLoadingTest.php` fails otherwise.
 3. Update `tests/Unit/Stimulus/StimulusLazyLoadingTest.php` — add the filename to either `EAGER_CONTROLLERS` or `LAZY_CONTROLLERS`. The `testAllControllersAreClassified` test will fail if you forget.
