@@ -319,5 +319,5 @@ Decision :
 Consequences :
 
 - `static outlets` retiré du contrôleur : un changement d'API, sur une API qui n'a jamais fonctionné ;
-- le marqueur `/* stimulusFetch: 'lazy' */` est conservé, mais comme pour `lumine-modal-action` et `lumine-modal-crud`, déclarer le contrôleur sur `<body>` fait télécharger son chunk sur chaque page — précédent déjà accepté pour ces deux contrôleurs ;
+- le marqueur `/* stimulusFetch: 'lazy' */` est retiré, le contrôleur devient eager : déclaré sur `<body>`, son chunk se télécharge déjà sur chaque page, donc le marqueur ne différait plus aucun octet ; le garder aurait laissé une fenêtre entre le premier rendu et la résolution du chunk pendant laquelle le `data-action` du déclencheur n'est pas encore lié, et un clic dans cette fenêtre est silencieusement perdu — la même classe de défaut que BKL-285 ;
 - le routage par l'ouvreur évite le défaut structurel de l'outlet singulier : sur un formulaire à deux champs inline-create, l'outlet renvoie le premier match du DOM et l'auto-sélection atterrit dans le mauvais champ.

@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The `lumine-inline-create` Stimulus controller's `+` trigger buttons were rendered outside the controller's DOM scope (the controller sat on the modal component's wrapper div), making the feature inert in the browser. The controller now lives on `<body>` like the other modal controllers, and post-create auto-selection now routes to the opener's autocomplete field rather than using the declared but unwired `lumine-autocomplete` outlet (BKL-285)
+- The `lumine-inline-create` Stimulus controller's `+` trigger buttons were rendered outside the controller's DOM scope (the controller sat on the modal component's wrapper div), making the feature inert in the browser. The controller now lives on `<body>` like the other modal controllers, and post-create auto-selection now routes to the opener's autocomplete field rather than using the declared but unwired `lumine-autocomplete` outlet. `InlineCreateModal`'s root element is now the `<dialog>` itself instead of a wrapper `<div>`: a `class` passed to `<twig:LumineAdmin:InlineCreateModal>` now replaces the default `<dialog>` styling, and `data-lumine-inline-create-*-value` overrides passed to the component are no longer read (the values live on `<body>`) (BKL-285)
 
 ### Added
 
