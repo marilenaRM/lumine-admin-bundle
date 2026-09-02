@@ -20,7 +20,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P4 | [BKL-290](#bkl-290---debtp4-ancres-cassées-dans-le-sommaire-de-backlogmd) | Ancres cassées dans le sommaire de ce fichier — 55 liens sur 155 ne pointent nulle part (`✅` final, ` : ` aplati, titres reformulés) + garde-fou CI |
 | bug P2 | [BKL-291](#bkl-291---bugp2-un-role_admin-simple-ne-peut-pas-créer-demployé--le-champ-salary-est-masqué-par-permission-mais-requis-par-la-validation) | Un `ROLE_ADMIN` simple ne peut pas créer d'employé — `salary` masqué par `setPermission('ROLE_HR')` mais exigé par `Assert\GreaterThan(0)` : impasse sans champ visible pour corriger l'erreur (2 specs e2e rouges, préexistant, démasqué par BKL-286) |
 | design P4 | [BKL-292](#bkl-292---designp4-tab-nexpose-ni-withdescription-ni-withcolumns--la-conversion-section-vers-tabs-perd-le-sous-titre-et-la-grille-à-deux-colonnes) | `Tab` n'expose ni `withDescription()` ni `withColumns()` — toute migration `Section` vers `Tabs` perd sous-titre et grille à deux colonnes, sans aucun signal |
-| bug P2 | [BKL-293](#bkl-293---bugp2-saisie-précoce-dans-un-formulaire-dédition--lumine-dirty-form-absorbe-dans-son-instantané-ce-qui-est-saisi-avant-sa-connexion) | Saisie précoce absorbée par l'instantané de `lumine-dirty-form` — le formulaire se croit vierge et Save reste désactivé jusqu'à une modification ultérieure (défaut utilisateur réel, ouvert à la livraison de BKL-287) |
+| bug P2 | [BKL-293](#bkl-293---bugp2-saisie-précoce-dans-un-formulaire-dédition--lumine-dirty-form-absorbe-dans-son-instantané-ce-qui-est-saisi-avant-sa-connexion) | Saisie précoce absorbée par l'instantané de `lumine-dirty-form` — le formulaire se croit vierge et Save reste désactivé jusqu'à une modification ultérieure (défaut utilisateur réel, ouvert à la livraison de BKL-287 ; reproduit sur `category`/`department`/`note`, cause unique de leurs 3 échecs E2E d'édition) |
 | debt P4 | [BKL-294](#bkl-294---debtp4-e2etestsnotificationsspects173-passe-en-isolation-mais-échoue-dans-la-suite-complète) | `e2e/tests/notifications.spec.ts:173` — 20/20 en isolation, rouge dans la suite complète : dépendance à l'ordre d'exécution, non diagnostiquée |
 | infra P3 | [BKL-295](#bkl-295---infrap3-binagent-check-est-inutilisable-dès-quune-autre-stack-du-projet-détient-le-port-5432) | `./bin/agent-check` inexécutable dès qu'une autre stack détient le port 5432 — la stack ne démarre pas, le pipeline qualité est sauté sans bruit depuis une worktree secondaire |
 | design P4 ✅ | [BKL-284](#bkl-284---designp4-migrer-vers-twigcomponent--macros-de-layout-et-sidebarnotifications-reprise-du-volet-23-de-bkl-283) | Migrer vers TwigComponent : macros de layout et sidebar/notifications (reprise du volet 2+3 de BKL-283) — livré 2026-07-30 |
@@ -4891,17 +4891,31 @@ Conséquence : pour un `ROLE_ADMIN` simple, `FormSectionBuilder` retire le champ
 
 ### BKL-293 - [bug/P2] Saisie précoce dans un formulaire d'édition : `lumine-dirty-form` absorbe dans son instantané ce qui est saisi avant sa connexion
 
-**Constat établi au cours de la livraison de BKL-287 (2026-09-01).**
+**Constat établi au cours de la livraison de BKL-287 (2026-09-01), puis reproduit indépendamment le même jour en creusant trois échecs E2E jusque-là non attribués.**
 
 `lumine-dirty-form` est marqué `stimulusFetch: 'lazy'` (cf. BKL-281) et construit son instantané de référence **à la connexion**, en lisant la valeur courante des champs. Une saisie qui arrive avant cette connexion est donc enregistrée comme faisant partie de l'état initial : le formulaire se croit vierge alors qu'il ne l'est plus, et le bouton Save reste désactivé jusqu'à une modification **ultérieure**.
 
 Le défaut est **utilisateur réel**, pas seulement de test : sur une machine chargée ou un réseau lent, un utilisateur rapide voit sa première frappe ignorée par la garde, sans aucun signal. BKL-287 a supprimé la course *dans les specs* — celles-ci attendent désormais explicitement le marqueur de connexion — ce qui rend le symptôme invisible en E2E sans rien corriger côté produit. La suite ne le rattrapera donc plus.
 
+**Reproduction déterministe :** ouvrir `/admin/<resource>` → « Edit » sur la première ligne → remplir le champ → « Save ».
+
+| Ressource | saisie immédiate | après 1,5 s d'attente |
+|---|---|---|
+| `category` | **Save verrouillé** | Save actif, enregistrement effectif |
+| `department` | **Save verrouillé** | Save actif, enregistrement effectif |
+| `note` | **Save verrouillé** | Save actif, enregistrement effectif |
+
+**Sortie de secours, mesurée :** retaper un caractère réactive le bouton, l'annuler le re-verrouille. Le formulaire est donc piégé sur *exactement* la valeur que l'utilisateur voulait enregistrer, et rien à l'écran ne signale que sa saisie a été requalifiée en état initial. Même motif que BKL-291 — un contrôle bloquant qui ne dit pas ce qu'il attend — en plus trompeur, le travail saisi restant visible à côté d'un bouton mort.
+
+**Attribution E2E :** ce défaut explique à lui seul les trois échecs `e2e/tests/category.spec.ts:97`, `department.spec.ts:92` et `note.spec.ts:61` (*edit … reflected …*), tous en timeout 30 s. Vérifié indépendant de toute branche applicative : ils échouent à l'identique en exécution isolée et avec le code applicatif ramené à `main`. Playwright remplit le champ moins de 100 ms après le chargement et perd donc la course systématiquement. La spec d'édition d'`Employee` n'est pas immunisée pour autant — elle vérifie puis clique un onglet avant de remplir, et ce délai suffit à laisser le contrôleur se connecter : elle passe par accident de timing.
+
 **Correctif envisagé puis écarté en session :** construire l'instantané depuis `defaultValue` / `defaultChecked` / `defaultSelected` plutôt que depuis la valeur courante — ce sont les attributs rendus par le serveur, insensibles au moment de la connexion. Écarté parce que les champs peuplés en JS (rich text, tags, autocomplétion) n'ont pas d'attribut `value` : leur `defaultValue` est vide, et ils passeraient donc pour **modifiés dès le chargement**. On troquerait un faux « vierge » contre un faux « modifié », plus visible et plus gênant pour l'utilisateur.
+
+Une variante — sérialiser l'état vierge côté serveur, dans un attribut rendu par Twig — a été proposée séparément et **tombe sur la même objection** : un champ peuplé en JS n'a pas d'état vierge connu du serveur, quel que soit le véhicule choisi pour le transporter. Le problème n'est pas *où* est lue la référence, mais que pour ces champs elle n'existe pas au rendu.
 
 **À arbitrer.** Deux pistes non instruites : ne prendre l'instantané qu'après un signal de fin d'hydratation des champs riches ; ou n'appliquer la lecture `defaultValue` qu'aux types de champs dont on sait qu'ils sont intégralement rendus par le serveur, en laissant les autres sur la valeur courante.
 
-**Portée :** bundle (`assets/controllers/lumine_dirty_form_controller.js`). **Dépend de :** aucune.
+**Portée :** bundle (`assets/controllers/lumine_dirty_form_controller.js`), avec retombée sur les trois specs d'édition de l'app de démo. **Dépend de :** aucune.
 
 ### BKL-294 - [debt/P4] `e2e/tests/notifications.spec.ts:173` passe en isolation mais échoue dans la suite complète
 
