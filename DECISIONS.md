@@ -340,3 +340,17 @@ Consequences :
 - la règle est appliquée par le test de garde `testControllersOnGlobalMountPointsAreEager` (`tests/Unit/Stimulus/StimulusLazyLoadingTest.php`), qui échoue si un contrôleur listé dans le `data-controller` d'un template de `GLOBAL_TEMPLATES` porte encore le marqueur lazy ;
 - `lumine-notifications` (`templates/components/NotificationsPanel.html.twig`, également rendu inconditionnellement par le layout) présente la même forme de défaut et constitue une dette connue, traitée dans un ticket séparé ; son template rejoindra `GLOBAL_TEMPLATES` à cette occasion ;
 - référence DEC-020, qui a établi le même raisonnement pour `lumine-inline-create`.
+
+## DEC-022 - Licence MIT en nom propre, vendor `sensiolabs/` laissé en suspens
+
+Statut : accepted
+
+Contexte : BKL-269 spécifiait initialement « copyright SensioLabs » pour le fichier `LICENSE` du dépôt. Interrogée le 2026-09-02 sur le contenu à y mettre, la mainteneure a répondu « ce ne sera pas maintenu par Sensiolabs, donc c'est une licence en nom propre » — cette réponse supersède le texte initial du ticket. Le paquet Composer reste néanmoins nommé `sensiolabs/lumine-admin-bundle` (`composer.json`) et le namespace PHP est `Sensiolabs\LumineAdminBundle` : 626 fichiers sous `src/` et `tests/` déclarent ou importent ce namespace, pour 2639 occurrences au total (`git grep -oE "Sensiolabs\\\\LumineAdminBundle" -- src/ tests/`). `composer.json` (`autoload.psr-4`) mappe ce namespace vers `src/`, et `recipe/manifest.json` (clé `bundles`) porte la chaîne littérale `Sensiolabs\LumineAdminBundle\LumineAdminBundle`, que Symfony Flex lit pour enregistrer le bundle — renommer le vendor n'est donc pas une simple édition de métadonnées Packagist, ça touche l'autoload et l'enregistrement du bundle par Flex dans toute application consommatrice.
+
+Decision : livrer `LICENSE` maintenant avec une licence MIT en nom propre (copyright la mainteneure), sans renommer le vendor `sensiolabs/` ni le namespace `Sensiolabs\LumineAdminBundle`. Le nom de paquet/namespace reste explicitement non tranché par BKL-269.
+
+Consequences :
+
+- publier sur Packagist sous le vendor `sensiolabs/` avec une licence à copyright personnel n'est pas cohérent — cette incohérence n'est pas créée par ce ticket (`composer.json` portait déjà `sensiolabs/lumine-admin-bundle` avant BKL-269) mais elle est désormais rendue explicite ;
+- prérequis pour BKL-270 (« Release v0.1.0 : tag semver + release GitHub + publication Packagist »), dont le texte du ticket flaggait déjà le nom de paquet comme une décision humaine à valider avant toute soumission Packagist ; cette décision doit être rendue avant la publication, pas après ;
+- renommer le vendor/namespace, le jour où la décision est prise, est un changement de code (`src/`, `tests/`, `composer.json`, `recipe/manifest.json`) hors du périmètre documentaire de BKL-269 — à traiter comme une US dédiée.
