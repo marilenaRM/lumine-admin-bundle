@@ -24,6 +24,7 @@ function createField({ resourceSlug, label, withAutocomplete = true }) {
     }
 
     const button = document.createElement('button');
+    button.setAttribute('type', 'button');
     button.setAttribute('data-action', 'click->lumine-inline-create#open');
     button.setAttribute('data-lumine-inline-create-resource-slug-param', resourceSlug);
     button.setAttribute('data-lumine-inline-create-label-param', label);
@@ -32,19 +33,7 @@ function createField({ resourceSlug, label, withAutocomplete = true }) {
     return { wrapper, button };
 }
 
-async function mount({ baseUrl = 'https://example.com/create/PLACEHOLDER' } = {}) {
-    const app = Application.start();
-    app.register('lumine-inline-create', InlineCreateController);
-    app.register('lumine-autocomplete', StubAutocompleteController);
-
-    const body = document.createElement('div');
-    body.setAttribute('data-controller', 'lumine-inline-create');
-    body.setAttribute('data-lumine-inline-create-base-url-value', baseUrl);
-
-    const field1 = createField({ resourceSlug: 'tag', label: 'New Tag' });
-    const field2 = createField({ resourceSlug: 'category', label: 'New Category' });
-    const fieldNoAutocomplete = createField({ resourceSlug: 'plain', label: 'Plain Field', withAutocomplete: false });
-
+function createDialog() {
     const dialog = document.createElement('dialog');
     dialog.setAttribute('data-lumine-inline-create-target', 'dialog');
     dialog.showModal = vi.fn(() => { dialog.setAttribute('open', ''); dialog.open = true; });
@@ -63,9 +52,29 @@ async function mount({ baseUrl = 'https://example.com/create/PLACEHOLDER' } = {}
     dialog.appendChild(frame);
     dialog.appendChild(title);
 
-    body.appendChild(field1.wrapper);
-    body.appendChild(field2.wrapper);
-    body.appendChild(fieldNoAutocomplete.wrapper);
+    return { dialog, frame, title };
+}
+
+async function mount({ baseUrl = 'https://example.com/create/PLACEHOLDER' } = {}) {
+    const app = Application.start();
+    app.register('lumine-inline-create', InlineCreateController);
+    app.register('lumine-autocomplete', StubAutocompleteController);
+
+    const body = document.createElement('div');
+    body.setAttribute('data-controller', 'lumine-inline-create');
+    body.setAttribute('data-lumine-inline-create-base-url-value', baseUrl);
+
+    const form = document.createElement('form');
+    const field1 = createField({ resourceSlug: 'tag', label: 'New Tag' });
+    const field2 = createField({ resourceSlug: 'category', label: 'New Category' });
+    const fieldNoAutocomplete = createField({ resourceSlug: 'plain', label: 'Plain Field', withAutocomplete: false });
+    form.appendChild(field1.wrapper);
+    form.appendChild(field2.wrapper);
+    form.appendChild(fieldNoAutocomplete.wrapper);
+
+    const { dialog, frame, title } = createDialog();
+
+    body.appendChild(form);
     body.appendChild(dialog);
     document.body.appendChild(body);
 
@@ -80,6 +89,7 @@ async function mount({ baseUrl = 'https://example.com/create/PLACEHOLDER' } = {}
     return {
         app,
         body,
+        form,
         dialog,
         frame,
         title,
@@ -89,6 +99,34 @@ async function mount({ baseUrl = 'https://example.com/create/PLACEHOLDER' } = {}
         fieldNoAutocomplete,
         autocomplete1: getAutocomplete(field1.wrapper),
         autocomplete2: getAutocomplete(field2.wrapper),
+        teardown: () => { app.stop(); document.body.innerHTML = ''; },
+    };
+}
+
+async function mountOutOfScope() {
+    const app = Application.start();
+    app.register('lumine-inline-create', InlineCreateController);
+
+    const form = document.createElement('form');
+    const field1 = createField({ resourceSlug: 'tag', label: 'New Tag' });
+    form.appendChild(field1.wrapper);
+
+    const controllerRoot = document.createElement('div');
+    controllerRoot.setAttribute('data-controller', 'lumine-inline-create');
+    controllerRoot.setAttribute('data-lumine-inline-create-base-url-value', 'https://example.com/create/PLACEHOLDER');
+
+    const { dialog } = createDialog();
+    controllerRoot.appendChild(dialog);
+
+    document.body.appendChild(form);
+    document.body.appendChild(controllerRoot);
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    return {
+        app,
+        dialog,
+        field1,
         teardown: () => { app.stop(); document.body.innerHTML = ''; },
     };
 }
@@ -234,6 +272,17 @@ describe('lumine_inline_create_controller', () => {
         await new Promise((resolve) => setTimeout(resolve, 0));
 
         expect(dialog.showModal).toHaveBeenCalledOnce();
+
+        teardown();
+    });
+
+    it('BKL-285 pre-fix shape: a trigger outside the controller element does not bind and stays inert', async () => {
+        const { dialog, field1, teardown } = await mountOutOfScope();
+
+        field1.button.click();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(dialog.showModal).not.toHaveBeenCalled();
 
         teardown();
     });
