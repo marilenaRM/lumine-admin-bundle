@@ -321,3 +321,22 @@ Consequences :
 - `static outlets` retiré du contrôleur : un changement d'API, sur une API qui n'a jamais fonctionné ;
 - le marqueur `/* stimulusFetch: 'lazy' */` est retiré, le contrôleur devient eager : déclaré sur `<body>`, son chunk se télécharge déjà sur chaque page, donc le marqueur ne différait plus aucun octet ; le garder aurait laissé une fenêtre entre le premier rendu et la résolution du chunk pendant laquelle le `data-action` du déclencheur n'est pas encore lié, et un clic dans cette fenêtre est silencieusement perdu — la même classe de défaut que BKL-285 ;
 - le routage par l'ouvreur évite le défaut structurel de l'outlet singulier : sur un formulaire à deux champs inline-create, l'outlet renvoie le premier match du DOM et l'auto-sélection atterrit dans le mauvais champ.
+
+## DEC-021 - Tout contrôleur Stimulus déclaré sur un point de montage global est eager
+
+Statut : accepted
+
+Contexte : `lumine-modal-action`, `lumine-modal-crud` et `lumine-toast` portaient `/* stimulusFetch: 'lazy' */` tout en étant déclarés sur des éléments présents dans le DOM initial de toute page — `<body>` pour les deux contrôleurs modaux, la racine de `templates/components/FlashMessages.html.twig` (rendue inconditionnellement par le layout) pour le toast (BKL-296). C'est la même classe de défaut que BKL-285 : le loader stimulus-bundle n'enregistre rien avant la résolution de l'import dynamique — il n'existe pas de contrôleur façade — donc entre le premier rendu et la résolution du chunk, l'identifiant est absent du routeur et les `data-action` correspondants ne sont pas liés ; un clic ou un toast survenant dans cette fenêtre est silencieusement perdu. Le marqueur ne différait par ailleurs aucun octet : le `data-controller` étant présent sur `<body>`/`FlashMessages.html.twig`, le chunk se télécharge déjà sur chaque page.
+
+Decision : tout contrôleur Stimulus déclaré dans un template rendu inconditionnellement sur chaque page — aujourd'hui `templates/layout.html.twig` et `templates/components/FlashMessages.html.twig` — est eager. Le marqueur lazy ne diffère jamais le transfert sur un point de montage global, seulement l'enregistrement, ce qui n'ouvre qu'une fenêtre de non-liaison sans aucun bénéfice en poids transféré.
+
+Alternatives envisagées et rejetées :
+
+- conserver le marqueur lazy et accepter la fenêtre de non-liaison — déjà à l'origine de BKL-285 et BKL-296, rejeté car le coût (interaction perdue silencieusement) est récurrent et sans contrepartie ;
+- introduire un contrôleur façade intermédiaire qui s'enregistrerait immédiatement et déléguerait au contrôleur réel une fois le chunk résolu — n'existe pas dans stimulus-bundle et aurait été une architecture inventée pour ce ticket, contraire à YAGNI.
+
+Consequences :
+
+- la règle est appliquée par le test de garde `testControllersOnGlobalMountPointsAreEager` (`tests/Unit/Stimulus/StimulusLazyLoadingTest.php`), qui échoue si un contrôleur listé dans le `data-controller` d'un template de `GLOBAL_TEMPLATES` porte encore le marqueur lazy ;
+- `lumine-notifications` (`templates/components/NotificationsPanel.html.twig`, également rendu inconditionnellement par le layout) présente la même forme de défaut et constitue une dette connue, traitée dans un ticket séparé ; son template rejoindra `GLOBAL_TEMPLATES` à cette occasion ;
+- référence DEC-020, qui a établi le même raisonnement pour `lumine-inline-create`.
