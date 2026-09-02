@@ -6,7 +6,7 @@ LumineAdminBundle ships 33 Stimulus controllers located in `assets/controllers/`
 
 Controllers are split into two loading strategies:
 
-### Eager (5 controllers)
+### Eager (6 controllers)
 
 Loaded on every page, immediately at bootstrap. These controllers are wired directly in `layout.html.twig` and must be initialized before any user interaction.
 
@@ -16,9 +16,10 @@ Loaded on every page, immediately at bootstrap. These controllers are wired dire
 | `lumine-modal-action` | Modal action container in the layout |
 | `lumine-confirm-modal` | Confirmation dialog rendered in the layout |
 | `lumine-modal-crud` | CRUD create/edit modal rendered in the layout |
+| `lumine-inline-create` | Inline-create modal declared on `<body>` in the layout |
 | `lumine-toast` | Flash message display (`flash_messages.html.twig`) |
 
-### Lazy (28 controllers)
+### Lazy (27 controllers)
 
 Loaded on-demand via `stimulusFetch: 'lazy'`. The browser downloads the controller JS only when a matching `data-controller` attribute is detected in the DOM. Pages that do not use a given feature pay zero cost for it.
 
@@ -35,7 +36,6 @@ Loaded on-demand via `stimulusFetch: 'lazy'`. The browser downloads the controll
 | `lumine-dirty-form` | Edit pages (disables submit until change) |
 | `lumine-dropdown` | Table action column dropdowns |
 | `lumine-form-guard` | Edit pages (navigation guard) |
-| `lumine-inline-create` | Inline create modal |
 | `lumine-media-upload` | `FileField` / `ImageField` |
 | `lumine-nav-group` | Collapsible sidebar navigation groups |
 | `lumine-notifications` | Notifications panel in sidebar |
@@ -76,7 +76,7 @@ export default class extends Controller {
 
 The AssetMapper / UX Stimulus bridge reads this comment at bundle-generation time and registers the controller as a dynamic `import()` instead of a static one in `controllers.json`. Simple pages (e.g. a list view with no `RepeaterField`, no dashboard chart) never download the JS for controllers they don't use, which keeps the initial JS payload small.
 
-28 of the bundle's 33 controllers are annotated this way. The remaining 5 stay eager because they back universal, layout-level UI that must be initialized before any interaction — deferring them would risk a flash of uninitialized content:
+27 of the bundle's 33 controllers are annotated this way. The remaining 6 stay eager because they back universal, layout-level UI that must be initialized before any interaction — deferring them would risk a flash of uninitialized content:
 
 | Controller | Why it stays eager |
 |---|---|
@@ -84,6 +84,7 @@ The AssetMapper / UX Stimulus bridge reads this comment at bundle-generation tim
 | `lumine-modal-action` | Modal action container wired directly into `layout.html.twig` |
 | `lumine-confirm-modal` | Confirmation dialog rendered in the layout on every page |
 | `lumine-modal-crud` | CRUD create/edit modal rendered in the layout on every page |
+| `lumine-inline-create` | Declared on `<body>`, so its chunk downloads on every page anyway — lazy would only delay registration, and a `+` trigger clicked before the chunk resolves has no bound action and is silently ignored |
 | `lumine-toast` | Flash message display, included via `flash_messages.html.twig` on every page |
 
 ## Adding a new controller

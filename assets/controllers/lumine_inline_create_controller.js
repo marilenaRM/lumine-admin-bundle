@@ -1,18 +1,20 @@
-/* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
     static targets = ['dialog', 'frame', 'title'];
     static values = { baseUrl: String, transition: { type: Number, default: 200 } };
     static classes = ['enter', 'enterFrom', 'enterTo', 'leave', 'leaveFrom', 'leaveTo'];
-    static outlets = ['lumine-autocomplete'];
 
     #opener = null;
+    #openerField = null;
     #leaving = false;
     #leaveHandler = null;
 
-    open({ params: { resourceSlug, label } }) {
+    open(event) {
+        const { resourceSlug, label } = event.params;
+
         this.#opener = document.activeElement;
+        this.#openerField = event.currentTarget?.closest('[data-reactive-wrapper]')?.querySelector('[data-controller~="lumine-autocomplete"]') ?? null;
 
         this.titleTarget.textContent = label ?? '';
 
@@ -42,6 +44,7 @@ export default class extends Controller {
             this.#opener.focus();
             this.#opener = null;
         }
+        this.#openerField = null;
         this.frameTarget.src = '';
     }
 
@@ -65,8 +68,8 @@ export default class extends Controller {
     #handleSuccess({ id, label }) {
         this.dispatch('success', { detail: { id: String(id), label }, bubbles: true, cancelable: false });
 
-        if (this.hasLumineAutocompleteOutlet) {
-            this.lumineAutocompleteOutlet.selectFromInlineCreate({ id: String(id), label });
+        if (this.#openerField) {
+            this.application.getControllerForElementAndIdentifier(this.#openerField, 'lumine-autocomplete')?.selectFromInlineCreate({ id: String(id), label });
         }
 
         this.#startLeave();

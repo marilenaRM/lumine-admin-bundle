@@ -129,11 +129,37 @@ export default class extends Controller {
     }
 
     #sync() {
+        if (this.hiddenTarget instanceof HTMLSelectElement) {
+            this.#syncSelect();
+            return;
+        }
         if (this.multipleValue) {
             this.hiddenTarget.value = JSON.stringify(this.#selected.map(s => s.id));
         } else {
             this.hiddenTarget.value = this.#selected[0]?.id ?? '';
         }
+    }
+
+    #syncSelect() {
+        const select = this.hiddenTarget;
+        this.#selected.forEach(s => this.#ensureOption(select, s.id, s.label));
+        if (this.multipleValue) {
+            const ids = new Set(this.#selected.map(s => s.id));
+            Array.from(select.options).forEach(option => {
+                option.selected = ids.has(option.value);
+            });
+        } else {
+            select.value = this.#selected[0]?.id ?? '';
+        }
+    }
+
+    #ensureOption(select, id, label) {
+        const exists = Array.from(select.options).some(option => option.value === id);
+        if (exists) return;
+        const option = document.createElement('option');
+        option.value = id;
+        option.textContent = label;
+        select.appendChild(option);
     }
 
     #render() {
