@@ -27,7 +27,7 @@ function mockFetchWith(results) {
     });
 }
 
-function mountAutocomplete({ multiple = false, initial = '', debounce = 0 } = {}) {
+function mountAutocomplete({ multiple = false, initial = '', debounce = 0, useSelect = false, selectOptions = [] } = {}) {
     const app = Application.start();
     app.register('lumine-autocomplete', AutocompleteController);
 
@@ -41,8 +41,18 @@ function mountAutocomplete({ multiple = false, initial = '', debounce = 0 } = {}
     root.setAttribute('data-lumine-autocomplete-no-results-label', 'No results');
     root.setAttribute('data-lumine-autocomplete-remove-label', 'Remove __item__');
 
-    const hidden = document.createElement('input');
-    hidden.type = 'hidden';
+    const hidden = document.createElement(useSelect ? 'select' : 'input');
+    if (useSelect) {
+        if (multiple) hidden.multiple = true;
+        selectOptions.forEach(({ value, label }) => {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = label;
+            hidden.appendChild(option);
+        });
+    } else {
+        hidden.type = 'hidden';
+    }
     hidden.setAttribute('data-lumine-autocomplete-target', 'hidden');
     root.appendChild(hidden);
 
@@ -453,6 +463,110 @@ describe('lumine_autocomplete_controller', () => {
 
         // Should still be only one item
         expect(JSON.parse(hidden.value)).toEqual(['5']);
+
+        teardown();
+    });
+
+    it('BKL-285: selectFromInlineCreate creates the missing option and selects it on a real <select> (single mode)', async () => {
+        const { hidden, input, flush, app, teardown } = mountAutocomplete({
+            multiple: false,
+            useSelect: true,
+            selectOptions: [{ value: '1', label: 'Existing' }],
+        });
+        await flush();
+
+        const ctrl = app.getControllerForElementAndIdentifier(
+            document.querySelector('[data-controller="lumine-autocomplete"]'),
+            'lumine-autocomplete'
+        );
+
+        ctrl.selectFromInlineCreate({ id: 7, label: 'Persist-Cat' });
+        await flush();
+
+        const createdOption = Array.from(hidden.options).find(o => o.value === '7');
+        expect(createdOption).toBeDefined();
+        expect(createdOption.textContent).toBe('Persist-Cat');
+        expect(hidden.value).toBe('7');
+        expect(input.value).toBe('Persist-Cat');
+
+        teardown();
+    });
+
+    it('BKL-285: selectFromInlineCreate creates the missing option and selects it on a real <select multiple> (multiple mode)', async () => {
+        const { hidden, flush, app, teardown } = mountAutocomplete({
+            multiple: true,
+            useSelect: true,
+            selectOptions: [{ value: '1', label: 'Existing' }],
+        });
+        await flush();
+
+        const ctrl = app.getControllerForElementAndIdentifier(
+            document.querySelector('[data-controller="lumine-autocomplete"]'),
+            'lumine-autocomplete'
+        );
+
+        ctrl.selectFromInlineCreate({ id: 99, label: 'New Tag' });
+        await flush();
+
+        const createdOption = Array.from(hidden.options).find(o => o.value === '99');
+        expect(createdOption).toBeDefined();
+        expect(createdOption.selected).toBe(true);
+
+        const selectedValues = Array.from(hidden.selectedOptions).map(o => o.value);
+        expect(selectedValues).toEqual(['99']);
+
+        teardown();
+    });
+
+    it('BKL-285: select() on an existing <select> option still selects it (single mode, no regression)', async () => {
+        globalThis.fetch = mockFetchWith([{ id: '1', label: 'Existing' }]);
+
+        const { hidden, dropdown, input, app, flush, teardown } = mountAutocomplete({
+            multiple: false,
+            useSelect: true,
+            selectOptions: [{ value: '1', label: 'Existing' }],
+        });
+        await flush();
+
+        input.value = 'exi';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise((r) => setTimeout(r, 20));
+
+        const ctrl = app.getControllerForElementAndIdentifier(
+            document.querySelector('[data-controller="lumine-autocomplete"]'),
+            'lumine-autocomplete'
+        );
+
+        const option = dropdown.querySelector('[role="option"]');
+        ctrl.select({ currentTarget: option });
+        await flush();
+
+        expect(hidden.value).toBe('1');
+        expect(hidden.options.length).toBe(1);
+
+        teardown();
+    });
+
+    it('BKL-285: selecting two entities via inline-create on a <select multiple> keeps both selected', async () => {
+        const { hidden, flush, app, teardown } = mountAutocomplete({
+            multiple: true,
+            useSelect: true,
+            selectOptions: [],
+        });
+        await flush();
+
+        const ctrl = app.getControllerForElementAndIdentifier(
+            document.querySelector('[data-controller="lumine-autocomplete"]'),
+            'lumine-autocomplete'
+        );
+
+        ctrl.selectFromInlineCreate({ id: 1, label: 'First' });
+        await flush();
+        ctrl.selectFromInlineCreate({ id: 2, label: 'Second' });
+        await flush();
+
+        const selectedValues = Array.from(hidden.selectedOptions).map(o => o.value).sort();
+        expect(selectedValues).toEqual(['1', '2']);
 
         teardown();
     });
