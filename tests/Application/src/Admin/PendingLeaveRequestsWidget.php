@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin;
+namespace LumineAdmin\Tests\Application\Admin;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\LeaveRequest;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\LeaveStatus;
+use LumineAdmin\Tests\Application\Entity\LeaveRequest;
+use LumineAdmin\Tests\Application\Entity\LeaveStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
-use Sensiolabs\LumineAdminBundle\Field\DateField;
-use Sensiolabs\LumineAdminBundle\Field\EnumField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+use LumineAdmin\Dashboard\Widget\AbstractTableWidget;
+use LumineAdmin\Field\DateField;
+use LumineAdmin\Field\EnumField;
+use LumineAdmin\Field\TextField;
 
 final class PendingLeaveRequestsWidget extends AbstractTableWidget
 {

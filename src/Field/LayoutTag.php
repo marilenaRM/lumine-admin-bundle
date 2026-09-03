@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Field;
+namespace LumineAdmin\Field;
 
 enum LayoutTag
 {

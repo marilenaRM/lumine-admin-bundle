@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Form;
+namespace LumineAdmin\Tests\Unit\Form;
 
-use Sensiolabs\LumineAdminBundle\Form\Type\RepeatedPasswordType;
+use LumineAdmin\Form\Type\RepeatedPasswordType;
 use Symfony\Component\Form\Test\TypeTestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
 

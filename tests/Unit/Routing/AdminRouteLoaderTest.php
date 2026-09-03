@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Routing;
+namespace LumineAdmin\Tests\Unit\Routing;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Routing\AdminRouteLoader;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminPage;
-use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
-use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
+use LumineAdmin\Routing\AdminRouteLoader;
+use LumineAdmin\Attribute\AsAdminPage;
+use LumineAdmin\Page\AbstractAdminPage;
+use LumineAdmin\Page\AdminPageRegistry;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;

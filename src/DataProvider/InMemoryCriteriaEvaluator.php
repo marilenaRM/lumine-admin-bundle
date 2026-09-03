@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\DataProvider;
+namespace LumineAdmin\DataProvider;
 
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CollectionComparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Combinator;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CompositeExpression;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Expression;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\ValueType;
+use LumineAdmin\DataProvider\Criteria\CollectionComparison;
+use LumineAdmin\DataProvider\Criteria\Combinator;
+use LumineAdmin\DataProvider\Criteria\Comparison;
+use LumineAdmin\DataProvider\Criteria\CompositeExpression;
+use LumineAdmin\DataProvider\Criteria\Expression;
+use LumineAdmin\DataProvider\Criteria\Operator;
+use LumineAdmin\DataProvider\Criteria\ValueType;
 
 /**
  * Evaluates a neutral {@see GenericDataQuery}'s criteria expressions against
  * plain objects in memory — the ORM-agnostic counterpart of
- * {@see \Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery}'s
+ * {@see \LumineAdmin\DataProvider\Doctrine\DoctrineDataQuery}'s
  * translation to DQL.
  *
  * Public API: any custom {@see DataProviderInterface} implementation (in-memory,

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Infolist;
+namespace LumineAdmin\Tests\Unit\Infolist;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Infolist\TableEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\TextEntry;
+use LumineAdmin\Infolist\TableEntry;
+use LumineAdmin\Infolist\TextEntry;
 
 final class TableEntryTest extends TestCase
 {

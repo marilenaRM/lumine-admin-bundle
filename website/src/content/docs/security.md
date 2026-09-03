@@ -21,7 +21,7 @@ lumine_admin:
 Restrict individual actions more strictly with `->requireRole()`:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\{ActionCollection, CreateAction, DeleteAction, EditAction, ShowAction};
+use LumineAdmin\Action\{ActionCollection, CreateAction, DeleteAction, EditAction, ShowAction};
 
 public function configureActions(): ActionCollection
 {

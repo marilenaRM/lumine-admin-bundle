@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Field;
+namespace LumineAdmin\Field;
 
-use Sensiolabs\LumineAdminBundle\Form\Type\PasswordType;
-use Sensiolabs\LumineAdminBundle\Form\Type\RepeatedPasswordType;
+use LumineAdmin\Form\Type\PasswordType;
+use LumineAdmin\Form\Type\RepeatedPasswordType;
 
 final class PasswordField extends AbstractField
 {

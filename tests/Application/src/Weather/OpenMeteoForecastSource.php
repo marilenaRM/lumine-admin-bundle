@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Weather;
+namespace LumineAdmin\Tests\Application\Weather;
 
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;

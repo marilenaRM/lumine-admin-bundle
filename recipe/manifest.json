@@ -1,6 +1,6 @@
 {
     "bundles": {
-        "Sensiolabs\\LumineAdminBundle\\LumineAdminBundle": ["all"]
+        "LumineAdmin\\LumineAdminBundle": ["all"]
     },
     "copy-from-recipe": {
         "config/packages/lumine_admin.yaml": "%CONFIG_DIR%/packages/lumine_admin.yaml",

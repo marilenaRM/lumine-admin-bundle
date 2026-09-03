@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Field;
+namespace LumineAdmin\Field;
 
-use Sensiolabs\LumineAdminBundle\Form\Type\RichTextType;
+use LumineAdmin\Form\Type\RichTextType;
 
 final class RichTextField extends AbstractField
 {

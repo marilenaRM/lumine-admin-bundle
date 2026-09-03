@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Form\Type;
+namespace LumineAdmin\Form\Type;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
 

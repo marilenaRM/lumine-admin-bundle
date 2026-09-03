@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Filter;
+namespace LumineAdmin\Filter;
 
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use LumineAdmin\DataProvider\Criteria\Comparison;
+use LumineAdmin\DataProvider\Criteria\Operator;
+use LumineAdmin\DataProvider\DataQueryInterface;
 
 final class TernaryFilter extends AbstractFilter
 {

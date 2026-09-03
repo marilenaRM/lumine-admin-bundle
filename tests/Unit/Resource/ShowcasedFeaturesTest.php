@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Resource;
+namespace LumineAdmin\Tests\Unit\Resource;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Resource\AbstractResource;
 
 /**
  * Unit tests for the BKL-241 getShowcasedFeatures() hook on AbstractResource

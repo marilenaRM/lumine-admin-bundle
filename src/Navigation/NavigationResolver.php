@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Navigation;
+namespace LumineAdmin\Navigation;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
-use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
-use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
-use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Dashboard\DashboardRegistry;
+use LumineAdmin\Dashboard\Filter\DashboardFilter;
+use LumineAdmin\Page\AbstractAdminPage;
+use LumineAdmin\Page\AdminPageRegistry;
+use LumineAdmin\Registry\ResourceRegistry;
+use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\Security\AdminAuthorizationSubject;
+use LumineAdmin\Security\AdminPermission;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Lazy;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;

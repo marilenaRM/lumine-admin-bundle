@@ -5,10 +5,10 @@ description: Basic resource with all four actions — the most common setup.
 
 ```php
 // src/Admin/ArticleResource.php
-use Sensiolabs\LumineAdminBundle\Action\{ActionCollection, CreateAction, DeleteAction, EditAction, ShowAction};
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\{BooleanField, DateTimeField, FieldCollection, TextField};
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\{ActionCollection, CreateAction, DeleteAction, EditAction, ShowAction};
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\{BooleanField, DateTimeField, FieldCollection, TextField};
+use LumineAdmin\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Articles', icon: 'file-text', order: 1)]
 final class ArticleResource extends AbstractResource

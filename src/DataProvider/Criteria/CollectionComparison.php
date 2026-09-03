@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\DataProvider\Criteria;
+namespace LumineAdmin\DataProvider\Criteria;
 
 /**
  * A comparison over a to-many association that requires a join.

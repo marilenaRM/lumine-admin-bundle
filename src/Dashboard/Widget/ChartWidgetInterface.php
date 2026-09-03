@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Dashboard\Widget;
+namespace LumineAdmin\Dashboard\Widget;
 
 interface ChartWidgetInterface extends WidgetInterface
 {

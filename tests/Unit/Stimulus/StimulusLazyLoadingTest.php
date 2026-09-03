@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Stimulus;
+namespace LumineAdmin\Tests\Unit\Stimulus;
 
 use PHPUnit\Framework\TestCase;
 

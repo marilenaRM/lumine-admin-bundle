@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Field;
+namespace LumineAdmin\Field;
 
-use Sensiolabs\LumineAdminBundle\Form\Type\ImageUploadType;
+use LumineAdmin\Form\Type\ImageUploadType;
 
 final class ImageField extends FileField
 {

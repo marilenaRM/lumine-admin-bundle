@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Maker;
+namespace LumineAdmin\Tests\Unit\Maker;
 
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -82,6 +82,16 @@ final class MakeAdminResourceTest extends KernelTestCase
         $this->assertIsString($content, 'Could not read generated file');
         $this->assertStringContainsString('class ProductResource extends AbstractResource', $content);
         $this->assertStringContainsString('#[AsAdminResource', $content);
+
+        preg_match_all('/^use ([^;]+);$/m', $content, $imports);
+        $this->assertNotEmpty($imports[1], 'Generated file declares no imports');
+
+        foreach ($imports[1] as $fqcn) {
+            $this->assertTrue(
+                class_exists($fqcn) || interface_exists($fqcn),
+                sprintf('Generated file imports %s, which does not exist', $fqcn),
+            );
+        }
     }
 
     public function testGeneratesWithDeleteActionByDefault(): void

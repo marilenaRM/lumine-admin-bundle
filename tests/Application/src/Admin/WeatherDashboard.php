@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin;
+namespace LumineAdmin\Tests\Application\Admin;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\Showcase\ShowcaseFeature;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider;
-use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationDashboard;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
+use LumineAdmin\Tests\Application\Admin\Showcase\ShowcaseFeature;
+use LumineAdmin\Tests\Application\Weather\WeatherDataProvider;
+use LumineAdmin\Attribute\AsDashboard;
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Dashboard\Widget\StatsCard;
+use LumineAdmin\Navigation\NavigationDashboard;
+use LumineAdmin\Navigation\NavigationGroup;
+use LumineAdmin\Navigation\NavigationSeparator;
 
 #[AsDashboard(slug: 'weather', label: 'Weather', requiredRole: 'ROLE_ADMIN')]
 final class WeatherDashboard extends AbstractDashboard

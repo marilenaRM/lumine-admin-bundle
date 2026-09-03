@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\LayoutTag;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+use LumineAdmin\Field\LayoutTag;
+use LumineAdmin\Field\TextField;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\UX\Icons\IconRendererInterface;
 

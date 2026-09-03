@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin;
+namespace LumineAdmin\Tests\Fixtures\Admin;
 
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Action\ShowAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity\CodeNamedRecord;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Action\ShowAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\Tests\Fixtures\Entity\CodeNamedRecord;
 
 #[AsAdminResource(label: 'Code records', slug: 'code-record')]
 final class CodeNamedRecordResource extends AbstractResource

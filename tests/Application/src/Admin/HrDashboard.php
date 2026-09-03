@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin;
+namespace LumineAdmin\Tests\Application\Admin;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\Showcase\ShowcaseFeature;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Department;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Employee;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\LeaveRequest;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\LeaveStatus;
+use LumineAdmin\Tests\Application\Admin\Showcase\ShowcaseFeature;
+use LumineAdmin\Tests\Application\Entity\Department;
+use LumineAdmin\Tests\Application\Entity\Employee;
+use LumineAdmin\Tests\Application\Entity\LeaveRequest;
+use LumineAdmin\Tests\Application\Entity\LeaveStatus;
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationDashboard;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
+use LumineAdmin\Attribute\AsDashboard;
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Dashboard\Filter\DashboardFilter;
+use LumineAdmin\Dashboard\Filter\DashboardFilters;
+use LumineAdmin\Dashboard\Widget\StatsCard;
+use LumineAdmin\Navigation\NavigationDashboard;
+use LumineAdmin\Navigation\NavigationGroup;
+use LumineAdmin\Navigation\NavigationSeparator;
 
 #[AsDashboard(slug: 'hr', label: 'dashboard.hr.label', icon: 'heroicons:users')]
 final class HrDashboard extends AbstractDashboard

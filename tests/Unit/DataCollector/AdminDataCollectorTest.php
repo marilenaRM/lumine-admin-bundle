@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DataCollector;
+namespace LumineAdmin\Tests\Unit\DataCollector;
 
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataCollector\AdminDataCollector;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistryInterface;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\DataCollector\AdminDataCollector;
+use LumineAdmin\Registry\ResourceRegistryInterface;
+use LumineAdmin\Resource\AbstractResource;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

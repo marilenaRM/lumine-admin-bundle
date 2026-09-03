@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Integration;
+namespace LumineAdmin\Tests\Integration;
 
 use Psr\Container\ContainerInterface;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\ExportAction;
-use Sensiolabs\LumineAdminBundle\Component\ResourceListComponent;
-use Sensiolabs\LumineAdminBundle\Controller\AdminController;
-use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\FormSectionBuilder;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
-use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
-use Sensiolabs\LumineAdminBundle\Infolist\InfolistRenderer;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver;
-use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Sensiolabs\LumineAdminBundle\Service\ExportService;
-use Sensiolabs\LumineAdminBundle\Service\ImportService;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataProvider;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\ExportAction;
+use LumineAdmin\Component\ResourceListComponent;
+use LumineAdmin\Controller\AdminController;
+use LumineAdmin\Dashboard\DashboardRegistry;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\FormSectionBuilder;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Filter\FilterCollection;
+use LumineAdmin\Filter\TextFilter;
+use LumineAdmin\Infolist\InfolistRenderer;
+use LumineAdmin\Navigation\NavigationResolver;
+use LumineAdmin\Page\AdminPageRegistry;
+use LumineAdmin\Registry\ResourceRegistry;
+use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\Service\ExportService;
+use LumineAdmin\Service\ImportService;
+use LumineAdmin\Tests\Fixtures\InMemoryDataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;

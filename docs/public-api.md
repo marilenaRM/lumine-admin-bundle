@@ -19,7 +19,7 @@ Backward compatibility covers signatures, return types, documented semantics, ro
 
 ### Resources
 
-`Sensiolabs\LumineAdminBundle\Resource\AbstractResource` is the primary stable extension point. Application resources should extend it and be registered as autowired/autoconfigured services.
+`LumineAdmin\Resource\AbstractResource` is the primary stable extension point. Application resources should extend it and be registered as autowired/autoconfigured services.
 
 Stable methods to implement or override:
 
@@ -67,7 +67,7 @@ Generated record routes accept any non-slash identifier segment. `findDataItem()
 
 ### Fields
 
-The field classes in `Sensiolabs\LumineAdminBundle\Field` are stable value objects/builders:
+The field classes in `LumineAdmin\Field` are stable value objects/builders:
 
 - `TextField`, `EmailField`, `TextareaField`, `UrlField`, `TelephoneField`
 - `NumberField`, `MoneyField`, `RangeField`, `PercentField`
@@ -102,7 +102,7 @@ Applications may use the documented `Infolist::make()`, `Section::make()` and en
 
 ### Filters
 
-The filter classes in `Sensiolabs\LumineAdminBundle\Filter` are stable value objects/builders:
+The filter classes in `LumineAdmin\Filter` are stable value objects/builders:
 
 - `TextFilter`
 - `BooleanFilter`
@@ -122,7 +122,7 @@ Applications may use `make()`, `setLabel()`, `setAlias()`, and `withField()` as 
 
 ### Actions
 
-The action classes in `Sensiolabs\LumineAdminBundle\Action` are stable value objects/builders:
+The action classes in `LumineAdmin\Action` are stable value objects/builders:
 
 - CRUD actions: `CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`
 - data actions: `ExportAction`, `ImportAction`
@@ -140,7 +140,7 @@ Action roles configured with `requireRole()` are stable. The exact controller or
 
 ### Dashboards and widgets
 
-`Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard` is a stable extension point. Applications may implement:
+`LumineAdmin\Dashboard\AbstractDashboard` is a stable extension point. Applications may implement:
 
 - `configureWidgets(): array`
 - `configureNavigation(): array`
@@ -185,7 +185,7 @@ Applications may return them from `AbstractDashboard::configureNavigation()`. Re
 
 ### Relation managers
 
-`Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager` is a stable extension point for related-record CRUD on resource detail pages.
+`LumineAdmin\Relation\AbstractRelationManager` is a stable extension point for related-record CRUD on resource detail pages.
 
 Stable methods to implement or override:
 
@@ -216,7 +216,7 @@ The data provider layer decouples the admin bundle from any specific persistence
 
 ### `DataProviderInterface`
 
-`Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface` is the primary extension point for replacing or augmenting data access. It defines:
+`LumineAdmin\DataProvider\DataProviderInterface` is the primary extension point for replacing or augmenting data access. It defines:
 
 - `findCollection(DataQueryInterface $query): iterable` — returns records matching the query, respecting pagination set via `setPage()`.
 - `countCollection(DataQueryInterface $query): int` — total count ignoring pagination, used for paginator rendering.
@@ -242,7 +242,7 @@ The neutral path is not only for EM-less applications: a resource whose entity c
 
 #### `InMemoryCriteriaEvaluator`
 
-`Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator` executes a `GenericDataQuery` criteria tree against plain PHP objects, so a custom provider (in-memory, remote API, file-based) never has to re-translate the criteria model:
+`LumineAdmin\DataProvider\InMemoryCriteriaEvaluator` executes a `GenericDataQuery` criteria tree against plain PHP objects, so a custom provider (in-memory, remote API, file-based) never has to re-translate the criteria model:
 
 - `matches(GenericDataQuery $query, object $record): bool` — evaluates the query's recorded expressions against one record. Simple comparisons and `AND`/`OR` composites are supported; association and collection criteria throw a `\LogicException` (they require a join semantics no in-memory evaluation can honour). Backed-enum record values are compared by their backing value.
 - `propertyName(string $field, string $alias): string` — strips the query alias from a criteria field path (`e.city` → `city`) to resolve the record property.
@@ -254,9 +254,9 @@ To register a custom data provider, implement the interface and declare the serv
 ```php
 namespace App\Admin;
 
-use Sensiolabs\LumineAdminBundle\Attribute\AsDataProvider;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use LumineAdmin\Attribute\AsDataProvider;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\DataQueryInterface;
 
 #[AsDataProvider(Report::class)]
 final class MyDataProvider implements DataProviderInterface
@@ -299,7 +299,7 @@ services:
 
 #### Per-resource routing and fallback
 
-When at least one service carries the `lumine_admin.data_provider` tag, the bundle builds `Sensiolabs\LumineAdminBundle\DataProvider\DataProviderRegistry` and aliases `DataProviderInterface` to it, so the ~8 existing consumers keep injecting `DataProviderInterface` unchanged. The registry routes each call by an **exact class match** on the resource class FQCN — there is no hierarchy walk, so a provider tagged for a parent class is never used for a subclass:
+When at least one service carries the `lumine_admin.data_provider` tag, the bundle builds `LumineAdmin\DataProvider\DataProviderRegistry` and aliases `DataProviderInterface` to it, so the ~8 existing consumers keep injecting `DataProviderInterface` unchanged. The registry routes each call by an **exact class match** on the resource class FQCN — there is no hierarchy walk, so a provider tagged for a parent class is never used for a subclass:
 
 - `findCollection()` and `countCollection()` route via `DataQueryInterface::getResourceClass()`.
 - `findOne()` and `getResourceMetadata()` route via the `$resourceClass` argument.
@@ -323,7 +323,7 @@ The bundle's `DataProviderRegistryPass` compiler pass builds the registry descri
 
 ### `DataQueryInterface`
 
-`Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface` is the stable ORM-agnostic query descriptor passed to `DataProviderInterface` methods. It exposes:
+`LumineAdmin\DataProvider\DataQueryInterface` is the stable ORM-agnostic query descriptor passed to `DataProviderInterface` methods. It exposes:
 
 - `getResourceClass(): string` — the FQCN being queried.
 - `where(Expression $expression): static` — adds a neutral criteria expression (see the [Criteria model](#criteria-model) below); the implementation translates it to its storage layer.
@@ -337,7 +337,7 @@ The bundle's `DataProviderRegistryPass` compiler pass builds the registry descri
 
 #### Criteria model
 
-`Sensiolabs\LumineAdminBundle\DataProvider\Criteria` is the stable, ORM-agnostic extension point for expressing filter criteria. It is composed of pure value objects and enums:
+`LumineAdmin\DataProvider\Criteria` is the stable, ORM-agnostic extension point for expressing filter criteria. It is composed of pure value objects and enums:
 
 - `Expression` — marker interface implemented by all criteria nodes.
 - `Comparison` — a single field comparison: `field`, `Operator`, `value`, `association` (wrap the field in an association reference such as Doctrine `IDENTITY(...)`), and a `ValueType` binding hint.
@@ -351,7 +351,7 @@ Association criteria (`Comparison::$association === true`) and `CollectionCompar
 
 ### `ResourceMetadataInterface`
 
-`Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface` abstracts mapping metadata so the bundle can inspect fields, identifiers and associations without depending on Doctrine `ClassMetadata`. It defines:
+`LumineAdmin\DataProvider\ResourceMetadataInterface` abstracts mapping metadata so the bundle can inspect fields, identifiers and associations without depending on Doctrine `ClassMetadata`. It defines:
 
 - `getFieldNames(): array` — names of all scalar/embedded fields.
 - `getIdentifierFieldNames(): array` — names of identifier fields (primary key).
@@ -415,13 +415,13 @@ The LiveComponent root templates for `Admin:ResourceList` and `Admin:GlobalSearc
 
 The following classes are internal implementation details unless another section explicitly lists them as public:
 
-- controllers in `Sensiolabs\LumineAdminBundle\Controller`
-- registries in `Sensiolabs\LumineAdminBundle\Registry` and `Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry`
-- LiveComponent classes in `Sensiolabs\LumineAdminBundle\Component`
-- route loader implementation in `Sensiolabs\LumineAdminBundle\Routing`
-- form types in `Sensiolabs\LumineAdminBundle\Form\Type`
-- Twig extension classes in `Sensiolabs\LumineAdminBundle\Twig`
-- maker internals in `Sensiolabs\LumineAdminBundle\Maker`
+- controllers in `LumineAdmin\Controller`
+- registries in `LumineAdmin\Registry` and `LumineAdmin\Dashboard\DashboardRegistry`
+- LiveComponent classes in `LumineAdmin\Component`
+- route loader implementation in `LumineAdmin\Routing`
+- form types in `LumineAdmin\Form\Type`
+- Twig extension classes in `LumineAdmin\Twig`
+- maker internals in `LumineAdmin\Maker`
 - service IDs, tags, and container parameters not documented in `docs/configuration.md`
 - Stimulus controller internals under `assets/controllers`
 

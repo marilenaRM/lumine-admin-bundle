@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\StackedColumn;
-use Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+use LumineAdmin\Field\StackedColumn;
+use LumineAdmin\Field\StackedColumnInterface;
+use LumineAdmin\Field\TextField;
 
 final class StackedColumnTest extends TestCase
 {

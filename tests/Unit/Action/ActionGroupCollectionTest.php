@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\ActionGroup;
-use Sensiolabs\LumineAdminBundle\Action\ActionGroupCollection;
+use LumineAdmin\Action\ActionGroup;
+use LumineAdmin\Action\ActionGroupCollection;
 
 final class ActionGroupCollectionTest extends TestCase
 {

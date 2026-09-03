@@ -17,7 +17,7 @@ Use `RelationField` for single-valued associations such as many-to-one, and for 
 ```php
 use App\Entity\Category;
 use App\Entity\Tag;
-use Sensiolabs\LumineAdminBundle\Field\RelationField;
+use LumineAdmin\Field\RelationField;
 
 RelationField::forEntity('category', Category::class, 'name')
     ->setLabel('Category')
@@ -56,7 +56,7 @@ This is a UI decision only. Hidden or read-only fields are not an authorization 
 Use `OneToManyField` for read-only embedded lists on the detail page:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Field\OneToManyField;
+use LumineAdmin\Field\OneToManyField;
 
 OneToManyField::make('products')
     ->setLabel('Products')
@@ -79,7 +79,7 @@ Use a relation manager when users need to create, edit or delete children from t
 Relation managers add related-record CRUD tables to a resource detail page. They are registered from the parent resource:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Resource\AbstractResource;
 
 final class ArticleResource extends AbstractResource
 {
@@ -94,15 +94,15 @@ A manager extends `AbstractRelationManager`:
 
 ```php
 use App\Entity\Comment;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\TextareaField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Field\DateTimeField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextareaField;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Relation\AbstractRelationManager;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 final class ArticleCommentsRelationManager extends AbstractRelationManager

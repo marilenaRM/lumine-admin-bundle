@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Twig;
+namespace LumineAdmin\Twig;
 
-use Sensiolabs\LumineAdminBundle\Notification\NotificationInterface;
-use Sensiolabs\LumineAdminBundle\Notification\NotificationService;
+use LumineAdmin\Notification\NotificationInterface;
+use LumineAdmin\Notification\NotificationService;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 

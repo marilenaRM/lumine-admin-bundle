@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\ArrayField;
-use Sensiolabs\LumineAdminBundle\Form\Type\RepeaterType;
+use LumineAdmin\Field\ArrayField;
+use LumineAdmin\Form\Type\RepeaterType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 final class ArrayFieldTest extends TestCase

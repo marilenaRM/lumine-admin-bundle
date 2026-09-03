@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin;
+namespace LumineAdmin\Tests\Application\Admin;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherCondition;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\ChartWidgetInterface;
+use LumineAdmin\Tests\Application\Weather\WeatherCondition;
+use LumineAdmin\Tests\Application\Weather\WeatherDataProvider;
+use LumineAdmin\Dashboard\Widget\ChartWidgetInterface;
 
 /**
  * Pie chart of the forecast condition distribution across the whole horizon (BKL-263).

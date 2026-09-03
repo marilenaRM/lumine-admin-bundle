@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DependencyInjection;
+namespace LumineAdmin\Tests\Unit\DependencyInjection;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Sensiolabs\LumineAdminBundle\Controller\AdminController;
-use Sensiolabs\LumineAdminBundle\LumineAdminBundle;
-use Sensiolabs\LumineAdminBundle\Routing\AdminRouteLoader;
-use Sensiolabs\LumineAdminBundle\Twig\AdminExtension;
+use LumineAdmin\Controller\AdminController;
+use LumineAdmin\LumineAdminBundle;
+use LumineAdmin\Routing\AdminRouteLoader;
+use LumineAdmin\Twig\AdminExtension;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -138,7 +138,7 @@ final class LumineAdminBundleTest extends TestCase
     {
         $container = $this->loadBundle();
 
-        self::assertFalse($container->has(\Sensiolabs\LumineAdminBundle\EventSubscriber\AuditLogSubscriber::class));
+        self::assertFalse($container->has(\LumineAdmin\EventSubscriber\AuditLogSubscriber::class));
     }
 
     public function testAuditLogSubscriberIsRegisteredWhenEnabledWithEntityClass(): void
@@ -150,8 +150,8 @@ final class LumineAdminBundleTest extends TestCase
             ],
         ]);
 
-        self::assertTrue($container->has(\Sensiolabs\LumineAdminBundle\EventSubscriber\AuditLogSubscriber::class));
-        $definition = $container->getDefinition(\Sensiolabs\LumineAdminBundle\EventSubscriber\AuditLogSubscriber::class);
+        self::assertTrue($container->has(\LumineAdmin\EventSubscriber\AuditLogSubscriber::class));
+        $definition = $container->getDefinition(\LumineAdmin\EventSubscriber\AuditLogSubscriber::class);
         self::assertSame(\stdClass::class, $definition->getArgument('$auditLogEntityClass'));
     }
 
@@ -164,7 +164,7 @@ final class LumineAdminBundleTest extends TestCase
             ],
         ]);
 
-        self::assertFalse($container->has(\Sensiolabs\LumineAdminBundle\EventSubscriber\AuditLogSubscriber::class));
+        self::assertFalse($container->has(\LumineAdmin\EventSubscriber\AuditLogSubscriber::class));
     }
 
     public function testPrependRegistersFrameworkAndTwigIntegration(): void

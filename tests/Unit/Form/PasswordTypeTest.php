@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Form;
+namespace LumineAdmin\Tests\Unit\Form;
 
-use Sensiolabs\LumineAdminBundle\Form\Type\PasswordType;
+use LumineAdmin\Form\Type\PasswordType;
 use Symfony\Component\Form\Test\TypeTestCase;
 
 final class PasswordTypeTest extends TypeTestCase

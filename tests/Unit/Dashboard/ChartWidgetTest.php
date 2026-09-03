@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Dashboard;
+namespace LumineAdmin\Tests\Unit\Dashboard;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\BarChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\LineChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
+use LumineAdmin\Dashboard\Filter\DashboardFilters;
+use LumineAdmin\Dashboard\Widget\BarChart;
+use LumineAdmin\Dashboard\Widget\LineChart;
+use LumineAdmin\Dashboard\Widget\PieChart;
 
 final class ChartWidgetTest extends TestCase
 {

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Security\Voter;
+namespace LumineAdmin\Tests\Unit\Security\Voter;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
-use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
-use Sensiolabs\LumineAdminBundle\Security\Voter\ResourcePermissionVoter;
+use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\Security\AdminAuthorizationSubject;
+use LumineAdmin\Security\AdminPermission;
+use LumineAdmin\Security\Voter\ResourcePermissionVoter;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;

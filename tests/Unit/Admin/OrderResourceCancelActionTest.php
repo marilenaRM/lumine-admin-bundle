@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Admin;
+namespace LumineAdmin\Tests\Unit\Admin;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\OrderResource;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Order;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\OrderStatus;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
+use LumineAdmin\Tests\Application\Admin\OrderResource;
+use LumineAdmin\Tests\Application\Entity\Order;
+use LumineAdmin\Tests\Application\Entity\OrderStatus;
+use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\DataProviderInterface;
 
 final class OrderResourceCancelActionTest extends TestCase
 {

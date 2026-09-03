@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Navigation;
+namespace LumineAdmin\Navigation;
 
 final class NavigationSeparator implements NavigationItemInterface
 {

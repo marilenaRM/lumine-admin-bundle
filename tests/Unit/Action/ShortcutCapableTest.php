@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Action\ModalAction;
-use Sensiolabs\LumineAdminBundle\Action\RowAction;
-use Sensiolabs\LumineAdminBundle\Action\ShortcutCapableInterface;
-use Sensiolabs\LumineAdminBundle\Action\ShowAction;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Action\ModalAction;
+use LumineAdmin\Action\RowAction;
+use LumineAdmin\Action\ShortcutCapableInterface;
+use LumineAdmin\Action\ShowAction;
 
 final class ShortcutCapableTest extends TestCase
 {

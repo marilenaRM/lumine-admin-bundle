@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\TimeField;
+use LumineAdmin\Field\TimeField;
 use Symfony\Component\Form\Extension\Core\Type\TimeType;
 
 final class TimeFieldTest extends TestCase

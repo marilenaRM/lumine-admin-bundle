@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\DataProvider\Criteria;
+namespace LumineAdmin\DataProvider\Criteria;
 
 /**
  * Minimal binding hint for a {@see Comparison} value.

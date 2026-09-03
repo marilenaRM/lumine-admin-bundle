@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin;
+namespace LumineAdmin\Tests\Application\Admin;
 
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminPage;
-use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
+use LumineAdmin\Attribute\AsAdminPage;
+use LumineAdmin\Page\AbstractAdminPage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**

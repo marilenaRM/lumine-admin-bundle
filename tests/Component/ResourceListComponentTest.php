@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Component;
+namespace LumineAdmin\Tests\Component;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Article;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\ArticleStatus;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
+use LumineAdmin\Tests\Application\Entity\Article;
+use LumineAdmin\Tests\Application\Entity\ArticleStatus;
+use LumineAdmin\Tests\Application\Entity\Product;
+use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Sensiolabs\LumineAdminBundle\Component\ResourceListComponent;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
+use LumineAdmin\Component\ResourceListComponent;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Registry\ResourceRegistry;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;

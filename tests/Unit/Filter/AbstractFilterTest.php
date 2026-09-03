@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
+namespace LumineAdmin\Tests\Unit\Filter;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\Filter\AbstractFilter;
+use LumineAdmin\DataProvider\DataQueryInterface;
+use LumineAdmin\Filter\AbstractFilter;
 
 final class AbstractFilterTest extends TestCase
 {

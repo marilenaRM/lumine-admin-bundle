@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\LinkAction;
-use Sensiolabs\LumineAdminBundle\Action\TooltipActionInterface;
+use LumineAdmin\Action\LinkAction;
+use LumineAdmin\Action\TooltipActionInterface;
 
 final class LinkActionTest extends TestCase
 {

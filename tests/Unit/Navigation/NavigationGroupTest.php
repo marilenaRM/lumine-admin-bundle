@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Navigation;
+namespace LumineAdmin\Tests\Unit\Navigation;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ProductResource;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\UserResource;
+use LumineAdmin\Navigation\NavigationGroup;
+use LumineAdmin\Tests\Fixtures\Admin\ProductResource;
+use LumineAdmin\Tests\Fixtures\Admin\UserResource;
 
 final class NavigationGroupTest extends TestCase
 {

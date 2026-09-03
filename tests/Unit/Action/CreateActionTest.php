@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\ActionInterface;
-use Sensiolabs\LumineAdminBundle\Action\ActionPlacement;
-use Sensiolabs\LumineAdminBundle\Action\BadgeCapableInterface;
-use Sensiolabs\LumineAdminBundle\Action\ColorableActionInterface;
-use Sensiolabs\LumineAdminBundle\Action\ConditionalActionInterface;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\PlaceableActionInterface;
-use Sensiolabs\LumineAdminBundle\Action\ShortcutCapableInterface;
-use Sensiolabs\LumineAdminBundle\Action\TooltipActionInterface;
+use LumineAdmin\Action\ActionInterface;
+use LumineAdmin\Action\ActionPlacement;
+use LumineAdmin\Action\BadgeCapableInterface;
+use LumineAdmin\Action\ColorableActionInterface;
+use LumineAdmin\Action\ConditionalActionInterface;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\PlaceableActionInterface;
+use LumineAdmin\Action\ShortcutCapableInterface;
+use LumineAdmin\Action\TooltipActionInterface;
 
 final class CreateActionTest extends TestCase
 {

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Registry;
+namespace LumineAdmin\Registry;
 
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Resource\AbstractResource;
 
 final class ResourceRegistry implements ResourceRegistryInterface
 {

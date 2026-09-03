@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Infolist;
+namespace LumineAdmin\Tests\Unit\Infolist;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Resource\AbstractResource;
 
 final class ResourceInfolistTest extends TestCase
 {

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\TextareaField;
+use LumineAdmin\Field\TextareaField;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 
 final class TextareaFieldTest extends TestCase

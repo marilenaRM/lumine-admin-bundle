@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Form\Type;
+namespace LumineAdmin\Form\Type;
 
-use Sensiolabs\LumineAdminBundle\Field\BuilderBlockDefinition;
+use LumineAdmin\Field\BuilderBlockDefinition;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Extension\Core\Type\FormType;

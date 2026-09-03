@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin;
+namespace LumineAdmin\Tests\Fixtures\Admin;
 
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\BooleanField;
-use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
-use Sensiolabs\LumineAdminBundle\Field\EmailField;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity\User;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\BooleanField;
+use LumineAdmin\Field\DateTimeField;
+use LumineAdmin\Field\EmailField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\Tests\Fixtures\Entity\User;
 
 #[AsAdminResource(label: 'Utilisateurs', icon: 'user', order: 1)]
 final class UserResource extends AbstractResource

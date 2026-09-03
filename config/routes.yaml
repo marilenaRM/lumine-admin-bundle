@@ -1,3 +1,3 @@
 _admin_bundle:
-    resource: 'Sensiolabs\LumineAdminBundle\Routing\AdminRouteLoader'
+    resource: 'LumineAdmin\Routing\AdminRouteLoader'
     type: service

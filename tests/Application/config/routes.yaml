@@ -1,5 +1,5 @@
 _app_controllers:
     resource:
         path: '../src/Controller/'
-        namespace: Sensiolabs\LumineAdminBundle\Tests\Application\Controller
+        namespace: LumineAdmin\Tests\Application\Controller
     type: attribute

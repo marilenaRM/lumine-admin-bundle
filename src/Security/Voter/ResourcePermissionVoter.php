@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Security\Voter;
+namespace LumineAdmin\Security\Voter;
 
-use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
-use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
+use LumineAdmin\Security\AdminAuthorizationSubject;
+use LumineAdmin\Security\AdminPermission;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;

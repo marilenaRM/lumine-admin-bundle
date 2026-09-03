@@ -86,7 +86,7 @@
             {% endif %}
             {% for modalAction in modalActions %}
                 {% if not modalAction.checksRecordPermission or canEdit %}
-                    {% set modalActionTooltip = (modalAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? modalAction.tooltip : null %}
+                    {% set modalActionTooltip = (modalAction is instanceof('LumineAdmin\\Action\\TooltipActionInterface')) ? modalAction.tooltip : null %}
                     <button type="button"
                             {{ modalActionDisabled[modalAction.name] ? 'disabled aria-disabled="true"' : '' }}
                             data-action="click->lumine-modal-action#open"

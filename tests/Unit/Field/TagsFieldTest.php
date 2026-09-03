@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\TagsField;
-use Sensiolabs\LumineAdminBundle\Form\Type\TagsType;
+use LumineAdmin\Field\TagsField;
+use LumineAdmin\Form\Type\TagsType;
 
 final class TagsFieldTest extends TestCase
 {

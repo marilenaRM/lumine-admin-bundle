@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Integration;
+namespace LumineAdmin\Tests\Integration;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Sensiolabs\LumineAdminBundle\Action\ImportAction;
-use Sensiolabs\LumineAdminBundle\Component\ResourceListComponent;
-use Sensiolabs\LumineAdminBundle\Controller\AdminController;
-use Sensiolabs\LumineAdminBundle\Controller\InlineCreateController;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderRegistry;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
-use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
-use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\DataProviderRegistryPass;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\LumineAdminBundle;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver;
-use Sensiolabs\LumineAdminBundle\Service\ExportService;
-use Sensiolabs\LumineAdminBundle\Service\ImportService;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataProvider;
+use LumineAdmin\Action\ImportAction;
+use LumineAdmin\Component\ResourceListComponent;
+use LumineAdmin\Controller\AdminController;
+use LumineAdmin\Controller\InlineCreateController;
+use LumineAdmin\DataProvider\Criteria\Comparison;
+use LumineAdmin\DataProvider\Criteria\Operator;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\DataProviderRegistry;
+use LumineAdmin\DataProvider\Doctrine\DoctrineOrmDataProvider;
+use LumineAdmin\DataProvider\GenericDataQuery;
+use LumineAdmin\DependencyInjection\Compiler\DataProviderRegistryPass;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\LumineAdminBundle;
+use LumineAdmin\Navigation\NavigationResolver;
+use LumineAdmin\Service\ExportService;
+use LumineAdmin\Service\ImportService;
+use LumineAdmin\Tests\Fixtures\InMemoryDataProvider;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface as DiContainerInterface;
@@ -126,11 +126,11 @@ final class CustomDataProviderTest extends TestCase
         $container = $this->loadBundle(withEntityManager: false);
 
         foreach ([
-            \Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider::class,
-            \Sensiolabs\LumineAdminBundle\Service\ExportService::class,
-            \Sensiolabs\LumineAdminBundle\Service\ImportService::class,
-            \Sensiolabs\LumineAdminBundle\Component\GlobalSearchComponent::class,
-            \Sensiolabs\LumineAdminBundle\Controller\AutocompleteController::class,
+            \LumineAdmin\DataProvider\Doctrine\DoctrineOrmDataProvider::class,
+            \LumineAdmin\Service\ExportService::class,
+            \LumineAdmin\Service\ImportService::class,
+            \LumineAdmin\Component\GlobalSearchComponent::class,
+            \LumineAdmin\Controller\AutocompleteController::class,
         ] as $doctrineService) {
             if ($container->hasDefinition($doctrineService)) {
                 $container->removeDefinition($doctrineService);

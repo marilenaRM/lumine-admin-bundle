@@ -3,5 +3,5 @@ security:
         main:
             switch_user: true
     password_hashers:
-        Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User:
+        LumineAdmin\Tests\Application\Entity\User:
             algorithm: plaintext

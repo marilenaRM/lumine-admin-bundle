@@ -11,7 +11,7 @@ The consuming application must include the bundle templates in its Tailwind v4 s
 ```css
 /* assets/styles/app.css */
 @import "tailwindcss";
-@source "../vendor/sensiolabs/lumine-admin-bundle/templates/**/*.twig";
+@source "../vendor/marilenarm/lumine-admin-bundle/templates/**/*.twig";
 ```
 
 The demo app also scans the local bundle templates:

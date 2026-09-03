@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ModalActions;
+namespace LumineAdmin\Tests\Fixtures\Admin\ModalActions;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\Action\ActionInterruptedException;
-use Sensiolabs\LumineAdminBundle\Action\BulkAction;
-use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Action\ModalAction;
-use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\ModalSecondaryAction;
-use Sensiolabs\LumineAdminBundle\Action\RowAction;
-use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\NumberField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Tests\Application\Entity\Product;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Action\ActionInterruptedException;
+use LumineAdmin\Action\BulkAction;
+use LumineAdmin\Action\BulkActionCollection;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Action\ModalAction;
+use LumineAdmin\Action\ModalActionCollection;
+use LumineAdmin\Action\ModalSecondaryAction;
+use LumineAdmin\Action\RowAction;
+use LumineAdmin\Action\RowActionCollection;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\NumberField;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
 use Symfony\Component\Translation\TranslatableMessage;
 
 #[AsAdminResource(label: 'Modal Action Products', slug: 'product-modal', order: 1006)]

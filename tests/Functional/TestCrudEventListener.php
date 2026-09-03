@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
+namespace LumineAdmin\Tests\Functional;
 
 use Psr\EventDispatcher\StoppableEventInterface;
-use Sensiolabs\LumineAdminBundle\Event\AfterCreate;
-use Sensiolabs\LumineAdminBundle\Event\AfterDelete;
-use Sensiolabs\LumineAdminBundle\Event\AfterUpdate;
-use Sensiolabs\LumineAdminBundle\Event\BeforeCreate;
-use Sensiolabs\LumineAdminBundle\Event\BeforeDelete;
-use Sensiolabs\LumineAdminBundle\Event\BeforeUpdate;
+use LumineAdmin\Event\AfterCreate;
+use LumineAdmin\Event\AfterDelete;
+use LumineAdmin\Event\AfterUpdate;
+use LumineAdmin\Event\BeforeCreate;
+use LumineAdmin\Event\BeforeDelete;
+use LumineAdmin\Event\BeforeUpdate;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 final class TestCrudEventListener implements EventSubscriberInterface

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Filter;
+namespace LumineAdmin\Filter;
 
-use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use LumineAdmin\DataProvider\DataQueryInterface;
 
 interface FilterInterface
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Table;
+namespace LumineAdmin\Table;
 
 final class TableGroupCollection implements \IteratorAggregate, \Countable
 {

@@ -15,8 +15,8 @@ The bundle's low-priority voter maps permission decisions to the resource hooks 
 Every resource and record authorization check uses an `AdminAuthorizationSubject`:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
-use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
+use LumineAdmin\Security\AdminAuthorizationSubject;
+use LumineAdmin\Security\AdminPermission;
 
 $security->isGranted(
     AdminPermission::Edit->value,
@@ -37,8 +37,8 @@ security:
 ```
 
 ```php
-use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
-use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
+use LumineAdmin\Security\AdminAuthorizationSubject;
+use LumineAdmin\Security\AdminPermission;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
@@ -94,7 +94,7 @@ Resource list pages and sidebar entries both require `LUMINE_ADMIN_LIST`. List d
 Override the permission hooks on a resource for simple rules that do not justify a dedicated application voter:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Resource\AbstractResource;
 
 final class UserResource extends AbstractResource
 {
@@ -145,9 +145,9 @@ Example:
 
 ```php
 use App\Entity\User;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
 
 public function configureActions(): ActionCollection
 {
@@ -207,7 +207,7 @@ Do not put expensive per-row queries in these hooks unless the resource list siz
 `ExportAction` is configured through `configureActions()`:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\ExportAction;
+use LumineAdmin\Action\ExportAction;
 
 ExportAction::make()->withFormats(['csv', 'xlsx']);
 ```
@@ -225,7 +225,7 @@ Global search is available only for resources that opt in with `isGloballySearch
 `ImportAction` must be configured before the import route can be used:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\ImportAction;
+use LumineAdmin\Action\ImportAction;
 
 ImportAction::make()
     ->withColumns(['name', 'email'])
@@ -248,8 +248,8 @@ The import handler is application code. Validate every submitted value and enfor
 Bulk actions are configured separately from primary actions:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\BulkAction;
-use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
+use LumineAdmin\Action\BulkAction;
+use LumineAdmin\Action\BulkActionCollection;
 
 public function configureBulkActions(): BulkActionCollection
 {
@@ -275,7 +275,7 @@ Only after those checks does it run `validateUsing()`, `before()`, the handler a
 Row actions generate links from records:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\RowAction;
+use LumineAdmin\Action\RowAction;
 
 RowAction::make('open_storefront')
     ->setRoute('product_show', fn (object $record) => ['id' => $record->getId()]);
@@ -291,8 +291,8 @@ Modal actions are record-level forms submitted through generated bundle routes:
 
 ```php
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Action\ModalAction;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+use LumineAdmin\Action\ModalAction;
+use LumineAdmin\Field\TextField;
 
 ModalAction::make('cancelOrder')
     ->form([
@@ -358,7 +358,7 @@ Field-level permissions apply independently of resource- and record-level author
 `->requireRole()` on actions and `->setPermission()` on fields and navigation items (`NavigationGroup`, `NavigationLink`, `NavigationDashboard`) all accept `string|object`, where the object is a `Symfony\Component\ExpressionLanguage\Expression`:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
+use LumineAdmin\Action\DeleteAction;
 use Symfony\Component\ExpressionLanguage\Expression;
 
 DeleteAction::make()

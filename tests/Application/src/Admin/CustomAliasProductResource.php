@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin;
+namespace LumineAdmin\Tests\Application\Admin;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\Showcase\ShowcaseFeature;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\BooleanField;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
-use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
-use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Tests\Application\Admin\Showcase\ShowcaseFeature;
+use LumineAdmin\Tests\Application\Entity\Product;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\BooleanField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Filter\BooleanFilter;
+use LumineAdmin\Filter\FilterCollection;
+use LumineAdmin\Filter\TextFilter;
+use LumineAdmin\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'resource.custom_alias_product.label', slug: 'product-custom-alias', order: 9)]
 final class CustomAliasProductResource extends AbstractResource

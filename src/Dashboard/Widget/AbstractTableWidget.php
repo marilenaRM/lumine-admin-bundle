@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Dashboard\Widget;
+namespace LumineAdmin\Dashboard\Widget;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
-use Sensiolabs\LumineAdminBundle\Field\BooleanField;
-use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
-use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
+use LumineAdmin\Dashboard\Filter\DashboardFilters;
+use LumineAdmin\Field\BooleanField;
+use LumineAdmin\Field\ChoiceField;
+use LumineAdmin\Field\FieldInterface;
+use LumineAdmin\Registry\ResourceRegistry;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 

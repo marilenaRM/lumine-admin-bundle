@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\CodeEditorField;
-use Sensiolabs\LumineAdminBundle\Form\Type\CodeEditorType;
+use LumineAdmin\Field\CodeEditorField;
+use LumineAdmin\Form\Type\CodeEditorType;
 
 final class CodeEditorFieldTest extends TestCase
 {

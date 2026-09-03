@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Resource;
+namespace LumineAdmin\Tests\Unit\Resource;
 
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Resource\AbstractResource;
 use PHPUnit\Framework\TestCase;
 
 final class PollableResourceTest extends TestCase

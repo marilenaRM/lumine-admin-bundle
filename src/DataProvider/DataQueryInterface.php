@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\DataProvider;
+namespace LumineAdmin\DataProvider;
 
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Expression;
+use LumineAdmin\DataProvider\Criteria\Expression;
 
 /**
  * Represents an ORM-agnostic query descriptor.

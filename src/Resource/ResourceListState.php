@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Resource;
+namespace LumineAdmin\Resource;
 
 /**
  * Immutable state of a resource list, passed to list widget callbacks.

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Field;
+namespace LumineAdmin\Field;
 
-use Sensiolabs\LumineAdminBundle\Form\Type\CodeEditorType;
+use LumineAdmin\Form\Type\CodeEditorType;
 
 /**
  * Code editing field with syntax highlighting (BKL-254).

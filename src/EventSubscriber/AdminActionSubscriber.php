@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\EventSubscriber;
+namespace LumineAdmin\EventSubscriber;
 
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver;
+use LumineAdmin\Navigation\NavigationResolver;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;

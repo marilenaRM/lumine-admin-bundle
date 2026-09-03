@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
+namespace LumineAdmin\Tests\Functional;
 
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderRegistry;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\WeatherResource;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherForecast;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\DataProviderRegistry;
+use LumineAdmin\Tests\Application\Admin\WeatherResource;
+use LumineAdmin\Tests\Application\Entity\User;
+use LumineAdmin\Tests\Application\Weather\WeatherDataProvider;
+use LumineAdmin\Tests\Application\Weather\WeatherForecast;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;

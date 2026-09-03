@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Dashboard;
+namespace LumineAdmin\Dashboard;
 
-use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationItemInterface;
+use LumineAdmin\Attribute\AsDashboard;
+use LumineAdmin\Dashboard\Filter\DashboardFilter;
+use LumineAdmin\Dashboard\Widget\WidgetInterface;
+use LumineAdmin\Navigation\NavigationItemInterface;
 
 abstract class AbstractDashboard
 {

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Form;
+namespace LumineAdmin\Tests\Unit\Form;
 
-use Sensiolabs\LumineAdminBundle\Form\Type\RichTextType;
+use LumineAdmin\Form\Type\RichTextType;
 use Symfony\Component\Form\Test\TypeTestCase;
 
 final class RichTextTypeTest extends TypeTestCase

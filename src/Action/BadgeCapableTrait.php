@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Action;
+namespace LumineAdmin\Action;
 
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\DataProviderInterface;
 
 trait BadgeCapableTrait
 {

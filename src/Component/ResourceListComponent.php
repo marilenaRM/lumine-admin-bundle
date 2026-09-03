@@ -2,45 +2,45 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Component;
+namespace LumineAdmin\Component;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
-use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\ActionGroupCollection;
-use Sensiolabs\LumineAdminBundle\Action\ActionPlacement;
-use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\ConditionalActionInterface;
-use Sensiolabs\LumineAdminBundle\Action\PlaceableActionInterface;
-use Sensiolabs\LumineAdminBundle\Action\RowAction;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
-use Sensiolabs\LumineAdminBundle\Field\GroupableFieldInterface;
-use Sensiolabs\LumineAdminBundle\Field\AbstractField;
-use Sensiolabs\LumineAdminBundle\Field\AvatarField;
-use Sensiolabs\LumineAdminBundle\Field\BooleanField;
-use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
-use Sensiolabs\LumineAdminBundle\Field\RepeaterField;
-use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
-use Sensiolabs\LumineAdminBundle\Field\MoneyField;
-use Sensiolabs\LumineAdminBundle\Field\NumberField;
-use Sensiolabs\LumineAdminBundle\Field\CopyableFieldInterface;
-use Sensiolabs\LumineAdminBundle\Field\ToggleableFieldInterface;
-use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
-use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
-use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
-use Sensiolabs\LumineAdminBundle\Filter\FilterInterface;
-use Sensiolabs\LumineAdminBundle\Filter\FilterLayout;
-use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
-use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
-use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
-use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
-use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
-use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\Doctrine\DoctrineDataQuery;
+use LumineAdmin\DataProvider\GenericDataQuery;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\ActionGroupCollection;
+use LumineAdmin\Action\ActionPlacement;
+use LumineAdmin\Action\BulkActionCollection;
+use LumineAdmin\Action\ConditionalActionInterface;
+use LumineAdmin\Action\PlaceableActionInterface;
+use LumineAdmin\Action\RowAction;
+use LumineAdmin\Dashboard\Widget\StatsCard;
+use LumineAdmin\Field\GroupableFieldInterface;
+use LumineAdmin\Field\AbstractField;
+use LumineAdmin\Field\AvatarField;
+use LumineAdmin\Field\BooleanField;
+use LumineAdmin\Field\ChoiceField;
+use LumineAdmin\Field\RepeaterField;
+use LumineAdmin\Field\FieldInterface;
+use LumineAdmin\Field\MoneyField;
+use LumineAdmin\Field\NumberField;
+use LumineAdmin\Field\CopyableFieldInterface;
+use LumineAdmin\Field\ToggleableFieldInterface;
+use LumineAdmin\Table\TableGroupCollection;
+use LumineAdmin\Filter\DateRangeFilter;
+use LumineAdmin\Filter\EntityFilter;
+use LumineAdmin\Filter\FilterInterface;
+use LumineAdmin\Filter\FilterLayout;
+use LumineAdmin\Filter\NumberRangeFilter;
+use LumineAdmin\Filter\QueryBuilderFilter;
+use LumineAdmin\Filter\SelectFilter;
+use LumineAdmin\Registry\ResourceRegistry;
+use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\TableTab\TableTabCollection;
+use LumineAdmin\Resource\ResourceListState;
+use LumineAdmin\Security\AdminAuthorizationSubject;
+use LumineAdmin\Security\AdminPermission;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
@@ -339,7 +339,7 @@ final class ResourceListComponent
         return $this->getResource()->configureFields()->getListFields($this->security);
     }
 
-    /** @return list<\Sensiolabs\LumineAdminBundle\Field\FieldInterface|\Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface> */
+    /** @return list<\LumineAdmin\Field\FieldInterface|\LumineAdmin\Field\StackedColumnInterface> */
     public function getColumnLayout(): array
     {
         return $this->getResource()->configureFields()->getColumnLayout($this->security);
@@ -434,9 +434,9 @@ final class ResourceListComponent
         ));
     }
 
-    public function getModalActions(): \Sensiolabs\LumineAdminBundle\Action\ModalActionCollection
+    public function getModalActions(): \LumineAdmin\Action\ModalActionCollection
     {
-        return \Sensiolabs\LumineAdminBundle\Action\ModalActionCollection::make(array_values(array_filter(
+        return \LumineAdmin\Action\ModalActionCollection::make(array_values(array_filter(
             $this->getResource()->configureModalActions()->all(),
             fn ($action): bool => $this->isRoleGranted($action->getRequiredRole()),
         )));

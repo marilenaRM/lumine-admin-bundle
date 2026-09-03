@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
+namespace LumineAdmin\Tests\Unit\Filter;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
-use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataQuery;
+use LumineAdmin\DataProvider\Criteria\Comparison;
+use LumineAdmin\DataProvider\Criteria\Operator;
+use LumineAdmin\Filter\DateRangeFilter;
+use LumineAdmin\Tests\Fixtures\InMemoryDataQuery;
 
 final class DateRangeFilterTest extends TestCase
 {

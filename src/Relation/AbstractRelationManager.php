@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Relation;
+namespace LumineAdmin\Relation;
 
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\DataProvider\ResourceMetadataInterface;
+use LumineAdmin\Field\FieldCollection;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 abstract class AbstractRelationManager

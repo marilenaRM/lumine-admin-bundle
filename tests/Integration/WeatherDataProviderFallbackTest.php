@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Integration;
+namespace LumineAdmin\Tests\Integration;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\OpenMeteoForecastSource;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherCondition;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherForecast;
+use LumineAdmin\Tests\Application\Weather\OpenMeteoForecastSource;
+use LumineAdmin\Tests\Application\Weather\WeatherCondition;
+use LumineAdmin\Tests\Application\Weather\WeatherDataProvider;
+use LumineAdmin\Tests\Application\Weather\WeatherForecast;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\BuilderBlockDefinition;
+use LumineAdmin\Field\BuilderBlockDefinition;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 final class BuilderBlockDefinitionTest extends TestCase

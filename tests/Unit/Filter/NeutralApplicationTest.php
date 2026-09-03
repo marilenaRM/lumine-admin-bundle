@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
+namespace LumineAdmin\Tests\Unit\Filter;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
-use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
-use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
-use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataQuery;
+use LumineAdmin\Filter\EntityFilter;
+use LumineAdmin\Filter\NumberRangeFilter;
+use LumineAdmin\Filter\SelectFilter;
+use LumineAdmin\Filter\TextFilter;
+use LumineAdmin\Tests\Fixtures\InMemoryDataQuery;
 
 /**
  * Proves that simple filters can be applied and evaluated entirely in memory
@@ -90,7 +90,7 @@ final class NeutralApplicationTest extends TestCase
     public function testBooleanFilterMatchesActiveRecords(): void
     {
         $query = new InMemoryDataQuery();
-        \Sensiolabs\LumineAdminBundle\Filter\BooleanFilter::make('active')->apply($query, '1');
+        \LumineAdmin\Filter\BooleanFilter::make('active')->apply($query, '1');
 
         self::assertSame(['Foo', 'Boot'], $this->matchingNames($query));
     }

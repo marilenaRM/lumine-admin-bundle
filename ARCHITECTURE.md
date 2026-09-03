@@ -17,7 +17,7 @@ App (consuming project)
 │
 └── config/packages/lumine_admin.yaml
 
-Bundle (sensiolabs/lumine-admin-bundle)
+Bundle (marilenarm/lumine-admin-bundle)
 │
 ├── LumineAdminBundle.php           ← point d'entrée DI + config
 ├── src/Routing/AdminRouteLoader.php ← génère toutes les routes dynamiquement

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Service;
+namespace LumineAdmin\Service;
 
-use Sensiolabs\LumineAdminBundle\Action\ImportAction;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use LumineAdmin\Action\ImportAction;
+use LumineAdmin\DataProvider\DataProviderInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 

@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Infolist;
+namespace LumineAdmin\Tests\Unit\Infolist;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Infolist\BadgeEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\IconEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\ImageEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
-use Sensiolabs\LumineAdminBundle\Infolist\InfolistRenderer;
-use Sensiolabs\LumineAdminBundle\Infolist\KeyValueEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\MediaEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\RepeatableEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\RichTextEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\Section;
-use Sensiolabs\LumineAdminBundle\Infolist\TableEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\TextEntry;
+use LumineAdmin\Infolist\BadgeEntry;
+use LumineAdmin\Infolist\IconEntry;
+use LumineAdmin\Infolist\ImageEntry;
+use LumineAdmin\Infolist\Infolist;
+use LumineAdmin\Infolist\InfolistRenderer;
+use LumineAdmin\Infolist\KeyValueEntry;
+use LumineAdmin\Infolist\MediaEntry;
+use LumineAdmin\Infolist\RepeatableEntry;
+use LumineAdmin\Infolist\RichTextEntry;
+use LumineAdmin\Infolist\Section;
+use LumineAdmin\Infolist\TableEntry;
+use LumineAdmin\Infolist\TextEntry;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 

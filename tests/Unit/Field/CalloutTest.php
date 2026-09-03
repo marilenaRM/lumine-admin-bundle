@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\Callout;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
-use Sensiolabs\LumineAdminBundle\Field\FieldOrSectionInterface;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+use LumineAdmin\Field\Callout;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\FieldInterface;
+use LumineAdmin\Field\FieldOrSectionInterface;
+use LumineAdmin\Field\TextField;
 
 final class CalloutTest extends TestCase
 {

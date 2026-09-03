@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Repository;
+namespace LumineAdmin\Tests\Application\Repository;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Article;
+use LumineAdmin\Tests\Application\Entity\Article;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 

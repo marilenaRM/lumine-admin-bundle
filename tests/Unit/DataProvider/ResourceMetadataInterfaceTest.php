@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DataProvider;
+namespace LumineAdmin\Tests\Unit\DataProvider;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
+use LumineAdmin\DataProvider\ResourceMetadataInterface;
 
 /**
  * Smoke test — ensures ResourceMetadataInterface is autoloaded and its contract is sound.

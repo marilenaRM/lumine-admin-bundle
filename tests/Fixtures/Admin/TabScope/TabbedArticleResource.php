@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\TabScope;
+namespace LumineAdmin\Tests\Fixtures\Admin\TabScope;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Article;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\ArticleStatus;
+use LumineAdmin\Tests\Application\Entity\Article;
+use LumineAdmin\Tests\Application\Entity\ArticleStatus;
 use Doctrine\ORM\QueryBuilder;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\ShowAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Sensiolabs\LumineAdminBundle\TableTab\TableTab;
-use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\ShowAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\TableTab\TableTab;
+use LumineAdmin\TableTab\TableTabCollection;
 
 #[AsAdminResource(label: 'Tabbed Articles', slug: 'article-tabbed')]
 final class TabbedArticleResource extends AbstractResource

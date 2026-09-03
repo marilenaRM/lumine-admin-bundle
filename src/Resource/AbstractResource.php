@@ -2,34 +2,34 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Resource;
+namespace LumineAdmin\Resource;
 
 use Doctrine\Inflector\InflectorFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\ActionGroupCollection;
-use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
-use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Combinator;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CompositeExpression;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
-use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
-use Sensiolabs\LumineAdminBundle\Filter\AbstractFilter;
-use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
-use Sensiolabs\LumineAdminBundle\Filter\FilterLayout;
-use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
-use Sensiolabs\LumineAdminBundle\SoftDelete\SoftDeletableInterface;
-use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
-use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\ActionGroupCollection;
+use LumineAdmin\Action\BulkActionCollection;
+use LumineAdmin\Action\ModalActionCollection;
+use LumineAdmin\Action\RowActionCollection;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Dashboard\Widget\StatsCard;
+use LumineAdmin\Doctrine\LikePattern;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\DataProvider\Criteria\Combinator;
+use LumineAdmin\DataProvider\Criteria\Comparison;
+use LumineAdmin\DataProvider\Criteria\CompositeExpression;
+use LumineAdmin\DataProvider\Criteria\Operator;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\Doctrine\DoctrineDataQuery;
+use LumineAdmin\DataProvider\GenericDataQuery;
+use LumineAdmin\Filter\AbstractFilter;
+use LumineAdmin\Filter\FilterCollection;
+use LumineAdmin\Filter\FilterLayout;
+use LumineAdmin\Infolist\Infolist;
+use LumineAdmin\SoftDelete\SoftDeletableInterface;
+use LumineAdmin\Table\TableGroupCollection;
+use LumineAdmin\TableTab\TableTabCollection;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -236,7 +236,7 @@ abstract class AbstractResource implements LoggerAwareInterface
         return [];
     }
 
-    /** @return list<class-string<\Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager>> */
+    /** @return list<class-string<\LumineAdmin\Relation\AbstractRelationManager>> */
     public function configureRelationManagers(): array
     {
         return [];

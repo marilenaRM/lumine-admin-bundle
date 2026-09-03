@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\BulkDelete;
+namespace LumineAdmin\Tests\Fixtures\Admin\BulkDelete;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Tests\Application\Entity\Product;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\BulkDeleteAction;
+use LumineAdmin\Action\BulkActionCollection;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Locked Bulk Delete Products', slug: 'product-bulk-locked', order: 1011)]
 final class CannotDeleteProductResource extends AbstractResource

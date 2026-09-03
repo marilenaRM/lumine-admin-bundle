@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Infolist;
+namespace LumineAdmin\Tests\Unit\Infolist;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Infolist\BadgeEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\IconEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\ImageEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\MediaEntry;
+use LumineAdmin\Infolist\BadgeEntry;
+use LumineAdmin\Infolist\IconEntry;
+use LumineAdmin\Infolist\ImageEntry;
+use LumineAdmin\Infolist\MediaEntry;
 
 final class VisualEntryTest extends TestCase
 {

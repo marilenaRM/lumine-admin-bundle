@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Weather;
+namespace LumineAdmin\Tests\Application\Weather;
 
 /**
  * DTO representing a weather forecast for a city on a given date.

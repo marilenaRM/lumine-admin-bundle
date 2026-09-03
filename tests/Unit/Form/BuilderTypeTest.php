@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Form;
+namespace LumineAdmin\Tests\Unit\Form;
 
-use Sensiolabs\LumineAdminBundle\Field\BuilderBlockDefinition;
-use Sensiolabs\LumineAdminBundle\Form\Type\BuilderType;
+use LumineAdmin\Field\BuilderBlockDefinition;
+use LumineAdmin\Form\Type\BuilderType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Test\TypeTestCase;
 

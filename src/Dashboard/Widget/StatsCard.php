@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Dashboard\Widget;
+namespace LumineAdmin\Dashboard\Widget;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
-use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
+use LumineAdmin\Dashboard\Filter\DashboardFilters;
+use LumineAdmin\Resource\ResourceListState;
 
 final class StatsCard implements ResolvableWidgetInterface
 {

@@ -23,18 +23,18 @@ Create a class that extends `AbstractResource`, register it as an autowired/auto
 namespace App\Admin;
 
 use App\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Action\ExportAction;
-use Sensiolabs\LumineAdminBundle\Action\ImportAction;
-use Sensiolabs\LumineAdminBundle\Action\ShowAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\MoneyField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Action\ExportAction;
+use LumineAdmin\Action\ImportAction;
+use LumineAdmin\Action\ShowAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\MoneyField;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Products', slug: 'product', icon: 'shopping-bag', order: 10, perPage: 25)]
 final class ProductResource extends AbstractResource
@@ -313,10 +313,10 @@ The default implementation returns `[]`, which leaves the form options unchanged
 Override `configureInfolist()` to separate the read-only detail page from form fields:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Infolist\BadgeEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\TextEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
-use Sensiolabs\LumineAdminBundle\Infolist\Section;
+use LumineAdmin\Infolist\BadgeEntry;
+use LumineAdmin\Infolist\TextEntry;
+use LumineAdmin\Infolist\Infolist;
+use LumineAdmin\Infolist\Section;
 
 public function configureInfolist(): ?Infolist
 {
@@ -341,11 +341,11 @@ See [Infolists](infolists.md) for sections, entry types, placeholders, repeated 
 Override `configureFilters()` to add the filter bar on the list page:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
-use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
-use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
-use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
-use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
+use LumineAdmin\Filter\BooleanFilter;
+use LumineAdmin\Filter\FilterCollection;
+use LumineAdmin\Filter\NumberRangeFilter;
+use LumineAdmin\Filter\QueryBuilderFilter;
+use LumineAdmin\Filter\TextFilter;
 
 public function configureFilters(): FilterCollection
 {
@@ -371,8 +371,8 @@ Override `configureListWidgets()` to display metric cards between the resource h
 
 ```php
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
-use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
+use LumineAdmin\Dashboard\Widget\StatsCard;
+use LumineAdmin\Resource\ResourceListState;
 
 public function configureListWidgets(): array
 {
@@ -400,8 +400,8 @@ List widgets reuse the visual `StatsCard` builder, but they are configured on on
 Override `configureTableGroups()` to let users group list rows by a field value. The list component exposes `groupBy` and `groupDir` LiveProps; when a valid group is active, rows are sorted and separated by labelled header rows.
 
 ```php
-use Sensiolabs\LumineAdminBundle\Table\TableGroup;
-use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
+use LumineAdmin\Table\TableGroup;
+use LumineAdmin\Table\TableGroupCollection;
 
 public function configureTableGroups(): TableGroupCollection
 {
@@ -426,7 +426,7 @@ DateField::make('publishedAt')->groupable(),
 Call `summarize()` on an index-visible `NumberField` or `MoneyField` to add page and filtered-total aggregates to the table footer:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Table\TableSummary;
+use LumineAdmin\Table\TableSummary;
 
 MoneyField::make('totalPrice')
     ->setCurrency('EUR')
@@ -440,9 +440,9 @@ The default operation is `sum`; `avg`, `min`, `max` and `count` are also availab
 Mark index-visible fields with `->groupable()` to expose a **Group by** selector on the list page:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Field\DateField;
-use Sensiolabs\LumineAdminBundle\Field\EnumField;
-use Sensiolabs\LumineAdminBundle\Field\RelationField;
+use LumineAdmin\Field\DateField;
+use LumineAdmin\Field\EnumField;
+use LumineAdmin\Field\RelationField;
 
 public function configureFields(): FieldCollection
 {
@@ -457,8 +457,8 @@ public function configureFields(): FieldCollection
 To override the label shown for a group, use `configureTableGroups()` on the resource:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Table\TableGroup;
-use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
+use LumineAdmin\Table\TableGroup;
+use LumineAdmin\Table\TableGroupCollection;
 
 public function configureTableGroups(): TableGroupCollection
 {
@@ -479,8 +479,8 @@ The active group and direction are persisted in the URL via `groupBy` and `group
 Override `configureBulkActions()` to enable actions on selected rows:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
+use LumineAdmin\Action\BulkActionCollection;
+use LumineAdmin\Action\BulkDeleteAction;
 
 public function configureBulkActions(): BulkActionCollection
 {
@@ -497,8 +497,8 @@ Bulk actions are submitted through `admin_resource_bulk`, require a valid CSRF t
 Override `configureRowActions()` to add links per row:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\RowAction;
-use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
+use LumineAdmin\Action\RowAction;
+use LumineAdmin\Action\RowActionCollection;
 
 public function configureRowActions(): RowActionCollection
 {
@@ -521,9 +521,9 @@ Override `configureModalActions()` for record-level forms submitted from the lis
 
 ```php
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Action\ModalAction;
-use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
-use Sensiolabs\LumineAdminBundle\Field\NumberField;
+use LumineAdmin\Action\ModalAction;
+use LumineAdmin\Action\ModalActionCollection;
+use LumineAdmin\Field\NumberField;
 
 public function configureModalActions(): ModalActionCollection
 {
@@ -559,14 +559,14 @@ public function configureRelationManagers(): array
 Relation managers extend `AbstractRelationManager` and define their own `configureFields()`, `configureActions()` and relationship name:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\NumberField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\NumberField;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Relation\AbstractRelationManager;
 
 final class OrderItemRelationManager extends AbstractRelationManager
 {

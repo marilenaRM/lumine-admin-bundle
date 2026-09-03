@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\AvatarField;
-use Sensiolabs\LumineAdminBundle\Field\FileField;
-use Sensiolabs\LumineAdminBundle\Form\Type\ImageUploadType;
+use LumineAdmin\Field\AvatarField;
+use LumineAdmin\Field\FileField;
+use LumineAdmin\Form\Type\ImageUploadType;
 
 final class AvatarFieldTest extends TestCase
 {

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Service;
+namespace LumineAdmin\Service;
 
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\DataQueryInterface;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
@@ -19,7 +19,7 @@ final class ExportService
         private readonly TranslatorInterface $translator,
     ) {}
 
-    /** @param iterable<\Sensiolabs\LumineAdminBundle\Field\FieldInterface> $fields */
+    /** @param iterable<\LumineAdmin\Field\FieldInterface> $fields */
     public function streamCsv(DataQueryInterface $query, iterable $fields, string $slug): StreamedResponse
     {
         $fields = is_array($fields) ? $fields : iterator_to_array($fields);
@@ -51,7 +51,7 @@ final class ExportService
         return $response;
     }
 
-    /** @param iterable<\Sensiolabs\LumineAdminBundle\Field\FieldInterface> $fields */
+    /** @param iterable<\LumineAdmin\Field\FieldInterface> $fields */
     public function streamXlsx(DataQueryInterface $query, iterable $fields, string $slug): StreamedResponse
     {
         if (!class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class)) {

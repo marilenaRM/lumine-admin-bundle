@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\RowAction;
-use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
+use LumineAdmin\Action\RowAction;
+use LumineAdmin\Action\RowActionCollection;
 
 final class RowActionCollectionTest extends TestCase
 {

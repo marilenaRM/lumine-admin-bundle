@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Form;
+namespace LumineAdmin\Tests\Unit\Form;
 
-use Sensiolabs\LumineAdminBundle\Form\Type\FileUploadType;
+use LumineAdmin\Form\Type\FileUploadType;
 use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\Test\TypeTestCase;

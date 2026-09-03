@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Integration;
+namespace LumineAdmin\Tests\Integration;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadataFactory;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Component\ResourceListComponent;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
-use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Component\ResourceListComponent;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\DataQueryInterface;
+use LumineAdmin\DataProvider\Doctrine\DoctrineDataQuery;
+use LumineAdmin\DataProvider\GenericDataQuery;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Registry\ResourceRegistry;
+use LumineAdmin\Resource\AbstractResource;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -202,9 +202,9 @@ final class SpyDataProvider implements DataProviderInterface
     {
     }
 
-    public function getResourceMetadata(string $resourceClass): \Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface
+    public function getResourceMetadata(string $resourceClass): \LumineAdmin\DataProvider\ResourceMetadataInterface
     {
-        return new class () implements \Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface {
+        return new class () implements \LumineAdmin\DataProvider\ResourceMetadataInterface {
             public function getFieldNames(): array
             {
                 return ['id', 'name'];

@@ -5,10 +5,10 @@ description: Different roles per action — ROLE_ADMIN for create/edit, ROLE_SUP
 
 ```php
 // src/Admin/UserResource.php
-use Sensiolabs\LumineAdminBundle\Action\{ActionCollection, CreateAction, DeleteAction, EditAction, ShowAction};
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\{BooleanField, DateTimeField, EmailField, FieldCollection, TextField};
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\{ActionCollection, CreateAction, DeleteAction, EditAction, ShowAction};
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\{BooleanField, DateTimeField, EmailField, FieldCollection, TextField};
+use LumineAdmin\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Users', icon: 'users', order: 1)]
 final class UserResource extends AbstractResource

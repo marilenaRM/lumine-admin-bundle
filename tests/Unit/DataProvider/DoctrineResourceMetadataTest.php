@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DataProvider;
+namespace LumineAdmin\Tests\Unit\DataProvider;
 
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineResourceMetadata;
-use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity\ProductTag;
+use LumineAdmin\DataProvider\Doctrine\DoctrineResourceMetadata;
+use LumineAdmin\DataProvider\ResourceMetadataInterface;
+use LumineAdmin\Tests\Fixtures\Entity\Product;
+use LumineAdmin\Tests\Fixtures\Entity\ProductTag;
 
 /**
  * Verifies that DoctrineResourceMetadata delegates correctly to ClassMetadata.

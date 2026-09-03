@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\CountryField;
+use LumineAdmin\Field\CountryField;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 
 final class CountryFieldTest extends TestCase

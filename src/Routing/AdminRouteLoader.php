@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Routing;
+namespace LumineAdmin\Routing;
 
-use Sensiolabs\LumineAdminBundle\Controller\NotificationController;
-use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
+use LumineAdmin\Controller\NotificationController;
+use LumineAdmin\Page\AdminPageRegistry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
@@ -23,7 +23,7 @@ final class AdminRouteLoader
     {
         $routes = new RouteCollection();
         $prefix = rtrim($this->routePrefix, '/');
-        $ctrl = 'Sensiolabs\LumineAdminBundle\Controller\AdminController';
+        $ctrl = 'LumineAdmin\Controller\AdminController';
 
         $routes->add('admin_dashboard', new Route(
             $prefix ?: '/',
@@ -37,7 +37,7 @@ final class AdminRouteLoader
         ));
         $routes->add('admin_locale_switch', new Route(
             $prefix . '/_locale',
-            ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\LocaleController::switch'],
+            ['_controller' => 'LumineAdmin\Controller\LocaleController::switch'],
             methods: ['POST'],
         ));
         $routes->add('admin_notifications_mark_read', new Route(
@@ -59,22 +59,22 @@ final class AdminRouteLoader
         }
         $routes->add('admin_autocomplete', new Route(
             $prefix . '/autocomplete/{resourceSlug}/{field}',
-            ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\AutocompleteController::autocomplete'],
+            ['_controller' => 'LumineAdmin\Controller\AutocompleteController::autocomplete'],
             methods: ['GET'],
         ));
         $routes->add('admin_inline_create_form', new Route(
             $prefix . '/inline-create/{resourceSlug}',
-            ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\InlineCreateController::inlineCreateForm'],
+            ['_controller' => 'LumineAdmin\Controller\InlineCreateController::inlineCreateForm'],
             methods: ['GET'],
         ));
         $routes->add('admin_inline_create_submit', new Route(
             $prefix . '/inline-create/{resourceSlug}',
-            ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\InlineCreateController::inlineCreateSubmit'],
+            ['_controller' => 'LumineAdmin\Controller\InlineCreateController::inlineCreateSubmit'],
             methods: ['POST'],
         ));
         $routes->add('admin_reactive_compute', new Route(
             $prefix . '/reactive/compute',
-            ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\ReactiveFormController::compute'],
+            ['_controller' => 'LumineAdmin\Controller\ReactiveFormController::compute'],
             methods: ['POST'],
         ));
         foreach ($this->actionRegistry?->all() ?? [] as $action) {

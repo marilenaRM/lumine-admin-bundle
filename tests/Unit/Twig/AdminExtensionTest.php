@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Twig;
+namespace LumineAdmin\Tests\Unit\Twig;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Twig\AdminExtension;
+use LumineAdmin\Twig\AdminExtension;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;

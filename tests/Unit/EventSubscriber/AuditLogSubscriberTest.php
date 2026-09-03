@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\EventSubscriber;
+namespace LumineAdmin\Tests\Unit\EventSubscriber;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Event\AfterCreate;
-use Sensiolabs\LumineAdminBundle\Event\AfterDelete;
-use Sensiolabs\LumineAdminBundle\Event\AfterUpdate;
-use Sensiolabs\LumineAdminBundle\EventSubscriber\AuditLogSubscriber;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Event\AfterCreate;
+use LumineAdmin\Event\AfterDelete;
+use LumineAdmin\Event\AfterUpdate;
+use LumineAdmin\EventSubscriber\AuditLogSubscriber;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Resource\AbstractResource;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\User\UserInterface;
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Infolist;
+namespace LumineAdmin\Infolist;
 
 final class RepeatableEntry extends AbstractEntry
 {

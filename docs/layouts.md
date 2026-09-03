@@ -5,15 +5,15 @@ For the public API and backward compatibility contract, see the [Public API and 
 Layouts group fields declared by `configureFields()` without changing the underlying Symfony form or Doctrine entity mapping. They are available through `Section`, `Tabs`, `Wizard`, `Callout` and `StackedColumn`.
 
 ```php
-use Sensiolabs\LumineAdminBundle\Field\BooleanField;
-use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\MoneyField;
-use Sensiolabs\LumineAdminBundle\Field\RelationField;
-use Sensiolabs\LumineAdminBundle\Field\Section;
-use Sensiolabs\LumineAdminBundle\Field\Tabs;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Field\Wizard;
+use LumineAdmin\Field\BooleanField;
+use LumineAdmin\Field\DateTimeField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\MoneyField;
+use LumineAdmin\Field\RelationField;
+use LumineAdmin\Field\Section;
+use LumineAdmin\Field\Tabs;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Field\Wizard;
 
 public function configureFields(): FieldCollection
 {
@@ -169,7 +169,7 @@ On the detail page, wizard steps are expanded into separate read-only blocks ins
 Use `StackedColumn` to merge several related fields into a single table column on the list page:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Field\StackedColumn;
+use LumineAdmin\Field\StackedColumn;
 
 StackedColumn::make('identity')
     ->withLabel('user.identity')
@@ -199,7 +199,7 @@ Child fields are displayed vertically inside a single `<td>`. Each child retains
 Display a non-interactive styled notice in a form or detail view:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Field\Callout;
+use LumineAdmin\Field\Callout;
 
 Callout::make('Please read the terms before proceeding.')
     ->withVariant('warning')

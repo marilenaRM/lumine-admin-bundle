@@ -122,5 +122,5 @@ lumine_admin:
 Register the bundle in `config/bundles.php`:
 
 ```php
-Sensiolabs\LumineAdminBundle\LumineAdminBundle::class => ['all' => true],
+LumineAdmin\LumineAdminBundle::class => ['all' => true],
 ```

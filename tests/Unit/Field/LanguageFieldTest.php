@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\LanguageField;
+use LumineAdmin\Field\LanguageField;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 
 final class LanguageFieldTest extends TestCase

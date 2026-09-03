@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures;
+namespace LumineAdmin\Tests\Fixtures;
 
-use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
+use LumineAdmin\DataProvider\ResourceMetadataInterface;
 
 /**
  * In-memory {@see ResourceMetadataInterface} for DB-free testing.

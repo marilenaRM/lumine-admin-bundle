@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
-use Sensiolabs\LumineAdminBundle\Infolist\ColorPalette;
+use LumineAdmin\Infolist\ColorPalette;
 
 /**
- * Builds the exact badge markup {@see \Sensiolabs\LumineAdminBundle\Field\AbstractField::wrapWithBadge()}
+ * Builds the exact badge markup {@see \LumineAdmin\Field\AbstractField::wrapWithBadge()}
  * emits, so field tests assert against one place. The color classes come from
  * {@see ColorPalette::badgeClasses()} (verified independently in ColorPaletteTest).
  */

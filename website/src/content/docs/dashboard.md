@@ -13,11 +13,11 @@ To customize it, extend `AbstractDashboard` and autowire it via `services.yaml`.
 
 ```php
 // src/Admin/AppDashboard.php
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\BarChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\LineChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Dashboard\Widget\BarChart;
+use LumineAdmin\Dashboard\Widget\LineChart;
+use LumineAdmin\Dashboard\Widget\PieChart;
+use LumineAdmin\Dashboard\Widget\StatsCard;
 
 final class AppDashboard extends AbstractDashboard
 {

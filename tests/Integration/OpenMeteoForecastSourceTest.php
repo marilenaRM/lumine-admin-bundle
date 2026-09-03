@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Integration;
+namespace LumineAdmin\Tests\Integration;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\OpenMeteoForecastSource;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherCondition;
+use LumineAdmin\Tests\Application\Weather\OpenMeteoForecastSource;
+use LumineAdmin\Tests\Application\Weather\WeatherCondition;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;

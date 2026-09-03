@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Translation;
+namespace LumineAdmin\Tests\Unit\Translation;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;

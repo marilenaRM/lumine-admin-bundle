@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Navigation;
+namespace LumineAdmin\Tests\Unit\Navigation;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
+use LumineAdmin\Navigation\NavigationLink;
 
 final class NavigationLinkTest extends TestCase
 {

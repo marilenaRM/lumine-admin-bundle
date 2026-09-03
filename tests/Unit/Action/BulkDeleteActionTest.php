@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Action\BulkDeleteAction;
+use LumineAdmin\Resource\AbstractResource;
 
 final class BulkDeleteActionTest extends TestCase
 {
@@ -37,8 +37,8 @@ final class BulkDeleteActionTest extends TestCase
         $dataProvider = $this->createMock(DataProviderInterface::class);
         $dataProvider->method('findOne')
             ->willReturnMap([
-                ['Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product', '1', $entity1],
-                ['Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product', '2', $entity2],
+                ['LumineAdmin\Tests\Application\Entity\Product', '1', $entity1],
+                ['LumineAdmin\Tests\Application\Entity\Product', '2', $entity2],
             ]);
         $dataProvider->method('remove')
             ->willReturnCallback(function (object $e) use (&$removed): void {
@@ -46,7 +46,7 @@ final class BulkDeleteActionTest extends TestCase
             });
 
         $resource = $this->createMock(AbstractResource::class);
-        $resource->method('getEntityClass')->willReturn('Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product');
+        $resource->method('getEntityClass')->willReturn('LumineAdmin\Tests\Application\Entity\Product');
         $resource->method('canDeleteRecord')->willReturn(true);
         $resource->method('isSoftDeletable')->willReturn(false);
 
@@ -60,12 +60,12 @@ final class BulkDeleteActionTest extends TestCase
         $dataProvider = $this->createMock(DataProviderInterface::class);
         $dataProvider->expects($this->once())
             ->method('findOne')
-            ->with('Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product', '99999')
+            ->with('LumineAdmin\Tests\Application\Entity\Product', '99999')
             ->willReturn(null);
         $dataProvider->expects($this->never())->method('remove');
 
         $resource = $this->createMock(AbstractResource::class);
-        $resource->method('getEntityClass')->willReturn('Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product');
+        $resource->method('getEntityClass')->willReturn('LumineAdmin\Tests\Application\Entity\Product');
         $resource->method('canDeleteRecord')->willReturn(true);
         $resource->method('isSoftDeletable')->willReturn(false);
 
@@ -81,8 +81,8 @@ final class BulkDeleteActionTest extends TestCase
         $dataProvider = $this->createMock(DataProviderInterface::class);
         $dataProvider->method('findOne')
             ->willReturnMap([
-                ['Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product', '1', $allowed],
-                ['Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product', '2', $denied],
+                ['LumineAdmin\Tests\Application\Entity\Product', '1', $allowed],
+                ['LumineAdmin\Tests\Application\Entity\Product', '2', $denied],
             ]);
         $dataProvider->method('remove')
             ->willReturnCallback(function (object $e) use (&$removed): void {
@@ -90,7 +90,7 @@ final class BulkDeleteActionTest extends TestCase
             });
 
         $resource = $this->createMock(AbstractResource::class);
-        $resource->method('getEntityClass')->willReturn('Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product');
+        $resource->method('getEntityClass')->willReturn('LumineAdmin\Tests\Application\Entity\Product');
         $resource->method('isSoftDeletable')->willReturn(false);
 
         BulkDeleteAction::make()->execute(['1', '2'], $dataProvider, $resource);

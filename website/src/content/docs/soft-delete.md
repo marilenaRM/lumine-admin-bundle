@@ -12,7 +12,7 @@ Implement `SoftDeletableInterface` on your entity (or add a nullable `deletedAt`
 ### Via `SoftDeletableInterface` (recommended)
 
 ```php
-use Sensiolabs\LumineAdminBundle\SoftDelete\SoftDeletableInterface;
+use LumineAdmin\SoftDelete\SoftDeletableInterface;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DataProvider\Criteria;
+namespace LumineAdmin\Tests\Unit\DataProvider\Criteria;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CollectionComparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Combinator;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CompositeExpression;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Expression;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\ValueType;
+use LumineAdmin\DataProvider\Criteria\CollectionComparison;
+use LumineAdmin\DataProvider\Criteria\Combinator;
+use LumineAdmin\DataProvider\Criteria\Comparison;
+use LumineAdmin\DataProvider\Criteria\CompositeExpression;
+use LumineAdmin\DataProvider\Criteria\Expression;
+use LumineAdmin\DataProvider\Criteria\Operator;
+use LumineAdmin\DataProvider\Criteria\ValueType;
 
 final class CriteriaExpressionTest extends TestCase
 {

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
-use Sensiolabs\LumineAdminBundle\Field\NumberField;
-use Sensiolabs\LumineAdminBundle\Table\TableSummary;
+use LumineAdmin\Field\NumberField;
+use LumineAdmin\Table\TableSummary;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
@@ -88,7 +88,7 @@ final class NumberFieldTest extends TestCase
 
     public function testSetMinIsDeprecated(): void
     {
-        $this->expectUserDeprecationMessage('"Sensiolabs\LumineAdminBundle\Field\NumberField::setMin()" is deprecated, use "withMin()" instead.');
+        $this->expectUserDeprecationMessage('"LumineAdmin\Field\NumberField::setMin()" is deprecated, use "withMin()" instead.');
 
         $field = NumberField::make('price')->setMin(5.0);
 

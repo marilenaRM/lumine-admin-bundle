@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\FileField;
-use Sensiolabs\LumineAdminBundle\Form\Type\FileUploadType;
+use LumineAdmin\Field\FileField;
+use LumineAdmin\Form\Type\FileUploadType;
 
 final class FileFieldTest extends TestCase
 {

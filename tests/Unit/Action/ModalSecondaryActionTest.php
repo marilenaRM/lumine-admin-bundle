@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\Action\ModalSecondaryAction;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Action\ModalSecondaryAction;
 
 final class ModalSecondaryActionTest extends TestCase
 {

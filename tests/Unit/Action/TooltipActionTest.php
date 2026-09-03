@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Action\ModalAction;
-use Sensiolabs\LumineAdminBundle\Action\RowAction;
-use Sensiolabs\LumineAdminBundle\Action\TooltipActionInterface;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Action\ModalAction;
+use LumineAdmin\Action\RowAction;
+use LumineAdmin\Action\TooltipActionInterface;
 
 final class TooltipActionTest extends TestCase
 {

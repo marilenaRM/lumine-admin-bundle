@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DataProvider;
+namespace LumineAdmin\Tests\Unit\DataProvider;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
+use LumineAdmin\DataProvider\Criteria\Comparison;
+use LumineAdmin\DataProvider\Criteria\Operator;
+use LumineAdmin\DataProvider\DataQueryInterface;
+use LumineAdmin\DataProvider\GenericDataQuery;
 
 /**
  * Unit tests for GenericDataQuery, the ORM-agnostic DataQueryInterface implementation.
@@ -24,9 +24,9 @@ final class GenericDataQueryTest extends TestCase
 
     public function testGetResourceClassAndAliasEchoConstructorArguments(): void
     {
-        $query = new GenericDataQuery('Sensiolabs\LumineAdminBundle\Tests\Application\\Entity\\Product', 'p');
+        $query = new GenericDataQuery('LumineAdmin\Tests\Application\\Entity\\Product', 'p');
 
-        self::assertSame('Sensiolabs\LumineAdminBundle\Tests\Application\\Entity\\Product', $query->getResourceClass());
+        self::assertSame('LumineAdmin\Tests\Application\\Entity\\Product', $query->getResourceClass());
         self::assertSame('p', $query->getAlias());
     }
 

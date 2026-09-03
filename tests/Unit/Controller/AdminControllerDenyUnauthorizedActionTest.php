@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Controller;
+namespace LumineAdmin\Tests\Unit\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\ActionInterface;
-use Sensiolabs\LumineAdminBundle\Controller\AdminController;
-use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\FormSectionBuilder;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver;
-use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Sensiolabs\LumineAdminBundle\Infolist\InfolistRenderer;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
-use Sensiolabs\LumineAdminBundle\Service\ExportService;
-use Sensiolabs\LumineAdminBundle\Service\ImportService;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\ActionInterface;
+use LumineAdmin\Controller\AdminController;
+use LumineAdmin\Dashboard\DashboardRegistry;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\FormSectionBuilder;
+use LumineAdmin\Navigation\NavigationResolver;
+use LumineAdmin\Page\AdminPageRegistry;
+use LumineAdmin\Registry\ResourceRegistry;
+use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\Infolist\InfolistRenderer;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\Doctrine\DoctrineOrmDataProvider;
+use LumineAdmin\Service\ExportService;
+use LumineAdmin\Service\ImportService;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessor;

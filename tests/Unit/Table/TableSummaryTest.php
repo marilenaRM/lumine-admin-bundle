@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Table;
+namespace LumineAdmin\Tests\Unit\Table;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Table\TableSummary;
+use LumineAdmin\Table\TableSummary;
 
 final class TableSummaryTest extends TestCase
 {

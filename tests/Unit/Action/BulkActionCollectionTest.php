@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\BulkAction;
-use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\BulkActionInterface;
+use LumineAdmin\Action\BulkAction;
+use LumineAdmin\Action\BulkActionCollection;
+use LumineAdmin\Action\BulkActionInterface;
 
 final class BulkActionCollectionTest extends TestCase
 {

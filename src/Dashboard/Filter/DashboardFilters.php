@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Dashboard\Filter;
+namespace LumineAdmin\Dashboard\Filter;
 
 /**
  * Holds the resolved filter values for a single dashboard request.

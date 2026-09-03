@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\Tab;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+use LumineAdmin\Field\Tab;
+use LumineAdmin\Field\TextField;
 
 final class TabTest extends TestCase
 {

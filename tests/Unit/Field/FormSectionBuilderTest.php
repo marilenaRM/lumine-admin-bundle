@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\Callout;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\FormSectionBuilder;
-use Sensiolabs\LumineAdminBundle\Field\Section;
-use Sensiolabs\LumineAdminBundle\Field\StackedColumn;
-use Sensiolabs\LumineAdminBundle\Field\Tabs;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Field\Wizard;
+use LumineAdmin\Field\Callout;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\FormSectionBuilder;
+use LumineAdmin\Field\Section;
+use LumineAdmin\Field\StackedColumn;
+use LumineAdmin\Field\Tabs;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Field\Wizard;
 use Symfony\Bundle\SecurityBundle\Security;
 
 final class FormSectionBuilderTest extends TestCase

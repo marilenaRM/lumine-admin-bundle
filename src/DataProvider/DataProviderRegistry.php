@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\DataProvider;
+namespace LumineAdmin\DataProvider;
 
 use Psr\Container\ContainerInterface;
 

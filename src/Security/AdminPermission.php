@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Security;
+namespace LumineAdmin\Security;
 
 enum AdminPermission: string
 {
