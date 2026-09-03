@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler;
+namespace LumineAdmin\DependencyInjection\Compiler;
 
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderRegistry;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\DataProviderRegistry;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;

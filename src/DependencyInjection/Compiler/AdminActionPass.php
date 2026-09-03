@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler;
+namespace LumineAdmin\DependencyInjection\Compiler;
 
-use Sensiolabs\LumineAdminBundle\Attribute\AdminAction;
-use Sensiolabs\LumineAdminBundle\Routing\AdminActionRegistry;
+use LumineAdmin\Attribute\AdminAction;
+use LumineAdmin\Routing\AdminActionRegistry;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 

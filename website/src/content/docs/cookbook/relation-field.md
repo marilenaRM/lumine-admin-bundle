@@ -6,7 +6,7 @@ description: ManyToOne, ManyToMany, and OneToMany fields in the admin.
 ## ManyToOne
 
 ```php
-use Sensiolabs\LumineAdminBundle\Field\RelationField;
+use LumineAdmin\Field\RelationField;
 
 // Third argument: property used as dropdown label
 RelationField::forEntity('category', Category::class, 'name')

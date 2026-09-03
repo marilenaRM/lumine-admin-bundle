@@ -5,8 +5,8 @@ description: Extend AbstractDashboard with StatsCard, PieChart, LineChart, and B
 
 ```php
 // src/Admin/AppDashboard.php
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\{BarChart, LineChart, PieChart, StatsCard};
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Dashboard\Widget\{BarChart, LineChart, PieChart, StatsCard};
 
 final class AppDashboard extends AbstractDashboard
 {

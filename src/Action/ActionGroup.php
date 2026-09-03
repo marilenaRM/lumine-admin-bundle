@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Action;
+namespace LumineAdmin\Action;
 
 final class ActionGroup
 {

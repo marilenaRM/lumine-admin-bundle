@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\TableTab;
+namespace LumineAdmin\TableTab;
 
 final readonly class TableTab
 {

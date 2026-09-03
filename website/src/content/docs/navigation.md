@@ -20,7 +20,7 @@ Three item types are available:
 ## NavigationGroup
 
 ```php
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
+use LumineAdmin\Navigation\NavigationGroup;
 
 NavigationGroup::make('Catalogue')
     ->setIcon('package')
@@ -33,7 +33,7 @@ Resources not added to any group are automatically rendered at the bottom as an 
 ## NavigationLink
 
 ```php
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
+use LumineAdmin\Navigation\NavigationLink;
 
 NavigationLink::make('Documentation', 'https://marilenarm.github.io/lumine-admin-bundle')
 ```
@@ -43,7 +43,7 @@ Renders an external link in the sidebar, opening in a new tab.
 ## NavigationSeparator
 
 ```php
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
+use LumineAdmin\Navigation\NavigationSeparator;
 
 NavigationSeparator::make()
 ```
@@ -54,10 +54,10 @@ Inserts a horizontal divider line between sidebar items.
 
 ```php
 // src/Admin/AppDashboard.php
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Navigation\NavigationGroup;
+use LumineAdmin\Navigation\NavigationLink;
+use LumineAdmin\Navigation\NavigationSeparator;
 
 final class AppDashboard extends AbstractDashboard
 {
@@ -86,7 +86,7 @@ Add a live counter badge on any resource link by calling `setBadge()` in the res
 
 ```php
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Resource\AbstractResource;
 
 final class OrderResource extends AbstractResource
 {

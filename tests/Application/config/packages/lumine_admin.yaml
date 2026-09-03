@@ -7,7 +7,7 @@ lumine_admin:
         logout_route: 'app_logout'
     audit_log:
         enabled: true
-        entity_class: Sensiolabs\LumineAdminBundle\Tests\Application\Entity\AdminAuditLog
+        entity_class: LumineAdmin\Tests\Application\Entity\AdminAuditLog
 
 when@dev:
     lumine_admin:

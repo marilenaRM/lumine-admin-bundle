@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `README.md` H1 retitled from `# AdminBundle` to `# LumineAdminBundle`; `composer.json` gained the Packagist-facing `keywords`, `homepage`, `authors` and `support` keys, with no pre-existing key altered (BKL-269)
+- The Composer package was renamed from `sensiolabs/lumine-admin-bundle` to `marilenarm/lumine-admin-bundle`, and the PHP root namespace from `Sensiolabs\LumineAdminBundle` to `LumineAdmin` (bundle class now `LumineAdmin\LumineAdminBundle`), per DEC-022 — SensioLabs does not maintain the project and the LICENSE carries a personal copyright; executed before any tag exists (no tags locally or on origin, and Packagist returns 404 for the old name, both verified on 2026-09-03), so there are no published consumers and no BC break (the companion `lumine-admin-app` repository consumes the bundle through a Composer `path` repository and is renamed alongside, BKL-300); the Flex recipe `bundles` key, the PSR-4 autoload maps, the Twig `is instanceof(...)` FQCNs and the documented `vendor/…` Tailwind `@source` paths were all updated; the Twig namespace `@LumineAdmin`, the `lumine_admin` config key and the `LumineAdminBundle` translation domain derive from the unchanged bundle class name and are untouched (BKL-299)
 
 ### Fixed
 

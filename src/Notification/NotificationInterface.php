@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Notification;
+namespace LumineAdmin\Notification;
 
 interface NotificationInterface
 {

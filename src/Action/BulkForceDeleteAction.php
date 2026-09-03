@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Action;
+namespace LumineAdmin\Action;
 
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Resource\AbstractResource;
 
 final class BulkForceDeleteAction implements BulkActionInterface
 {

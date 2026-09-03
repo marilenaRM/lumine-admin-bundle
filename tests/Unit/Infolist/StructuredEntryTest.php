@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Infolist;
+namespace LumineAdmin\Tests\Unit\Infolist;
 
 use ArrayIterator;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Infolist\KeyValueEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\RepeatableEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\RichTextEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\TableEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\TextEntry;
+use LumineAdmin\Infolist\KeyValueEntry;
+use LumineAdmin\Infolist\RepeatableEntry;
+use LumineAdmin\Infolist\RichTextEntry;
+use LumineAdmin\Infolist\TableEntry;
+use LumineAdmin\Infolist\TextEntry;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 
 final class StructuredEntryTest extends TestCase

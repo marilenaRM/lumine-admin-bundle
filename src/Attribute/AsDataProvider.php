@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Attribute;
+namespace LumineAdmin\Attribute;
 
 /**
  * Declares which resource classes a DataProviderInterface implementation serves.

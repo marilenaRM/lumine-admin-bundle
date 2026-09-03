@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\DataProvider;
+namespace LumineAdmin\DataProvider;
 
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Expression;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
+use LumineAdmin\DataProvider\Criteria\Comparison;
+use LumineAdmin\DataProvider\Criteria\Expression;
+use LumineAdmin\DataProvider\Criteria\Operator;
 
 /**
  * ORM-agnostic implementation of DataQueryInterface.
  *
- * Unlike {@see \Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery},
+ * Unlike {@see \LumineAdmin\DataProvider\Doctrine\DoctrineDataQuery},
  * which wraps a Doctrine QueryBuilder and translates criteria to DQL as they are
  * recorded, this is a plain data carrier: it accumulates criteria expressions,
  * sorts, and pagination state without any query engine attached. The bundle

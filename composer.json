@@ -1,5 +1,5 @@
 {
-    "name": "sensiolabs/lumine-admin-bundle",
+    "name": "marilenarm/lumine-admin-bundle",
     "description": "Modern Symfony admin bundle — CRUD auto-generated from Resource classes",
     "type": "symfony-bundle",
     "keywords": ["symfony", "admin", "admin-panel", "crud", "backoffice", "doctrine"],
@@ -61,13 +61,13 @@
     },
     "autoload": {
         "psr-4": {
-            "Sensiolabs\\LumineAdminBundle\\": "src/"
+            "LumineAdmin\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Sensiolabs\\LumineAdminBundle\\Tests\\": "tests/",
-            "Sensiolabs\\LumineAdminBundle\\Tests\\Application\\": "tests/Application/src/",
+            "LumineAdmin\\Tests\\": "tests/",
+            "LumineAdmin\\Tests\\Application\\": "tests/Application/src/",
             "App\\": "tests/Application/src/"
         }
     },

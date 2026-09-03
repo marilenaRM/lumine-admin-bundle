@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\EventListener;
+namespace LumineAdmin\EventListener;
 
-use Sensiolabs\LumineAdminBundle\Controller\LocaleController;
+use LumineAdmin\Controller\LocaleController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;

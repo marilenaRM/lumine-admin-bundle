@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\SlugField;
-use Sensiolabs\LumineAdminBundle\Form\Type\SlugType;
+use LumineAdmin\Field\SlugField;
+use LumineAdmin\Form\Type\SlugType;
 
 final class SlugFieldTest extends TestCase
 {

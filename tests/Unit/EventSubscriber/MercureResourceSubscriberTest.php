@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\EventSubscriber;
+namespace LumineAdmin\Tests\Unit\EventSubscriber;
 
 use Doctrine\Persistence\Event\LifecycleEventArgs;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\EventSubscriber\MercureResourceSubscriber;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistryInterface;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\EventSubscriber\MercureResourceSubscriber;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Registry\ResourceRegistryInterface;
+use LumineAdmin\Resource\AbstractResource;
 
 final class MercureResourceSubscriberTest extends TestCase
 {

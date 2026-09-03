@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Component;
+namespace LumineAdmin\Tests\Component;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
+use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;

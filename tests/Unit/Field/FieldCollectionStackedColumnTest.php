@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
-use Sensiolabs\LumineAdminBundle\Field\StackedColumn;
-use Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface;
-use Sensiolabs\LumineAdminBundle\Field\Tab;
-use Sensiolabs\LumineAdminBundle\Field\Tabs;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\FieldInterface;
+use LumineAdmin\Field\StackedColumn;
+use LumineAdmin\Field\StackedColumnInterface;
+use LumineAdmin\Field\Tab;
+use LumineAdmin\Field\Tabs;
+use LumineAdmin\Field\TextField;
 
 final class FieldCollectionStackedColumnTest extends TestCase
 {

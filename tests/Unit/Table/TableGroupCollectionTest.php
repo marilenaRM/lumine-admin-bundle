@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Table;
+namespace LumineAdmin\Tests\Unit\Table;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Table\TableGroup;
-use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
+use LumineAdmin\Table\TableGroup;
+use LumineAdmin\Table\TableGroupCollection;
 
 final class TableGroupCollectionTest extends TestCase
 {

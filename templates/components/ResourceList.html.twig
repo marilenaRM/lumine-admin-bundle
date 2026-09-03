@@ -73,7 +73,7 @@
             {% set exportState = pageActionStates.export ?? {visible: false, disabled: false} %}
             {% if actions.has('export') and exportState.visible %}
                 {% set exportAction = actions.get('export') %}
-                {% set exportTooltip = (exportAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? exportAction.tooltip : null %}
+                {% set exportTooltip = (exportAction is instanceof('LumineAdmin\\Action\\TooltipActionInterface')) ? exportAction.tooltip : null %}
                 {% if exportAction.hasFormat('csv') %}
                     <a {% if exportState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, tab: tab ?: null}) }}"{% endif %}
                        {% if exportTooltip %}title="{{ exportTooltip|trans|e('html_attr') }}"{% endif %}
@@ -109,7 +109,7 @@
             {% set createState = pageActionStates.create ?? {visible: true, disabled: false} %}
             {% if actions.has('create') and createState.visible %}
                 {% set createAction = actions.get('create') %}
-                {% set createShortcut = (createAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\ShortcutCapableInterface')) ? createAction.shortcut : null %}
+                {% set createShortcut = (createAction is instanceof('LumineAdmin\\Action\\ShortcutCapableInterface')) ? createAction.shortcut : null %}
                 {% if isInlineModal and not createState.disabled %}
                     <button type="button"
                             data-action="click->lumine-modal-crud#open"
@@ -134,7 +134,7 @@
             {% endif %}
             {% if actions.has('link') %}
                 {% set linkAction = actions.get('link') %}
-                {% set linkTooltip = (linkAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? linkAction.tooltip : null %}
+                {% set linkTooltip = (linkAction is instanceof('LumineAdmin\\Action\\TooltipActionInterface')) ? linkAction.tooltip : null %}
                 <a href="{{ linkAction.url|e('html_attr') }}"
                    target="{{ linkAction.target|e('html_attr') }}"
                    rel="noopener noreferrer"

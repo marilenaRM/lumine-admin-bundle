@@ -16,7 +16,7 @@ entity, or when the whole application runs without Doctrine ORM.
 
 ## `DataProviderInterface`
 
-`Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface` is the primary
+`LumineAdmin\DataProvider\DataProviderInterface` is the primary
 extension point. Seven methods cover the full lifecycle:
 
 ```php
@@ -70,7 +70,7 @@ services:
     App\Admin\ApiDataProvider:
         autowire: true
 
-    Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface:
+    LumineAdmin\DataProvider\DataProviderInterface:
         alias: App\Admin\ApiDataProvider
         public: true
 ```
@@ -87,12 +87,12 @@ This is the pattern the [live demo](/lumine-admin-bundle/demo/) uses for its `We
 resource: a DTO served entirely from memory, with everything else delegated to Doctrine.
 
 ```php
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
-use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
-use Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator;
-use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\DataQueryInterface;
+use LumineAdmin\DataProvider\Doctrine\DoctrineOrmDataProvider;
+use LumineAdmin\DataProvider\GenericDataQuery;
+use LumineAdmin\DataProvider\InMemoryCriteriaEvaluator;
+use LumineAdmin\DataProvider\ResourceMetadataInterface;
 
 final class WeatherDataProvider implements DataProviderInterface
 {

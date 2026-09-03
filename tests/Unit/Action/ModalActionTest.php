@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\Action\ActionInterruptedException;
-use Sensiolabs\LumineAdminBundle\Action\BadgeCapableInterface;
-use Sensiolabs\LumineAdminBundle\Action\ConditionalActionInterface;
-use Sensiolabs\LumineAdminBundle\Action\LifecycleActionInterface;
-use Sensiolabs\LumineAdminBundle\Action\ModalAction;
-use Sensiolabs\LumineAdminBundle\Action\ModalSecondaryAction;
-use Sensiolabs\LumineAdminBundle\Action\ShortcutCapableInterface;
-use Sensiolabs\LumineAdminBundle\Action\TooltipActionInterface;
-use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Action\ActionInterruptedException;
+use LumineAdmin\Action\BadgeCapableInterface;
+use LumineAdmin\Action\ConditionalActionInterface;
+use LumineAdmin\Action\LifecycleActionInterface;
+use LumineAdmin\Action\ModalAction;
+use LumineAdmin\Action\ModalSecondaryAction;
+use LumineAdmin\Action\ShortcutCapableInterface;
+use LumineAdmin\Action\TooltipActionInterface;
+use LumineAdmin\Field\FieldInterface;
 
 final class ModalActionTest extends TestCase
 {

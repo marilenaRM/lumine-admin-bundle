@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Field;
+namespace LumineAdmin\Field;
 
-use Sensiolabs\LumineAdminBundle\Infolist\ColorPalette;
+use LumineAdmin\Infolist\ColorPalette;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\UX\Icons\IconRendererInterface;
 

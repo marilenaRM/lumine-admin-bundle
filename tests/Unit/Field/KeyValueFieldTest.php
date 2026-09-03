@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\KeyValueField;
-use Sensiolabs\LumineAdminBundle\Form\Type\KeyValueType;
+use LumineAdmin\Field\KeyValueField;
+use LumineAdmin\Form\Type\KeyValueType;
 
 final class KeyValueFieldTest extends TestCase
 {

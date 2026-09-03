@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures;
+namespace LumineAdmin\Tests\Fixtures;
 
-use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
-use Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator;
+use LumineAdmin\DataProvider\DataQueryInterface;
+use LumineAdmin\DataProvider\GenericDataQuery;
+use LumineAdmin\DataProvider\InMemoryCriteriaEvaluator;
 
 /**
  * In-memory {@see DataQueryInterface} for DB-free testing.

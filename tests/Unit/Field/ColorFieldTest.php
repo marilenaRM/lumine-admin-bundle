@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\ColorField;
+use LumineAdmin\Field\ColorField;
 use Symfony\Component\Form\Extension\Core\Type\ColorType;
 
 final class ColorFieldTest extends TestCase

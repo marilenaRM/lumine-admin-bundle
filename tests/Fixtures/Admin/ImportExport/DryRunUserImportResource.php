@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ImportExport;
+namespace LumineAdmin\Tests\Fixtures\Admin\ImportExport;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\ImportAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Tests\Application\Entity\User;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\ImportAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Dry Run User Import', slug: 'user-import-dry-run', order: 1009)]
 final class DryRunUserImportResource extends AbstractResource

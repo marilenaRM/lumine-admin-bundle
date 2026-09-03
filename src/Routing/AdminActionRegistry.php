@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Routing;
+namespace LumineAdmin\Routing;
 
 /**
  * Holds metadata for all controller methods annotated with #[AdminAction].

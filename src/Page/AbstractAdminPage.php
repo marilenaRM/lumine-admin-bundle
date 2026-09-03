@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Page;
+namespace LumineAdmin\Page;
 
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminPage;
+use LumineAdmin\Attribute\AsAdminPage;
 
 abstract class AbstractAdminPage
 {

@@ -2,53 +2,53 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Controller;
+namespace LumineAdmin\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Action\ActionInterruptedException;
-use Sensiolabs\LumineAdminBundle\Action\BadgeCapableInterface;
-use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\BulkForceDeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\ConditionalActionInterface;
-use Sensiolabs\LumineAdminBundle\Action\ExportAction;
-use Sensiolabs\LumineAdminBundle\Action\LifecycleActionInterface;
-use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
-use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\ResolvableWidgetInterface;
-use Sensiolabs\LumineAdminBundle\Field\AbstractField;
-use Sensiolabs\LumineAdminBundle\Field\AvatarField;
-use Sensiolabs\LumineAdminBundle\Field\BooleanField;
-use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
-use Sensiolabs\LumineAdminBundle\Field\RepeaterField;
-use Sensiolabs\LumineAdminBundle\Field\FileField;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
-use Sensiolabs\LumineAdminBundle\Field\FormSectionBuilder;
-use Sensiolabs\LumineAdminBundle\Infolist\InfolistRenderer;
-use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver;
-use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
-use Sensiolabs\LumineAdminBundle\Event\AfterCreate;
+use LumineAdmin\Action\ActionInterruptedException;
+use LumineAdmin\Action\BadgeCapableInterface;
+use LumineAdmin\Action\BulkDeleteAction;
+use LumineAdmin\Action\BulkForceDeleteAction;
+use LumineAdmin\Action\ConditionalActionInterface;
+use LumineAdmin\Action\ExportAction;
+use LumineAdmin\Action\LifecycleActionInterface;
+use LumineAdmin\Action\ModalActionCollection;
+use LumineAdmin\Dashboard\DashboardRegistry;
+use LumineAdmin\Dashboard\Filter\DashboardFilters;
+use LumineAdmin\Dashboard\Widget\AbstractTableWidget;
+use LumineAdmin\Dashboard\Widget\ResolvableWidgetInterface;
+use LumineAdmin\Field\AbstractField;
+use LumineAdmin\Field\AvatarField;
+use LumineAdmin\Field\BooleanField;
+use LumineAdmin\Field\ChoiceField;
+use LumineAdmin\Field\RepeaterField;
+use LumineAdmin\Field\FileField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\FieldInterface;
+use LumineAdmin\Field\FormSectionBuilder;
+use LumineAdmin\Infolist\InfolistRenderer;
+use LumineAdmin\Infolist\Infolist;
+use LumineAdmin\Navigation\NavigationResolver;
+use LumineAdmin\Page\AdminPageRegistry;
+use LumineAdmin\Event\AfterCreate;
 
-use Sensiolabs\LumineAdminBundle\Event\AfterDelete;
-use Sensiolabs\LumineAdminBundle\Event\AfterReplicate;
-use Sensiolabs\LumineAdminBundle\Event\AfterUpdate;
-use Sensiolabs\LumineAdminBundle\Event\BeforeCreate;
-use Sensiolabs\LumineAdminBundle\Event\BeforeDelete;
-use Sensiolabs\LumineAdminBundle\Event\BeforeReplicate;
-use Sensiolabs\LumineAdminBundle\Event\BeforeUpdate;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineResourceMetadata;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
-use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
-use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
-use Sensiolabs\LumineAdminBundle\Service\ExportService;
-use Sensiolabs\LumineAdminBundle\Service\ImportService;
+use LumineAdmin\Event\AfterDelete;
+use LumineAdmin\Event\AfterReplicate;
+use LumineAdmin\Event\AfterUpdate;
+use LumineAdmin\Event\BeforeCreate;
+use LumineAdmin\Event\BeforeDelete;
+use LumineAdmin\Event\BeforeReplicate;
+use LumineAdmin\Event\BeforeUpdate;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\Doctrine\DoctrineDataQuery;
+use LumineAdmin\DataProvider\Doctrine\DoctrineResourceMetadata;
+use LumineAdmin\Registry\ResourceRegistry;
+use LumineAdmin\Relation\AbstractRelationManager;
+use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\Security\AdminAuthorizationSubject;
+use LumineAdmin\Security\AdminPermission;
+use LumineAdmin\Service\ExportService;
+use LumineAdmin\Service\ImportService;
 use Psr\Container\ContainerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -614,8 +614,8 @@ final class AdminController extends AbstractController
         $this->denyResourcePermission(AdminPermission::Import, $resource);
 
         $action = $actions->get('import');
-        if (!$action instanceof \Sensiolabs\LumineAdminBundle\Action\ImportAction) {
-            throw new \LogicException(sprintf('Action "import" must be an instance of %s.', \Sensiolabs\LumineAdminBundle\Action\ImportAction::class));
+        if (!$action instanceof \LumineAdmin\Action\ImportAction) {
+            throw new \LogicException(sprintf('Action "import" must be an instance of %s.', \LumineAdmin\Action\ImportAction::class));
         }
 
         $requiredRole = $action->getRequiredRole();
@@ -1832,8 +1832,8 @@ final class AdminController extends AbstractController
      *
      * Class-strings are resolved from the widget service locator (services tagged lumine_admin.widget).
      *
-     * @param array<\Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface|class-string<\Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface>> $rawWidgets
-     * @return \Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface[]
+     * @param array<\LumineAdmin\Dashboard\Widget\WidgetInterface|class-string<\LumineAdmin\Dashboard\Widget\WidgetInterface>> $rawWidgets
+     * @return \LumineAdmin\Dashboard\Widget\WidgetInterface[]
      */
     private function resolveWidgets(array $rawWidgets): array
     {
@@ -1847,7 +1847,7 @@ final class AdminController extends AbstractController
                     ));
                 }
                 $resolved = $this->widgetLocator->get($widget);
-                if (!$resolved instanceof \Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface) {
+                if (!$resolved instanceof \LumineAdmin\Dashboard\Widget\WidgetInterface) {
                     throw new \LogicException(sprintf(
                         'Service "%s" is tagged as "lumine_admin.widget" but does not implement WidgetInterface.',
                         $widget,

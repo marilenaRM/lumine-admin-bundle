@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Action\ActionInterface;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Action\ActionInterface;
 
 final class ActionCollectionTest extends TestCase
 {

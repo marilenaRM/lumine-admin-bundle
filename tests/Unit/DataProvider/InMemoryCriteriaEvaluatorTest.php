@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DataProvider;
+namespace LumineAdmin\Tests\Unit\DataProvider;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CollectionComparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Combinator;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CompositeExpression;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
-use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
-use Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator;
+use LumineAdmin\DataProvider\Criteria\CollectionComparison;
+use LumineAdmin\DataProvider\Criteria\Combinator;
+use LumineAdmin\DataProvider\Criteria\Comparison;
+use LumineAdmin\DataProvider\Criteria\CompositeExpression;
+use LumineAdmin\DataProvider\Criteria\Operator;
+use LumineAdmin\DataProvider\GenericDataQuery;
+use LumineAdmin\DataProvider\InMemoryCriteriaEvaluator;
 
 /**
- * Unit coverage for the promoted Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator
+ * Unit coverage for the promoted LumineAdmin\DataProvider\InMemoryCriteriaEvaluator
  * (BKL-275): operator matching, AND/OR composites, alias-stripping, the
  * BackedEnum record-side normalization, and the documented association/
  * collection LogicException.
@@ -274,7 +274,7 @@ final class InMemoryCriteriaEvaluatorTest extends TestCase
         self::assertSame($records, $sorted);
     }
 
-    private function evalMatches(\Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Expression $expression, object $record): bool
+    private function evalMatches(\LumineAdmin\DataProvider\Criteria\Expression $expression, object $record): bool
     {
         $query = new GenericDataQuery(EvaluatorFixtureRecord::class);
         $query->where($expression);

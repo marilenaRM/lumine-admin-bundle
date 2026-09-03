@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
+namespace LumineAdmin\Tests\Functional;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\DataFixtures\AppFixtures;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
+use LumineAdmin\Tests\Application\DataFixtures\AppFixtures;
+use LumineAdmin\Tests\Application\Entity\Product;
+use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;

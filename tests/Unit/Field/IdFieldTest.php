@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\CopyableFieldInterface;
-use Sensiolabs\LumineAdminBundle\Field\IdField;
+use LumineAdmin\Field\CopyableFieldInterface;
+use LumineAdmin\Field\IdField;
 use Symfony\Bundle\SecurityBundle\Security;
 
 final class IdFieldTest extends TestCase

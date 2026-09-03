@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
+namespace LumineAdmin\Tests\Functional;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
+use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Sensiolabs\LumineAdminBundle\Controller\LocaleController;
+use LumineAdmin\Controller\LocaleController;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 

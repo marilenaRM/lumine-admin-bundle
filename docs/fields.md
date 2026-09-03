@@ -249,7 +249,7 @@ MoneyField::make('price')
 `NumberField` and `MoneyField` can render aggregates in the table footer:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Table\TableSummary;
+use LumineAdmin\Table\TableSummary;
 
 NumberField::make('daysRequested')->summarize(); // sum by default
 MoneyField::make('totalPrice')->summarize(TableSummary::avg());
@@ -738,7 +738,7 @@ When `configureFilters()` returns at least one filter, a filter bar is automatic
 It is **not** a field — it implements `FieldOrSectionInterface`, not `FieldInterface`.
 
 ```php
-use Sensiolabs\LumineAdminBundle\Field\Section;
+use LumineAdmin\Field\Section;
 
 Section::make('Contenu')
     ->description('Corps principal de l\'article')  // optional subtitle
@@ -775,7 +775,7 @@ Section::make('Contenu')
 It is **not** a field — it implements `FieldOrSectionInterface`, not `FieldInterface`.
 
 ```php
-use Sensiolabs\LumineAdminBundle\Field\Tabs;
+use LumineAdmin\Field\Tabs;
 
 Tabs::make()
     ->tab('Général', [
@@ -818,7 +818,7 @@ Tabs::make()
 It is **not** a field — it implements `FieldOrSectionInterface`, not `FieldInterface`.
 
 ```php
-use Sensiolabs\LumineAdminBundle\Field\Wizard;
+use LumineAdmin\Field\Wizard;
 
 Wizard::make()
     ->step('Informations', [
@@ -861,7 +861,7 @@ Wizard::make()
 It implements `FieldOrSectionInterface`, **not** `FieldInterface` — it is not submitted with the form and has no database column.
 
 ```php
-use Sensiolabs\LumineAdminBundle\Field\Callout;
+use LumineAdmin\Field\Callout;
 
 Callout::make('my_callout')
     ->withTitle('Content Guidelines')

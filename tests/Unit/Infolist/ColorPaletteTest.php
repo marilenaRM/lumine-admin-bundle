@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Infolist;
+namespace LumineAdmin\Tests\Unit\Infolist;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Infolist\ColorPalette;
+use LumineAdmin\Infolist\ColorPalette;
 
 final class ColorPaletteTest extends TestCase
 {

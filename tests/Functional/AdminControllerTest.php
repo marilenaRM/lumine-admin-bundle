@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
+namespace LumineAdmin\Tests\Functional;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\ArticleResource;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\CommentResource;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Article;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Category;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Comment;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Note;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Order;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\OrderItem;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\OrderStatus;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\ArticleStatus;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Tag;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
+use LumineAdmin\Tests\Application\Admin\ArticleResource;
+use LumineAdmin\Tests\Application\Admin\CommentResource;
+use LumineAdmin\Tests\Application\Entity\Article;
+use LumineAdmin\Tests\Application\Entity\Category;
+use LumineAdmin\Tests\Application\Entity\Comment;
+use LumineAdmin\Tests\Application\Entity\Note;
+use LumineAdmin\Tests\Application\Entity\Order;
+use LumineAdmin\Tests\Application\Entity\OrderItem;
+use LumineAdmin\Tests\Application\Entity\OrderStatus;
+use LumineAdmin\Tests\Application\Entity\ArticleStatus;
+use LumineAdmin\Tests\Application\Entity\Product;
+use LumineAdmin\Tests\Application\Entity\Tag;
+use LumineAdmin\Tests\Application\Entity\User;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity\CodeNamedRecord;
-use Sensiolabs\LumineAdminBundle\Action\ModalAction;
-use Sensiolabs\LumineAdminBundle\Action\ModalSecondaryAction;
+use LumineAdmin\Tests\Fixtures\Entity\CodeNamedRecord;
+use LumineAdmin\Action\ModalAction;
+use LumineAdmin\Action\ModalSecondaryAction;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -1598,7 +1598,7 @@ final class AdminControllerTest extends WebTestCase
 
         $resource = new ArticleResource();
         $resource->setEntityManager($this->em);
-        $resource->setDataProvider(new \Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider($this->em));
+        $resource->setDataProvider(new \LumineAdmin\DataProvider\Doctrine\DoctrineOrmDataProvider($this->em));
         $this->assertSame(1, $resource->countDataCollection(), 'Dashboard stats must exclude soft-deleted entities');
     }
 
@@ -2567,8 +2567,8 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextContains('body', 'Marie Dupont');
         $this->assertSelectorTextContains('body', 'Clavier mecanique');
         $this->assertSelectorExists('#relation-items img[src="/uploads/images/products/keyboard-cover.png"]');
-        $this->assertSelectorTextNotContains('body', 'Proxies\\__CG__\\Sensiolabs\LumineAdminBundle\Tests\Application\\Entity\\User');
-        $this->assertSelectorTextNotContains('body', 'Proxies\\__CG__\\Sensiolabs\LumineAdminBundle\Tests\Application\\Entity\\Product');
+        $this->assertSelectorTextNotContains('body', 'Proxies\\__CG__\\LumineAdmin\Tests\Application\\Entity\\User');
+        $this->assertSelectorTextNotContains('body', 'Proxies\\__CG__\\LumineAdmin\Tests\Application\\Entity\\Product');
     }
 
     // --- Helpers ---

@@ -29,7 +29,7 @@
                             <th scope="col" class="w-8 px-2 py-3"><span class="sr-only">Drag handle</span></th>
                         {% endif %}
                         {% for slot in columnLayout %}
-                            {% if slot is instanceof('Sensiolabs\\LumineAdminBundle\\Field\\StackedColumnInterface') %}
+                            {% if slot is instanceof('LumineAdmin\\Field\\StackedColumnInterface') %}
                                 <th scope="col"
                                     class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-[var(--tracking-label)] text-ink-500 dark:text-ink-400">
                                     {{ slot.label|trans }}
@@ -110,7 +110,7 @@
                                 {% endif %}
                             {% endif %}
                             {% for slot in columnLayout %}
-                                {% if slot is instanceof('Sensiolabs\\LumineAdminBundle\\Field\\StackedColumnInterface') %}
+                                {% if slot is instanceof('LumineAdmin\\Field\\StackedColumnInterface') %}
                                     <td class="px-4 py-3 text-sm text-ink-700 dark:text-ink-300">
                                         <div class="flex flex-col gap-0.5">
                                             {% for childField in slot.stackedFields %}
@@ -183,9 +183,9 @@
                                         {% if rowActions is defined %}
                                             {% for rowAction in rowActions %}
                                                 {% set rowActionState = row.rowActionStates[rowAction.name] ?? {visible: true, disabled: false} %}
-                                                {% set rowActionTooltip = (rowAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? rowAction.tooltip : null %}
+                                                {% set rowActionTooltip = (rowAction is instanceof('LumineAdmin\\Action\\TooltipActionInterface')) ? rowAction.tooltip : null %}
                                                 {% if rowActionState.visible and (rowAction.requiredRole is null or is_granted(rowAction.requiredRole)) %}
-                                                    {% if rowAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\ExternalUrlActionInterface') %}
+                                                    {% if rowAction is instanceof('LumineAdmin\\Action\\ExternalUrlActionInterface') %}
                                                         <a href="{{ rowAction.url|e('html_attr') }}"
                                                            target="{{ rowAction.target|e('html_attr') }}"
                                                            rel="noopener noreferrer"
@@ -206,7 +206,7 @@
                                         {% if modalActions is defined %}
                                             {% for modalAction in modalActions %}
                                                 {% set modalActionState = row.modalActionStates[modalAction.name] ?? {visible: true, disabled: false} %}
-                                                {% set modalActionTooltip = (modalAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? modalAction.tooltip : null %}
+                                                {% set modalActionTooltip = (modalAction is instanceof('LumineAdmin\\Action\\TooltipActionInterface')) ? modalAction.tooltip : null %}
                                                 {% if modalActionState.visible and (not modalAction.checksRecordPermission or row.canEdit) and (modalAction.requiredRole is null or is_granted(modalAction.requiredRole)) %}
                                                     <button type="button"
                                                             {{ modalActionState.disabled ? 'disabled aria-disabled="true"' : '' }}
@@ -230,7 +230,7 @@
                                                 {% set visibleGroupItems = group.items|filter(item => (row.groupItemStates[group.name][item.name] ?? {visible: false}).visible) %}
                                                 {% if (group.requiredRole is null or is_granted(group.requiredRole)) and visibleGroupItems is not empty %}
                                                 {% set primaryState = group.hasPrimaryAction ? (row.groupItemStates[group.name][group.primaryAction.name] ?? {visible: false, disabled: false}) : null %}
-                                                {% set primaryIsGuardedModalAction = group.hasPrimaryAction and group.primaryAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\ModalAction') and group.primaryAction.checksRecordPermission %}
+                                                {% set primaryIsGuardedModalAction = group.hasPrimaryAction and group.primaryAction is instanceof('LumineAdmin\\Action\\ModalAction') and group.primaryAction.checksRecordPermission %}
                                                 {% set primaryFullyAuthorized = group.hasPrimaryAction and primaryState.visible and (not primaryIsGuardedModalAction or row.canEdit) %}
                                                 {% if not primaryFullyAuthorized %}
                                                 <div class="relative inline-block text-start" data-controller="lumine-dropdown" data-action="keydown->lumine-dropdown#onKeydown">
@@ -252,7 +252,7 @@
                                                         {% set rowActionNames = group.rowActions|map(a => a.name) %}
                                                         {% for item in visibleGroupItems %}
                                                             {% set groupItemState = row.groupItemStates[group.name][item.name] %}
-                                                            {% set groupItemTooltip = (item is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? item.tooltip : null %}
+                                                            {% set groupItemTooltip = (item is instanceof('LumineAdmin\\Action\\TooltipActionInterface')) ? item.tooltip : null %}
                                                                 {% if item.name in rowActionNames %}
                                                                     <li role="none">
                                                                         {% if groupItemState.disabled %}
@@ -290,7 +290,7 @@
                                                 </div>
                                                 {% else %}
                                                 {% set primaryRowActionNames = group.rowActions|map(a => a.name) %}
-                                                {% set primaryTooltip = (group.primaryAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? group.primaryAction.tooltip : null %}
+                                                {% set primaryTooltip = (group.primaryAction is instanceof('LumineAdmin\\Action\\TooltipActionInterface')) ? group.primaryAction.tooltip : null %}
                                                 <div class="relative inline-flex rounded-md shadow-sm">
                                                     {% if group.primaryAction.name in primaryRowActionNames %}
                                                         {% if primaryState.disabled %}
@@ -336,7 +336,7 @@
                                                             {% set caretItems = visibleGroupItems|filter(item => item.name != group.primaryAction.name) %}
                                                             {% for item in caretItems %}
                                                                 {% set groupItemState = row.groupItemStates[group.name][item.name] %}
-                                                                {% set groupItemTooltip = (item is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? item.tooltip : null %}
+                                                                {% set groupItemTooltip = (item is instanceof('LumineAdmin\\Action\\TooltipActionInterface')) ? item.tooltip : null %}
                                                                     {% if item.name in rowActionNames %}
                                                                         <li role="none">
                                                                             {% if groupItemState.disabled %}
@@ -460,7 +460,7 @@
                                         {% if loop.first %}
                                             <span class="me-2 text-xs font-semibold uppercase tracking-[var(--tracking-label)] text-ink-500 dark:text-ink-400">{{ label|trans({}, 'LumineAdminBundle') }}</span>
                                         {% endif %}
-                                        {% if slot is not instanceof('Sensiolabs\\LumineAdminBundle\\Field\\StackedColumnInterface') and summaries[slot.name] is defined %}
+                                        {% if slot is not instanceof('LumineAdmin\\Field\\StackedColumnInterface') and summaries[slot.name] is defined %}
                                             <span data-lumine-table-summary-value="{{ slot.name }}">{{ attribute(summaries[slot.name], scope)|raw }}</span>
                                         {% endif %}
                                     </td>

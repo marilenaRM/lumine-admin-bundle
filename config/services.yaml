@@ -1,5 +1,5 @@
 services:
-    Sensiolabs\LumineAdminBundle\:
+    LumineAdmin\:
         resource: '../src/'
         exclude:
             - '../src/LumineAdminBundle.php'
@@ -28,40 +28,40 @@ services:
         autoconfigure: true
         autowire: true
 
-    Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry:
+    LumineAdmin\Registry\ResourceRegistry:
         arguments:
             $tagged: !tagged_iterator lumine_admin.resource
 
-    Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry:
+    LumineAdmin\Dashboard\DashboardRegistry:
         arguments:
             $dashboards: !tagged_iterator lumine_admin.dashboard
 
-    Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry:
+    LumineAdmin\Page\AdminPageRegistry:
         arguments:
             $tagged: !tagged_iterator lumine_admin.page
 
-    Sensiolabs\LumineAdminBundle\Routing\AdminRouteLoader:
+    LumineAdmin\Routing\AdminRouteLoader:
         autowire: true
         tags:
             - { name: routing.route_loader }
 
-    Sensiolabs\LumineAdminBundle\Security\Voter\ResourcePermissionVoter:
+    LumineAdmin\Security\Voter\ResourcePermissionVoter:
         autowire: true
         tags:
             - { name: security.voter, priority: -255 }
 
-    Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver:
+    LumineAdmin\Navigation\NavigationResolver:
         autowire: true
         # BKL-264: EntityManagerInterface is optional so the container boots
         # without doctrine/orm ('@?' injects null when the service is absent).
         arguments:
             $em: '@?Doctrine\ORM\EntityManagerInterface'
 
-    Sensiolabs\LumineAdminBundle\Notification\NotificationStorageInterface:
-        alias: Sensiolabs\LumineAdminBundle\Notification\SessionNotificationStorage
+    LumineAdmin\Notification\NotificationStorageInterface:
+        alias: LumineAdmin\Notification\SessionNotificationStorage
         public: true
 
-    Sensiolabs\LumineAdminBundle\Field\FormSectionBuilder:
+    LumineAdmin\Field\FormSectionBuilder:
         autowire: true
 
     # BKL-264: core services keep EntityManagerInterface (and the Doctrine-only
@@ -69,21 +69,21 @@ services:
     # without doctrine/orm. '@?' injects null when the service is absent; the
     # classes null-guard every use. autoconfigure re-applies the controller /
     # live-component tags the glob would otherwise add.
-    Sensiolabs\LumineAdminBundle\Controller\AdminController:
+    LumineAdmin\Controller\AdminController:
         autowire: true
         autoconfigure: true
         arguments:
             $em: '@?Doctrine\ORM\EntityManagerInterface'
-            $exportService: '@?Sensiolabs\LumineAdminBundle\Service\ExportService'
-            $importService: '@?Sensiolabs\LumineAdminBundle\Service\ImportService'
+            $exportService: '@?LumineAdmin\Service\ExportService'
+            $importService: '@?LumineAdmin\Service\ImportService'
 
-    Sensiolabs\LumineAdminBundle\Component\ResourceListComponent:
+    LumineAdmin\Component\ResourceListComponent:
         autowire: true
         autoconfigure: true
         arguments:
             $em: '@?Doctrine\ORM\EntityManagerInterface'
 
-    Sensiolabs\LumineAdminBundle\Controller\InlineCreateController:
+    LumineAdmin\Controller\InlineCreateController:
         autowire: true
         autoconfigure: true
         arguments:

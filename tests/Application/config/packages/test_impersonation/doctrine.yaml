@@ -5,5 +5,5 @@ doctrine:
                 type: attribute
                 is_bundle: false
                 dir: '%kernel.project_dir%/../Fixtures/Entity'
-                prefix: 'Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity'
+                prefix: 'LumineAdmin\Tests\Fixtures\Entity'
                 alias: AdminBundleTestFixtures

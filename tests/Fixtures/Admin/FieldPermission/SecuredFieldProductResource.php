@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\FieldPermission;
+namespace LumineAdmin\Tests\Fixtures\Admin\FieldPermission;
 
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Action\ShowAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\NumberField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity\Product;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Action\ShowAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\NumberField;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\Tests\Fixtures\Entity\Product;
 
 #[AsAdminResource(label: 'Secured Field Products', icon: 'shopping-bag', slug: 'secured-field-product')]
 final class SecuredFieldProductResource extends AbstractResource

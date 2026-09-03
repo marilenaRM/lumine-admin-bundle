@@ -9,15 +9,15 @@ namespace App\Admin;
 
 use App\Entity\Article;
 use App\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\BarChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\LineChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
+use LumineAdmin\Dashboard\Filter\DashboardFilter;
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Dashboard\Widget\BarChart;
+use LumineAdmin\Dashboard\Widget\LineChart;
+use LumineAdmin\Dashboard\Widget\PieChart;
+use LumineAdmin\Dashboard\Widget\StatsCard;
+use LumineAdmin\Navigation\NavigationGroup;
+use LumineAdmin\Navigation\NavigationLink;
+use LumineAdmin\Navigation\NavigationSeparator;
 
 final class AppDashboard extends AbstractDashboard
 {
@@ -85,7 +85,7 @@ If no dashboard service is registered, the dashboard page falls back to a genera
 `AbstractDashboard` is the public extension point for the dashboard page:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
+use LumineAdmin\Dashboard\AbstractDashboard;
 
 final class AppDashboard extends AbstractDashboard
 {
@@ -150,7 +150,7 @@ Recommended pattern for localized dashboards: declare app keys such as `dashboar
 `StatsCard` displays one key metric.
 
 ```php
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
+use LumineAdmin\Dashboard\Widget\StatsCard;
 
 StatsCard::make('Users')
     ->withValue(142)
@@ -181,7 +181,7 @@ The same `StatsCard` builder can be returned from `AbstractResource::configureLi
 `PieChart`, `LineChart` and `BarChart` share the same builder shape:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
+use LumineAdmin\Dashboard\Widget\PieChart;
 
 PieChart::make('Articles by status')
     ->withData([
@@ -244,7 +244,7 @@ Use `DashboardFilter` to describe the controls rendered above the dashboard widg
 
 ```php
 use App\Entity\OrderStatus;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
+use LumineAdmin\Dashboard\Filter\DashboardFilter;
 
 public function configureFilters(): array
 {
@@ -278,10 +278,10 @@ Extend `AbstractTableWidget` to show the latest records from a resource.
 namespace App\Admin;
 
 use App\Entity\OrderStatus;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
-use Sensiolabs\LumineAdminBundle\Field\EnumField;
-use Sensiolabs\LumineAdminBundle\Field\MoneyField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+use LumineAdmin\Dashboard\Widget\AbstractTableWidget;
+use LumineAdmin\Field\EnumField;
+use LumineAdmin\Field\MoneyField;
+use LumineAdmin\Field\TextField;
 
 final class RecentOrdersWidget extends AbstractTableWidget
 {
@@ -347,7 +347,7 @@ Use this when the widget has no Symfony service dependencies:
 ```php
 namespace App\Admin\Widget;
 
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
+use LumineAdmin\Dashboard\Widget\WidgetInterface;
 
 final class KpiWidget implements WidgetInterface
 {
@@ -387,7 +387,7 @@ When the widget needs Symfony services (a repository, an HTTP client, a mailer, 
 namespace App\Admin\Widget;
 
 use App\Repository\OrderRepository;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
+use LumineAdmin\Dashboard\Widget\WidgetInterface;
 
 final class PendingOrdersWidget implements WidgetInterface
 {
@@ -426,8 +426,8 @@ If your custom widget needs to query the database at request time, implement `Re
 
 ```php
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\ResolvableWidgetInterface;
+use LumineAdmin\Dashboard\Filter\DashboardFilters;
+use LumineAdmin\Dashboard\Widget\ResolvableWidgetInterface;
 
 final class KpiWidget implements ResolvableWidgetInterface
 {
@@ -451,9 +451,9 @@ The controller calls `resolve()` before rendering; the template can then read re
 Override `configureNavigation()` to control the sidebar. Return navigation value objects in the order they should appear:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
+use LumineAdmin\Navigation\NavigationGroup;
+use LumineAdmin\Navigation\NavigationLink;
+use LumineAdmin\Navigation\NavigationSeparator;
 
 public function configureNavigation(): array
 {
@@ -529,7 +529,7 @@ Only `http` and `https` URLs are accepted. Other schemes throw an `InvalidArgume
 `NavigationDashboard` renders a type-safe sidebar link to another dashboard, referenced by class name instead of a hardcoded URL:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationDashboard;
+use LumineAdmin\Navigation\NavigationDashboard;
 
 NavigationDashboard::make(SalesDashboard::class, 'Sales');
 ```
@@ -557,7 +557,7 @@ Resource subclasses can display a counter badge in the sidebar by calling the pr
 ```php
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Resource\AbstractResource;
 
 final class ProductResource extends AbstractResource
 {

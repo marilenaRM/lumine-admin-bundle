@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\MediaField;
-use Sensiolabs\LumineAdminBundle\Form\Type\MediaUploadType;
+use LumineAdmin\Field\MediaField;
+use LumineAdmin\Form\Type\MediaUploadType;
 
 final class MediaFieldTest extends TestCase
 {

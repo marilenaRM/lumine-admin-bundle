@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Page;
+namespace LumineAdmin\Page;
 
 final class AdminPageRegistry
 {

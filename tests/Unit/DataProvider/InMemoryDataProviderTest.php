@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DataProvider;
+namespace LumineAdmin\Tests\Unit\DataProvider;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataProvider;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataQuery;
+use LumineAdmin\DataProvider\Criteria\Comparison;
+use LumineAdmin\DataProvider\Criteria\Operator;
+use LumineAdmin\DataProvider\DataQueryInterface;
+use LumineAdmin\Tests\Fixtures\InMemoryDataProvider;
+use LumineAdmin\Tests\Fixtures\InMemoryDataQuery;
 
 /**
  * Unit tests for the InMemoryDataProvider test fixture.
@@ -366,7 +366,7 @@ final class InMemoryDataProviderTestRecord
 /**
  * Local fixture record mixing a text field with non-text scalar types
  * (int, bool, datetime, float), used to exercise
- * {@see \Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface::isTextSearchable()}
+ * {@see \LumineAdmin\DataProvider\ResourceMetadataInterface::isTextSearchable()}
  * (BKL-267).
  *
  * @internal

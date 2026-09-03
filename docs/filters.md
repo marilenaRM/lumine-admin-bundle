@@ -7,14 +7,14 @@ Filters declare the filter bar rendered by the resource list LiveComponent. They
 ```php
 use App\Entity\Category;
 use App\Entity\ProductStatus;
-use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
-use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
-use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
-use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
-use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
-use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
-use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
-use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
+use LumineAdmin\Filter\BooleanFilter;
+use LumineAdmin\Filter\DateRangeFilter;
+use LumineAdmin\Filter\EntityFilter;
+use LumineAdmin\Filter\FilterCollection;
+use LumineAdmin\Filter\NumberRangeFilter;
+use LumineAdmin\Filter\QueryBuilderFilter;
+use LumineAdmin\Filter\SelectFilter;
+use LumineAdmin\Filter\TextFilter;
 
 public function configureFilters(): FilterCollection
 {

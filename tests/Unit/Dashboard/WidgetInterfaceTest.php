@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Dashboard;
+namespace LumineAdmin\Tests\Unit\Dashboard;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\BarChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\LineChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\ResolvableWidgetInterface;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
+use LumineAdmin\Dashboard\Filter\DashboardFilters;
+use LumineAdmin\Dashboard\Widget\BarChart;
+use LumineAdmin\Dashboard\Widget\LineChart;
+use LumineAdmin\Dashboard\Widget\PieChart;
+use LumineAdmin\Dashboard\Widget\ResolvableWidgetInterface;
+use LumineAdmin\Dashboard\Widget\StatsCard;
+use LumineAdmin\Dashboard\Widget\WidgetInterface;
 
 final class WidgetInterfaceTest extends TestCase
 {

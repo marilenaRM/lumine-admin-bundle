@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Infolist;
+namespace LumineAdmin\Infolist;
 
 /** @internal */
 final class ColorPalette
@@ -17,7 +17,7 @@ final class ColorPalette
     /**
      * Tailwind utility classes (background + text, light + dark) for a badge of the
      * given color. Single source of truth shared by the field badge renderer
-     * ({@see \Sensiolabs\LumineAdminBundle\Field\AbstractField::wrapWithBadge()}) and
+     * ({@see \LumineAdmin\Field\AbstractField::wrapWithBadge()}) and
      * the infolist badge entry so both render identically. Returned as literal class
      * strings so the host app's Tailwind build picks them up when scanning the bundle.
      */

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Action;
+namespace LumineAdmin\Action;
 
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 

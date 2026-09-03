@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
+namespace LumineAdmin\Tests\Unit\Filter;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\ValueType;
-use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataQuery;
+use LumineAdmin\DataProvider\Criteria\Comparison;
+use LumineAdmin\DataProvider\Criteria\Operator;
+use LumineAdmin\DataProvider\Criteria\ValueType;
+use LumineAdmin\Filter\NumberRangeFilter;
+use LumineAdmin\Tests\Fixtures\InMemoryDataQuery;
 
 final class NumberRangeFilterTest extends TestCase
 {

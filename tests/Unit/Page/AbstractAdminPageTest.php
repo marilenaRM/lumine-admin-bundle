@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Page;
+namespace LumineAdmin\Tests\Unit\Page;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminPage;
-use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
+use LumineAdmin\Attribute\AsAdminPage;
+use LumineAdmin\Page\AbstractAdminPage;
 
 final class AbstractAdminPageTest extends TestCase
 {

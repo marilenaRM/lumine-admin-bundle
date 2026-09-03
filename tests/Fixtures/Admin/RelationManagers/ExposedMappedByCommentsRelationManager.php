@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\RelationManagers;
+namespace LumineAdmin\Tests\Fixtures\Admin\RelationManagers;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Article;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\RelationField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
+use LumineAdmin\Tests\Application\Entity\Article;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\RelationField;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Relation\AbstractRelationManager;
 
 final class ExposedMappedByCommentsRelationManager extends AbstractRelationManager
 {

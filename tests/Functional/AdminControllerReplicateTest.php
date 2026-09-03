@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
+namespace LumineAdmin\Tests\Functional;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Order;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\OrderStatus;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
+use LumineAdmin\Tests\Application\Entity\Order;
+use LumineAdmin\Tests\Application\Entity\OrderStatus;
+use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -150,9 +150,9 @@ final class AdminControllerReplicateTest extends WebTestCase
         return $order;
     }
 
-    private function createProduct(string $name = 'Test Product', string $price = '9.99', bool $inStock = true): \Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product
+    private function createProduct(string $name = 'Test Product', string $price = '9.99', bool $inStock = true): \LumineAdmin\Tests\Application\Entity\Product
     {
-        $product = (new \Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product())
+        $product = (new \LumineAdmin\Tests\Application\Entity\Product())
             ->setName($name)
             ->setPrice($price)
             ->setInStock($inStock);

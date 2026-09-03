@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity;
+namespace LumineAdmin\Tests\Fixtures\Entity;
 
 enum ProductStatus: string
 {

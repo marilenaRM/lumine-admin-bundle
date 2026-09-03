@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity;
+namespace LumineAdmin\Tests\Fixtures\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 

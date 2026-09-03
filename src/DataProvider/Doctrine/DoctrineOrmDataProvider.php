@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\DataProvider\Doctrine;
+namespace LumineAdmin\DataProvider\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\DataQueryInterface;
+use LumineAdmin\DataProvider\ResourceMetadataInterface;
 
 final class DoctrineOrmDataProvider implements DataProviderInterface
 {

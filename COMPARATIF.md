@@ -4,7 +4,7 @@
 > Source AdminBundle : audit du code réel (`src/`, `config/`, `templates/`, `assets/`, `tests/`).
 > Sources concurrents : documentation officielle et changelogs 2025-2026.
 
-L'« AdminBundle » désigne ici **`sensiolabs/lumine-admin-bundle`** (LumineAdminBundle), bundle Symfony 6.4/7.x, PHP 8.3+, générant un CRUD auto-discovery à partir de classes Resource annotées, rendu côté serveur avec Symfony UX (Turbo, Stimulus, LiveComponent) et Tailwind CSS v4.
+L'« AdminBundle » désigne ici **`marilenarm/lumine-admin-bundle`** (LumineAdminBundle), bundle Symfony 6.4/7.x, PHP 8.3+, générant un CRUD auto-discovery à partir de classes Resource annotées, rendu côté serveur avec Symfony UX (Turbo, Stimulus, LiveComponent) et Tailwind CSS v4.
 
 ---
 

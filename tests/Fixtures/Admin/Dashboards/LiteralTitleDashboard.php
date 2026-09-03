@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Dashboards;
+namespace LumineAdmin\Tests\Fixtures\Admin\Dashboards;
 
-use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
+use LumineAdmin\Attribute\AsDashboard;
+use LumineAdmin\Dashboard\AbstractDashboard;
 
 #[AsDashboard(slug: 'literal-title', label: 'Literal Title Fixture')]
 final class LiteralTitleDashboard extends AbstractDashboard

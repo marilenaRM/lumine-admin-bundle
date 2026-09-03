@@ -5,7 +5,7 @@ services:
         autowire: true
         autoconfigure: true
 
-    Sensiolabs\LumineAdminBundle\Tests\Application\:
+    LumineAdmin\Tests\Application\:
         resource: '../src/'
         exclude:
             - '../src/Kernel.php'
@@ -16,12 +16,12 @@ services:
             # silently re-enabling live fetches in tests.
             - '../src/Weather/OpenMeteoForecastSource.php'
 
-    Sensiolabs\LumineAdminBundle\Tests\Application\Admin\:
+    LumineAdmin\Tests\Application\Admin\:
         resource: '../src/Admin/'
         autoconfigure: true
         autowire: true
 
-    Sensiolabs\LumineAdminBundle\Tests\Application\Weather\:
+    LumineAdmin\Tests\Application\Weather\:
         resource: '../src/Weather/'
         exclude:
             - '../src/Weather/OpenMeteoForecastSource.php'
@@ -74,13 +74,13 @@ when@dev:
 
         # $cache autowires to cache.app; only $client needs pinning to the
         # scoped http_client defined in framework.yaml.
-        Sensiolabs\LumineAdminBundle\Tests\Application\Weather\OpenMeteoForecastSource:
+        LumineAdmin\Tests\Application\Weather\OpenMeteoForecastSource:
             arguments:
                 $client: '@open_meteo.client'
 
-        Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider:
+        LumineAdmin\Tests\Application\Weather\WeatherDataProvider:
             arguments:
-                $source: '@Sensiolabs\LumineAdminBundle\Tests\Application\Weather\OpenMeteoForecastSource'
+                $source: '@LumineAdmin\Tests\Application\Weather\OpenMeteoForecastSource'
 
 when@prod:
     services:
@@ -88,10 +88,10 @@ when@prod:
             autowire: true
             autoconfigure: true
 
-        Sensiolabs\LumineAdminBundle\Tests\Application\Weather\OpenMeteoForecastSource:
+        LumineAdmin\Tests\Application\Weather\OpenMeteoForecastSource:
             arguments:
                 $client: '@open_meteo.client'
 
-        Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider:
+        LumineAdmin\Tests\Application\Weather\WeatherDataProvider:
             arguments:
-                $source: '@Sensiolabs\LumineAdminBundle\Tests\Application\Weather\OpenMeteoForecastSource'
+                $source: '@LumineAdmin\Tests\Application\Weather\OpenMeteoForecastSource'

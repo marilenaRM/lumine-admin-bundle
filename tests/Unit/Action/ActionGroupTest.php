@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\ActionGroup;
-use Sensiolabs\LumineAdminBundle\Action\ModalAction;
-use Sensiolabs\LumineAdminBundle\Action\RowAction;
+use LumineAdmin\Action\ActionGroup;
+use LumineAdmin\Action\ModalAction;
+use LumineAdmin\Action\RowAction;
 
 final class ActionGroupTest extends TestCase
 {

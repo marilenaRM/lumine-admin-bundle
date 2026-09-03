@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Infolist;
+namespace LumineAdmin\Tests\Unit\Infolist;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Infolist\RepeatableEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\TextEntry;
+use LumineAdmin\Infolist\RepeatableEntry;
+use LumineAdmin\Infolist\TextEntry;
 
 final class RepeatableEntryTest extends TestCase
 {

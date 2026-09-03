@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin;
+namespace LumineAdmin\Tests\Application\Admin;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\Showcase\ShowcaseFeature;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Media;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\MediaType;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\Action\BulkAction;
-use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Action\ShowAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
-use Sensiolabs\LumineAdminBundle\Field\EnumField;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\FileField;
-use Sensiolabs\LumineAdminBundle\Field\ImageField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Tests\Application\Admin\Showcase\ShowcaseFeature;
+use LumineAdmin\Tests\Application\Entity\Media;
+use LumineAdmin\Tests\Application\Entity\MediaType;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Action\BulkAction;
+use LumineAdmin\Action\BulkActionCollection;
+use LumineAdmin\Action\BulkDeleteAction;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Action\ShowAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\DateTimeField;
+use LumineAdmin\Field\EnumField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\FileField;
+use LumineAdmin\Field\ImageField;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 #[AsAdminResource(label: 'resource.media.label', icon: 'photo', order: 25)]

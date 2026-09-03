@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\DataProvider\Criteria;
+namespace LumineAdmin\DataProvider\Criteria;
 
 /**
  * Marker interface for a neutral, ORM-agnostic criteria expression.

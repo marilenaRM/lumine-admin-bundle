@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\RangeField;
+use LumineAdmin\Field\RangeField;
 use Symfony\Component\Form\Extension\Core\Type\RangeType;
 
 final class RangeFieldTest extends TestCase

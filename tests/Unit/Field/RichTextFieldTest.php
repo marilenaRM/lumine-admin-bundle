@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\RichTextField;
-use Sensiolabs\LumineAdminBundle\Form\Type\RichTextType;
+use LumineAdmin\Field\RichTextField;
+use LumineAdmin\Form\Type\RichTextType;
 
 final class RichTextFieldTest extends TestCase
 {

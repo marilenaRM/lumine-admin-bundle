@@ -2,31 +2,31 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin;
+namespace LumineAdmin\Tests\Application\Admin;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\RecentOrdersWidget;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\Showcase\ShowcaseFeature;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Article;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\ArticleStatus;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Media;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Order;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\OrderStatus;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\BarChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\LineChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\DepartmentResource;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\EmployeeResource;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\LeaveRequestResource;
-use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
+use LumineAdmin\Tests\Application\Admin\RecentOrdersWidget;
+use LumineAdmin\Tests\Application\Admin\Showcase\ShowcaseFeature;
+use LumineAdmin\Tests\Application\Entity\Article;
+use LumineAdmin\Tests\Application\Entity\ArticleStatus;
+use LumineAdmin\Tests\Application\Entity\Media;
+use LumineAdmin\Tests\Application\Entity\Order;
+use LumineAdmin\Tests\Application\Entity\OrderStatus;
+use LumineAdmin\Tests\Application\Entity\Product;
+use LumineAdmin\Tests\Application\Entity\User;
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Dashboard\Filter\DashboardFilter;
+use LumineAdmin\Dashboard\Filter\DashboardFilters;
+use LumineAdmin\Dashboard\Widget\BarChart;
+use LumineAdmin\Dashboard\Widget\LineChart;
+use LumineAdmin\Dashboard\Widget\PieChart;
+use LumineAdmin\Dashboard\Widget\StatsCard;
+use LumineAdmin\Navigation\NavigationGroup;
+use LumineAdmin\Navigation\NavigationLink;
+use LumineAdmin\Navigation\NavigationSeparator;
+use LumineAdmin\Tests\Application\Admin\DepartmentResource;
+use LumineAdmin\Tests\Application\Admin\EmployeeResource;
+use LumineAdmin\Tests\Application\Admin\LeaveRequestResource;
+use LumineAdmin\Attribute\AsDashboard;
 
 #[AsDashboard(slug: 'ecommerce', label: 'dashboard.ecommerce.label', icon: 'heroicons:shopping-cart', default: true)]
 final class AppDashboard extends AbstractDashboard

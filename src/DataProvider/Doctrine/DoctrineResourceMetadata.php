@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\DataProvider\Doctrine;
+namespace LumineAdmin\DataProvider\Doctrine;
 
 use Doctrine\ORM\Mapping\ClassMetadata;
-use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
+use LumineAdmin\DataProvider\ResourceMetadataInterface;
 
 /**
  * Doctrine ORM implementation of ResourceMetadataInterface.

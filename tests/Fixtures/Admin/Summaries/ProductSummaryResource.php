@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Summaries;
+namespace LumineAdmin\Tests\Fixtures\Admin\Summaries;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\MoneyField;
-use Sensiolabs\LumineAdminBundle\Field\NumberField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Tests\Application\Entity\Product;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\MoneyField;
+use LumineAdmin\Field\NumberField;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Summary products', slug: 'product-summary')]
 final class ProductSummaryResource extends AbstractResource

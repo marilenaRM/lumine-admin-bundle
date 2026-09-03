@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin;
+namespace LumineAdmin\Tests\Application\Admin;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\OrderStatus;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
-use Sensiolabs\LumineAdminBundle\Field\EnumField;
-use Sensiolabs\LumineAdminBundle\Field\MoneyField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+use LumineAdmin\Tests\Application\Entity\OrderStatus;
+use LumineAdmin\Dashboard\Widget\AbstractTableWidget;
+use LumineAdmin\Field\EnumField;
+use LumineAdmin\Field\MoneyField;
+use LumineAdmin\Field\TextField;
 
 final class RecentOrdersWidget extends AbstractTableWidget
 {

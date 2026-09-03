@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\EventSubscriber;
+namespace LumineAdmin\Tests\Application\EventSubscriber;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Order;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\OrderStatus;
+use LumineAdmin\Tests\Application\Entity\Order;
+use LumineAdmin\Tests\Application\Entity\OrderStatus;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Doctrine\ORM\Events;
-use Sensiolabs\LumineAdminBundle\Notification\NotificationService;
+use LumineAdmin\Notification\NotificationService;
 use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
 
 /**

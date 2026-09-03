@@ -1,7 +1,7 @@
 #!/usr/bin/env php
 <?php
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Kernel;
+use LumineAdmin\Tests\Application\Kernel;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Dotenv\Dotenv;

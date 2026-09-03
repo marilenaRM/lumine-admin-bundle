@@ -5,13 +5,13 @@ For the public API and backward compatibility contract, see the [Public API and 
 Infolists describe the read-only content of a resource detail page independently from its list and form fields. Define one by overriding `configureInfolist()` on the resource:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Infolist\BadgeEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\ImageEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\KeyValueEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\RichTextEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\TextEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
-use Sensiolabs\LumineAdminBundle\Infolist\Section;
+use LumineAdmin\Infolist\BadgeEntry;
+use LumineAdmin\Infolist\ImageEntry;
+use LumineAdmin\Infolist\KeyValueEntry;
+use LumineAdmin\Infolist\RichTextEntry;
+use LumineAdmin\Infolist\TextEntry;
+use LumineAdmin\Infolist\Infolist;
+use LumineAdmin\Infolist\Section;
 
 public function configureInfolist(): ?Infolist
 {
@@ -236,7 +236,7 @@ Adopt an infolist incrementally:
 3. Move detail-only presentation choices to entries.
 4. Remove `onlyOnDetail()` fields only when they are no longer needed by the fallback detail.
 
-The field and infolist layout classes are separate contracts. Use `Sensiolabs\LumineAdminBundle\Infolist\Section` inside `configureInfolist()` and `Sensiolabs\LumineAdminBundle\Field\Section` inside `configureFields()`.
+The field and infolist layout classes are separate contracts. Use `LumineAdmin\Infolist\Section` inside `configureInfolist()` and `LumineAdmin\Field\Section` inside `configureFields()`.
 
 ## Security and limitations
 

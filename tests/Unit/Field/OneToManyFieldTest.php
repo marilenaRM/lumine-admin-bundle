@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\OneToManyField;
+use LumineAdmin\Field\OneToManyField;
 
 final class OneToManyFieldTest extends TestCase
 {

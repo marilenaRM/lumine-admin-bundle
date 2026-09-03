@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Weather;
+namespace LumineAdmin\Tests\Application\Weather;
 
 enum WeatherCondition: string
 {

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Field;
+namespace LumineAdmin\Field;
 
-use Sensiolabs\LumineAdminBundle\Form\Type\RepeaterType;
+use LumineAdmin\Form\Type\RepeaterType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 /**

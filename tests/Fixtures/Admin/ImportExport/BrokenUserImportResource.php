@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ImportExport;
+namespace LumineAdmin\Tests\Fixtures\Admin\ImportExport;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\ImportAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Tests\Application\Entity\User;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\ImportAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Broken User Import', slug: 'user-import-broken', order: 1003)]
 final class BrokenUserImportResource extends AbstractResource

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\ActionPlacement;
-use Sensiolabs\LumineAdminBundle\Action\ColorableActionInterface;
-use Sensiolabs\LumineAdminBundle\Action\ImportAction;
-use Sensiolabs\LumineAdminBundle\Action\PlaceableActionInterface;
+use LumineAdmin\Action\ActionPlacement;
+use LumineAdmin\Action\ColorableActionInterface;
+use LumineAdmin\Action\ImportAction;
+use LumineAdmin\Action\PlaceableActionInterface;
 
 final class ImportActionTest extends TestCase
 {

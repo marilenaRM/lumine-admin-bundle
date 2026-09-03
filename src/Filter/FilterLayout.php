@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Filter;
+namespace LumineAdmin\Filter;
 
 enum FilterLayout: string
 {

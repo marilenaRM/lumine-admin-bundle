@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Navigation;
+namespace LumineAdmin\Tests\Unit\Navigation;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminPage;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationDashboard;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
-use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
-use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Attribute\AsDashboard;
+use LumineAdmin\Attribute\AsAdminPage;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Dashboard\DashboardRegistry;
+use LumineAdmin\Dashboard\Filter\DashboardFilter;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Navigation\NavigationDashboard;
+use LumineAdmin\Navigation\NavigationGroup;
+use LumineAdmin\Navigation\NavigationLink;
+use LumineAdmin\Navigation\NavigationResolver;
+use LumineAdmin\Navigation\NavigationSeparator;
+use LumineAdmin\Page\AbstractAdminPage;
+use LumineAdmin\Page\AdminPageRegistry;
+use LumineAdmin\Registry\ResourceRegistry;
+use LumineAdmin\Resource\AbstractResource;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -277,7 +277,7 @@ final class NavigationResolverTest extends TestCase
 
         // parentDashboard first so DashboardRegistry::get() returns it (drives configureNavigation)
         $registry = new DashboardRegistry([$parentDashboard, $dashboard]);
-        $resolver = new NavigationResolver($registry, new \Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry([]), $this->em, new \Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry([]), $this->security, $urlGenerator);
+        $resolver = new NavigationResolver($registry, new \LumineAdmin\Registry\ResourceRegistry([]), $this->em, new \LumineAdmin\Page\AdminPageRegistry([]), $this->security, $urlGenerator);
 
         $result = $resolver->resolve();
 
@@ -305,7 +305,7 @@ final class NavigationResolverTest extends TestCase
         $urlGenerator->method('generate')->willReturn('/admin/dashboard/hr');
 
         $registry = new DashboardRegistry([$parentDashboard, $dashboard]);
-        $resolver = new NavigationResolver($registry, new \Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry([]), $this->em, new \Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry([]), $this->security, $urlGenerator);
+        $resolver = new NavigationResolver($registry, new \LumineAdmin\Registry\ResourceRegistry([]), $this->em, new \LumineAdmin\Page\AdminPageRegistry([]), $this->security, $urlGenerator);
 
         $result = $resolver->resolve();
 
@@ -327,7 +327,7 @@ final class NavigationResolverTest extends TestCase
 
         // NavResolverHrDashboard is NOT registered in the registry — only the parent is
         $registry = new DashboardRegistry([$parentDashboard]);
-        $resolver = new NavigationResolver($registry, new \Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry([]), $this->em, new \Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry([]), $this->security, $this->createMock(UrlGeneratorInterface::class));
+        $resolver = new NavigationResolver($registry, new \LumineAdmin\Registry\ResourceRegistry([]), $this->em, new \LumineAdmin\Page\AdminPageRegistry([]), $this->security, $this->createMock(UrlGeneratorInterface::class));
 
         $result = $resolver->resolve();
 
@@ -354,7 +354,7 @@ final class NavigationResolverTest extends TestCase
         );
 
         $registry = new DashboardRegistry([$parentDashboard, $dashboard]);
-        $resolver = new NavigationResolver($registry, new \Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry([]), $this->em, new \Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry([]), $security, $this->createMock(UrlGeneratorInterface::class));
+        $resolver = new NavigationResolver($registry, new \LumineAdmin\Registry\ResourceRegistry([]), $this->em, new \LumineAdmin\Page\AdminPageRegistry([]), $security, $this->createMock(UrlGeneratorInterface::class));
 
         $result = $resolver->resolve();
 

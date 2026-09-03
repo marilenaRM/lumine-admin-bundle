@@ -9,8 +9,8 @@ Create an autowired, autoconfigured service extending `AbstractAdminPage`:
 ```php
 namespace App\Admin;
 
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminPage;
-use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
+use LumineAdmin\Attribute\AsAdminPage;
+use LumineAdmin\Page\AbstractAdminPage;
 
 #[AsAdminPage(
     route: '/features',
@@ -73,7 +73,7 @@ Annotate any public method of an autoconfigured controller with `#[AdminAction]`
 ```php
 namespace App\Controller;
 
-use Sensiolabs\LumineAdminBundle\Attribute\AdminAction;
+use LumineAdmin\Attribute\AdminAction;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -148,9 +148,9 @@ A cluster landing page is an ordinary `#[AsAdminPage]` page used as a domain ent
 namespace App\Admin;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminPage;
-use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
+use LumineAdmin\Attribute\AsAdminPage;
+use LumineAdmin\Page\AbstractAdminPage;
+use LumineAdmin\Registry\ResourceRegistry;
 
 #[AsAdminPage(
     route: '/shop',

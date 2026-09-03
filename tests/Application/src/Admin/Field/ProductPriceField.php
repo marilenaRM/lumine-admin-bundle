@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin\Field;
+namespace LumineAdmin\Tests\Application\Admin\Field;
 
-use Sensiolabs\LumineAdminBundle\Field\AbstractField;
+use LumineAdmin\Field\AbstractField;
 use Symfony\Component\Form\Extension\Core\Type\MoneyType;
 
 final class ProductPriceField extends AbstractField

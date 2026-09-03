@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace <?= $namespace ?>;
 
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
 <?php if ($include_delete): ?>
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
+use LumineAdmin\Action\DeleteAction;
 <?php endif; ?>
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Attribute\AsAdminResource;
 <?php foreach ($field_imports as $import): ?>
 use <?= $import ?>;
 <?php endforeach; ?>
 <?php foreach ($filter_imports as $import): ?>
 use <?= $import ?>;
 <?php endforeach; ?>
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Resource\AbstractResource;
 use <?= $entity_class ?>;
 <?php foreach ($extra_entity_imports as $import): ?>
 use <?= $import ?>;

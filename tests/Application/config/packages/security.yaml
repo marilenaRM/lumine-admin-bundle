@@ -4,13 +4,13 @@ security:
         allow_if_all_abstain: false
 
     password_hashers:
-        Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User:
+        LumineAdmin\Tests\Application\Entity\User:
             algorithm: auto
 
     providers:
         app_user_provider:
             entity:
-                class: Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User
+                class: LumineAdmin\Tests\Application\Entity\User
                 property: email
 
     firewalls:
@@ -39,5 +39,5 @@ security:
 when@test:
     security:
         password_hashers:
-            Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User:
+            LumineAdmin\Tests\Application\Entity\User:
                 algorithm: plaintext

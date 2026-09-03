@@ -7,7 +7,7 @@ For the route-name, template, and backward compatibility contract, see the [Publ
 ### With Symfony Flex (recommended)
 
 ```bash
-composer require sensiolabs/lumine-admin-bundle
+composer require marilenarm/lumine-admin-bundle
 ```
 
 The package requires Symfony, Doctrine ORM and Symfony UX LiveComponent. Install the frontend/runtime packages expected by the bundled UI templates in your application:
@@ -112,7 +112,7 @@ The host stylesheet must emit the Tailwind palettes and declare the semantic
 
 ```css
 @import "tailwindcss" theme(static);
-@source "../vendor/sensiolabs/lumine-admin-bundle/templates/**/*.twig";
+@source "../vendor/marilenarm/lumine-admin-bundle/templates/**/*.twig";
 
 @theme {
     --color-primary-50: var(--color-indigo-50);
@@ -355,11 +355,11 @@ _admin:
 Extend `AbstractDashboard` and register the class as an autowired/autoconfigured service:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\BarChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\LineChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Dashboard\Widget\BarChart;
+use LumineAdmin\Dashboard\Widget\LineChart;
+use LumineAdmin\Dashboard\Widget\PieChart;
+use LumineAdmin\Dashboard\Widget\StatsCard;
 
 final class AppDashboard extends AbstractDashboard
 {
@@ -411,7 +411,7 @@ The badge is resolved on every page load and displayed conditionally (hidden whe
 Groups sidebar resources under a labelled section header:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
+use LumineAdmin\Navigation\NavigationGroup;
 
 NavigationGroup::make('Catalogue')
     ->setIcon('package')
@@ -426,7 +426,7 @@ Resources not added to any group are automatically rendered at the bottom of the
 Renders an external link in the sidebar, opening in a new tab:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
+use LumineAdmin\Navigation\NavigationLink;
 
 NavigationLink::make('Documentation', 'https://symfony.com/doc/current/index.html'),
 ```
@@ -436,7 +436,7 @@ NavigationLink::make('Documentation', 'https://symfony.com/doc/current/index.htm
 Inserts a horizontal divider line between sidebar items:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
+use LumineAdmin\Navigation\NavigationSeparator;
 
 NavigationSeparator::make(),
 ```
@@ -444,9 +444,9 @@ NavigationSeparator::make(),
 ### Full example
 
 ```php
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
+use LumineAdmin\Navigation\NavigationGroup;
+use LumineAdmin\Navigation\NavigationLink;
+use LumineAdmin\Navigation\NavigationSeparator;
 
 final class AppDashboard extends AbstractDashboard
 {
@@ -476,7 +476,7 @@ Implement `SoftDeletableInterface` on your entity (or simply add a nullable `del
 ### SoftDeletableInterface
 
 ```php
-use Sensiolabs\LumineAdminBundle\SoftDelete\SoftDeletableInterface;
+use LumineAdmin\SoftDelete\SoftDeletableInterface;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -517,7 +517,7 @@ The notification center is a persistent dropdown panel in the admin header, sepa
 Inject `NotificationService` into any application controller or event listener to push notifications:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Notification\NotificationService;
+use LumineAdmin\Notification\NotificationService;
 
 final class OrderController
 {
@@ -542,7 +542,7 @@ To use a custom storage (database, Redis, etc.), bind your implementation in the
 
 ```yaml
 # config/services.yaml
-Sensiolabs\LumineAdminBundle\Notification\NotificationStorageInterface:
+LumineAdmin\Notification\NotificationStorageInterface:
     alias: App\Notification\MyCustomStorage
 ```
 
@@ -551,8 +551,8 @@ Your implementation must satisfy the interface:
 ```php
 namespace App\Notification;
 
-use Sensiolabs\LumineAdminBundle\Notification\NotificationInterface;
-use Sensiolabs\LumineAdminBundle\Notification\NotificationStorageInterface;
+use LumineAdmin\Notification\NotificationInterface;
+use LumineAdmin\Notification\NotificationStorageInterface;
 
 final class MyCustomStorage implements NotificationStorageInterface
 {

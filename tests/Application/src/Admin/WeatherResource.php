@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin;
+namespace LumineAdmin\Tests\Application\Admin;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\Showcase\ShowcaseFeature;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherCondition;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherForecast;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\ShowAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
-use Sensiolabs\LumineAdminBundle\Field\DateField;
-use Sensiolabs\LumineAdminBundle\Field\EnumField;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\NumberField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
-use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
-use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Tests\Application\Admin\Showcase\ShowcaseFeature;
+use LumineAdmin\Tests\Application\Weather\WeatherCondition;
+use LumineAdmin\Tests\Application\Weather\WeatherForecast;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\ShowAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\DataProvider\GenericDataQuery;
+use LumineAdmin\Field\DateField;
+use LumineAdmin\Field\EnumField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\NumberField;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Filter\FilterCollection;
+use LumineAdmin\Filter\SelectFilter;
+use LumineAdmin\Filter\TextFilter;
+use LumineAdmin\Resource\AbstractResource;
 
 /**
  * Admin resource for WeatherForecast DTOs.
@@ -27,7 +27,7 @@ use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
  * Demonstrates a custom DataProvider without Doctrine ORM — data is served
  * entirely in-memory by WeatherDataProvider.
  *
- * @see \Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider
+ * @see \LumineAdmin\Tests\Application\Weather\WeatherDataProvider
  */
 #[AsAdminResource(label: 'Weather Forecasts', icon: 'tabler:cloud-sun', order: 90, slug: 'weatherforecast')]
 final class WeatherResource extends AbstractResource

@@ -21,7 +21,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 1. **Require the bundle**
 
    ```bash
-   composer require sensiolabs/lumine-admin-bundle
+   composer require marilenarm/lumine-admin-bundle
    composer require symfony/ux-live-component symfonycasts/tailwind-bundle
    ```
 
@@ -60,7 +60,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
    ```css
    /* assets/styles/app.css */
    @import "tailwindcss" theme(static);
-   @source "../vendor/sensiolabs/lumine-admin-bundle/templates/**/*.twig";
+   @source "../vendor/marilenarm/lumine-admin-bundle/templates/**/*.twig";
 
    @theme {
        --color-primary-50: var(--color-indigo-50);
@@ -91,10 +91,10 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 
    ```php
    // src/Admin/ProductResource.php
-   use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-   use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-   use Sensiolabs\LumineAdminBundle\Field\{FieldCollection, TextField, NumberField, BooleanField, DateTimeField};
-   use Sensiolabs\LumineAdminBundle\Action\{ActionCollection, CreateAction, EditAction, DeleteAction};
+   use LumineAdmin\Attribute\AsAdminResource;
+   use LumineAdmin\Resource\AbstractResource;
+   use LumineAdmin\Field\{FieldCollection, TextField, NumberField, BooleanField, DateTimeField};
+   use LumineAdmin\Action\{ActionCollection, CreateAction, EditAction, DeleteAction};
 
    #[AsAdminResource(label: 'Products', icon: 'shopping-bag', order: 1)]
    final class ProductResource extends AbstractResource

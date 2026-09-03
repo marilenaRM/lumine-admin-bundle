@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Pages;
+namespace LumineAdmin\Tests\Fixtures\Admin\Pages;
 
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminPage;
-use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
+use LumineAdmin\Attribute\AsAdminPage;
+use LumineAdmin\Page\AbstractAdminPage;
 
 #[AsAdminPage('/restricted-page', 'Restricted page', role: 'ROLE_SUPER_ADMIN')]
 final class RestrictedPage extends AbstractAdminPage

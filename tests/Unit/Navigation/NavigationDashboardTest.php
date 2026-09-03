@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Navigation;
+namespace LumineAdmin\Tests\Unit\Navigation;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Navigation\NavigationDashboard;
+use LumineAdmin\Attribute\AsDashboard;
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Navigation\NavigationDashboard;
 
 #[AsDashboard(slug: 'hr', label: 'Human Resources')]
 final class NavDashboardHrDashboard extends AbstractDashboard

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin;
+namespace LumineAdmin\Tests\Application\Admin;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Repository\OrderRepository;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
+use LumineAdmin\Tests\Application\Repository\OrderRepository;
+use LumineAdmin\Dashboard\Widget\WidgetInterface;
 
 /**
  * Demo widget that receives a service dependency via Symfony DI.

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Notification;
+namespace LumineAdmin\Tests\Unit\Notification;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Notification\Notification;
-use Sensiolabs\LumineAdminBundle\Notification\SessionNotificationStorage;
+use LumineAdmin\Notification\Notification;
+use LumineAdmin\Notification\SessionNotificationStorage;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;

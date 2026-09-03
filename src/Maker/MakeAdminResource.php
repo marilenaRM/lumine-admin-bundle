@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Maker;
+namespace LumineAdmin\Maker;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -96,8 +96,8 @@ final class MakeAdminResource extends AbstractMaker
         $usedFilterClasses = [];
         $filterLines = $this->generateFilterLines($metadata, $usedFilterClasses, $extraEntityImports);
 
-        $fieldNamespace = 'Sensiolabs\\LumineAdminBundle\\Field\\';
-        $filterNamespace = 'Sensiolabs\\LumineAdminBundle\\Filter\\';
+        $fieldNamespace = 'LumineAdmin\\Field\\';
+        $filterNamespace = 'LumineAdmin\\Filter\\';
 
         $fieldImports = array_values(array_map(
             static fn(string $short) => $fieldNamespace . $short,

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DataProvider\Doctrine;
+namespace LumineAdmin\Tests\Unit\DataProvider\Doctrine;
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CollectionComparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Combinator;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CompositeExpression;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\ValueType;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
+use LumineAdmin\DataProvider\Criteria\CollectionComparison;
+use LumineAdmin\DataProvider\Criteria\Combinator;
+use LumineAdmin\DataProvider\Criteria\Comparison;
+use LumineAdmin\DataProvider\Criteria\CompositeExpression;
+use LumineAdmin\DataProvider\Criteria\Operator;
+use LumineAdmin\DataProvider\Criteria\ValueType;
+use LumineAdmin\DataProvider\Doctrine\DoctrineDataQuery;
 
 /**
  * Verifies the neutral-criteria → DQL translation. This is where the DQL-string

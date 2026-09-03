@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Event;
+namespace LumineAdmin\Event;
 
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Resource\AbstractResource;
 use Symfony\Contracts\EventDispatcher\Event;
 
 final class BeforeReplicate extends Event

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\Step;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+use LumineAdmin\Field\Step;
+use LumineAdmin\Field\TextField;
 
 final class StepTest extends TestCase
 {

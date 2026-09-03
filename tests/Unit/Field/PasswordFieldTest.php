@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\PasswordField;
-use Sensiolabs\LumineAdminBundle\Form\Type\PasswordType;
-use Sensiolabs\LumineAdminBundle\Form\Type\RepeatedPasswordType;
+use LumineAdmin\Field\PasswordField;
+use LumineAdmin\Form\Type\PasswordType;
+use LumineAdmin\Form\Type\RepeatedPasswordType;
 
 final class PasswordFieldTest extends TestCase
 {

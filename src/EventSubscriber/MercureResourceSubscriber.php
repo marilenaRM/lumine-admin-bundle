@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\EventSubscriber;
+namespace LumineAdmin\EventSubscriber;
 
 use Doctrine\Persistence\Event\LifecycleEventArgs;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistryInterface;
+use LumineAdmin\Registry\ResourceRegistryInterface;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
 

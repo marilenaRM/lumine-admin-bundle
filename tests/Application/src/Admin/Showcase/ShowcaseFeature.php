@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin\Showcase;
+namespace LumineAdmin\Tests\Application\Admin\Showcase;
 
 /**
  * Catalog of bundle capabilities the demo pages showcase (BKL-242).

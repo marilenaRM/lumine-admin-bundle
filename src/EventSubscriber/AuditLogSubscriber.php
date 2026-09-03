@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\EventSubscriber;
+namespace LumineAdmin\EventSubscriber;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Event\AfterCreate;
-use Sensiolabs\LumineAdminBundle\Event\AfterDelete;
-use Sensiolabs\LumineAdminBundle\Event\AfterUpdate;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Event\AfterCreate;
+use LumineAdmin\Event\AfterDelete;
+use LumineAdmin\Event\AfterUpdate;
+use LumineAdmin\Resource\AbstractResource;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 

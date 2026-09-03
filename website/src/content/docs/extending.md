@@ -47,9 +47,9 @@ Add business-logic bulk actions via `configureBulkActions()`:
 
 ```php
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Action\BulkAction;
-use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
+use LumineAdmin\Action\BulkAction;
+use LumineAdmin\Action\BulkActionCollection;
+use LumineAdmin\Action\BulkDeleteAction;
 
 public function configureBulkActions(): BulkActionCollection
 {
@@ -77,8 +77,8 @@ public function configureBulkActions(): BulkActionCollection
 Add custom per-row buttons linking to any Symfony route:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\Row\RowAction;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use LumineAdmin\Action\Row\RowAction;
+use LumineAdmin\Action\ActionCollection;
 
 public function configureActions(): ActionCollection
 {
@@ -100,7 +100,7 @@ public function configureActions(): ActionCollection
 Create a class that implements `FieldInterface` (or extends `AbstractField`):
 
 ```php
-use Sensiolabs\LumineAdminBundle\Field\AbstractField;
+use LumineAdmin\Field\AbstractField;
 
 final class ColorField extends AbstractField
 {

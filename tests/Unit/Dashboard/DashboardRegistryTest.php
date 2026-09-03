@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Dashboard;
+namespace LumineAdmin\Tests\Unit\Dashboard;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
+use LumineAdmin\Attribute\AsDashboard;
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Dashboard\DashboardRegistry;
 
 final class DashboardRegistryTest extends TestCase
 {

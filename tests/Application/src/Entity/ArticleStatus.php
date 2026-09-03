@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Entity;
+namespace LumineAdmin\Tests\Application\Entity;
 
 enum ArticleStatus: string
 {

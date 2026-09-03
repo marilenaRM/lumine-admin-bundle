@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Filter;
+namespace LumineAdmin\Filter;
 
 abstract class AbstractFilter implements FilterInterface
 {

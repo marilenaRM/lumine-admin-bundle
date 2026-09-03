@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Integration;
+namespace LumineAdmin\Tests\Integration;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\OpenMeteoForecastSource;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderRegistry;
+use LumineAdmin\Tests\Application\Weather\OpenMeteoForecastSource;
+use LumineAdmin\Tests\Application\Weather\WeatherDataProvider;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\DataProviderRegistry;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**

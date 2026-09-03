@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
+namespace LumineAdmin\Tests\Unit\Filter;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CollectionComparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
-use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataQuery;
+use LumineAdmin\DataProvider\Criteria\CollectionComparison;
+use LumineAdmin\DataProvider\Criteria\Comparison;
+use LumineAdmin\DataProvider\Criteria\Operator;
+use LumineAdmin\Filter\SelectFilter;
+use LumineAdmin\Tests\Fixtures\InMemoryDataQuery;
 
 final class SelectFilterTest extends TestCase
 {

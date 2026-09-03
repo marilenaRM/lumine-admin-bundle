@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Dashboard;
+namespace LumineAdmin\Tests\Unit\Dashboard;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\ChartWidgetInterface;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\LineChart;
+use LumineAdmin\Dashboard\Filter\DashboardFilters;
+use LumineAdmin\Dashboard\Widget\ChartWidgetInterface;
+use LumineAdmin\Dashboard\Widget\LineChart;
 
 final class LineChartTest extends TestCase
 {

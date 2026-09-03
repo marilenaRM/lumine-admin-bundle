@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Dashboard;
+namespace LumineAdmin\Tests\Unit\Dashboard;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
-use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
+use LumineAdmin\Dashboard\Filter\DashboardFilter;
+use LumineAdmin\Dashboard\Filter\DashboardFilters;
 
 final class DashboardFiltersTest extends TestCase
 {

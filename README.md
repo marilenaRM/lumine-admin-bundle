@@ -16,7 +16,7 @@ Modern Symfony admin panel — auto-generated CRUD from annotated Resource class
 ### 1. Install
 
 ```bash
-composer require sensiolabs/lumine-admin-bundle
+composer require marilenarm/lumine-admin-bundle
 ```
 
 The bundle package requires Symfony and Symfony UX LiveComponent. Doctrine ORM is optional but required for the built-in Doctrine data providers and query features. The admin UI templates also expect these packages in the consuming application:
@@ -76,7 +76,7 @@ lumine_admin:
 ```css
 /* assets/styles/app.css */
 @import "tailwindcss" theme(static);
-@source "../vendor/sensiolabs/lumine-admin-bundle/templates/**/*.twig";
+@source "../vendor/marilenarm/lumine-admin-bundle/templates/**/*.twig";
 
 @theme {
     /* Declares the semantic utilities overridden by primary_color at runtime. */

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Field;
+namespace LumineAdmin\Field;
 
-use Sensiolabs\LumineAdminBundle\Table\TableSummary;
+use LumineAdmin\Table\TableSummary;
 
 trait SummarizableFieldTrait
 {

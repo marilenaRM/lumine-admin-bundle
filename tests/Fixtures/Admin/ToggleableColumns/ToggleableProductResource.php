@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ToggleableColumns;
+namespace LumineAdmin\Tests\Fixtures\Admin\ToggleableColumns;
 
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\BooleanField;
-use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\NumberField;
-use Sensiolabs\LumineAdminBundle\Field\Section;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity\Product;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\BooleanField;
+use LumineAdmin\Field\DateTimeField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\NumberField;
+use LumineAdmin\Field\Section;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\Tests\Fixtures\Entity\Product;
 
 /**
  * Resource with toggleable fields — including one nested inside a Section.

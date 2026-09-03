@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Navigation;
+namespace LumineAdmin\Navigation;
 
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
+use LumineAdmin\Dashboard\AbstractDashboard;
 
 final class NavigationDashboard implements NavigationItemInterface
 {

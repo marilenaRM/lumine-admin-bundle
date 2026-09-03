@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\Action\ActionInterruptedException;
-use Sensiolabs\LumineAdminBundle\Action\BulkAction;
-use Sensiolabs\LumineAdminBundle\Action\ModalAction;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Action\ActionInterruptedException;
+use LumineAdmin\Action\BulkAction;
+use LumineAdmin\Action\ModalAction;
+use LumineAdmin\Resource\AbstractResource;
 use Symfony\Component\Translation\TranslatableMessage;
 
 final class LifecycleActionTest extends TestCase

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Form;
+namespace LumineAdmin\Tests\Application\Form;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\OrderItem;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product;
+use LumineAdmin\Tests\Application\Entity\OrderItem;
+use LumineAdmin\Tests\Application\Entity\Product;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;

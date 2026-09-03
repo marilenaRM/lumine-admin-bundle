@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Security;
+namespace LumineAdmin\Tests\Application\Security;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\UserResource;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
-use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
-use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
+use LumineAdmin\Tests\Application\Admin\UserResource;
+use LumineAdmin\Tests\Application\Entity\User;
+use LumineAdmin\Security\AdminAuthorizationSubject;
+use LumineAdmin\Security\AdminPermission;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;

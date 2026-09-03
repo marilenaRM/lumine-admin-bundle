@@ -2,32 +2,32 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin;
+namespace LumineAdmin\Tests\Application\Admin;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Admin\Showcase\ShowcaseFeature;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Department;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Employee;
+use LumineAdmin\Tests\Application\Admin\Showcase\ShowcaseFeature;
+use LumineAdmin\Tests\Application\Entity\Department;
+use LumineAdmin\Tests\Application\Entity\Employee;
 use Doctrine\ORM\QueryBuilder;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Action\ShowAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\BooleanField;
-use Sensiolabs\LumineAdminBundle\Field\DateField;
-use Sensiolabs\LumineAdminBundle\Field\EmailField;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\MoneyField;
-use Sensiolabs\LumineAdminBundle\Field\RelationField;
-use Sensiolabs\LumineAdminBundle\Field\Section;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
-use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
-use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Sensiolabs\LumineAdminBundle\TableTab\TableTab;
-use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Action\ShowAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\BooleanField;
+use LumineAdmin\Field\DateField;
+use LumineAdmin\Field\EmailField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\MoneyField;
+use LumineAdmin\Field\RelationField;
+use LumineAdmin\Field\Section;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Filter\BooleanFilter;
+use LumineAdmin\Filter\EntityFilter;
+use LumineAdmin\Filter\FilterCollection;
+use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\TableTab\TableTab;
+use LumineAdmin\TableTab\TableTabCollection;
 use Symfony\Component\ExpressionLanguage\Expression;
 
 #[AsAdminResource(label: 'resource.employee.label', icon: 'users', order: 21)]

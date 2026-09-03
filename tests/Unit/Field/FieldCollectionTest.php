@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextField;
 use Symfony\Bundle\SecurityBundle\Security;
 
 final class FieldCollectionTest extends TestCase

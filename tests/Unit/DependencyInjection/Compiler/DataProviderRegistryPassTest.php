@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DependencyInjection\Compiler;
+namespace LumineAdmin\Tests\Unit\DependencyInjection\Compiler;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Attribute\AsDataProvider;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderRegistry;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
-use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\DataProviderRegistryPass;
-use Sensiolabs\LumineAdminBundle\LumineAdminBundle;
+use LumineAdmin\Attribute\AsDataProvider;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\DataProviderRegistry;
+use LumineAdmin\DataProvider\DataQueryInterface;
+use LumineAdmin\DataProvider\ResourceMetadataInterface;
+use LumineAdmin\DependencyInjection\Compiler\DataProviderRegistryPass;
+use LumineAdmin\LumineAdminBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 

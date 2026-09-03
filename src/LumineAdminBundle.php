@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle;
+namespace LumineAdmin;
 
-use Sensiolabs\LumineAdminBundle\Attribute\AsDataProvider;
-use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
-use Sensiolabs\LumineAdminBundle\DataCollector\AdminDataCollector;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\AdminActionPass;
-use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\DataProviderRegistryPass;
-use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Attribute\AsDataProvider;
+use LumineAdmin\Dashboard\AbstractDashboard;
+use LumineAdmin\Dashboard\Widget\WidgetInterface;
+use LumineAdmin\DataCollector\AdminDataCollector;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DependencyInjection\Compiler\AdminActionPass;
+use LumineAdmin\DependencyInjection\Compiler\DataProviderRegistryPass;
+use LumineAdmin\Page\AbstractAdminPage;
+use LumineAdmin\Resource\AbstractResource;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -141,7 +141,7 @@ class LumineAdminBundle extends AbstractBundle
         $container->import('../config/services.yaml');
 
         $container->services()
-            ->set(\Sensiolabs\LumineAdminBundle\EventSubscriber\AdminActionSubscriber::class)
+            ->set(\LumineAdmin\EventSubscriber\AdminActionSubscriber::class)
             ->autowire()
             ->autoconfigure();
 
@@ -150,12 +150,12 @@ class LumineAdminBundle extends AbstractBundle
         // unconditionally. They stay excluded from the autowire glob
         // (config/services.yaml) to avoid double-registration.
         $container->services()
-            ->set(\Sensiolabs\LumineAdminBundle\Service\ExportService::class)
+            ->set(\LumineAdmin\Service\ExportService::class)
             ->autowire()
             ->autoconfigure();
 
         $container->services()
-            ->set(\Sensiolabs\LumineAdminBundle\Service\ImportService::class)
+            ->set(\LumineAdmin\Service\ImportService::class)
             ->autowire()
             ->autoconfigure();
 
@@ -167,13 +167,13 @@ class LumineAdminBundle extends AbstractBundle
         // ClassMetadata) under `if ($this->em !== null)`. They stay excluded from
         // the autowire glob (config/services.yaml) to avoid double-registration.
         $container->services()
-            ->set(\Sensiolabs\LumineAdminBundle\Component\GlobalSearchComponent::class)
+            ->set(\LumineAdmin\Component\GlobalSearchComponent::class)
             ->autowire()
             ->autoconfigure()
             ->arg('$em', service(\Doctrine\ORM\EntityManagerInterface::class)->nullOnInvalid());
 
         $container->services()
-            ->set(\Sensiolabs\LumineAdminBundle\Controller\AutocompleteController::class)
+            ->set(\LumineAdmin\Controller\AutocompleteController::class)
             ->autowire()
             ->autoconfigure()
             ->arg('$em', service(\Doctrine\ORM\EntityManagerInterface::class)->nullOnInvalid());
@@ -183,7 +183,7 @@ class LumineAdminBundle extends AbstractBundle
         // dependency would break the container in a maker-without-Doctrine setup.
         if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class) && class_exists(\Doctrine\ORM\EntityManager::class)) {
             $container->services()
-                ->set(\Sensiolabs\LumineAdminBundle\Maker\MakeAdminResource::class)
+                ->set(\LumineAdmin\Maker\MakeAdminResource::class)
                 ->autowire()
                 ->autoconfigure();
         }
@@ -202,7 +202,7 @@ class LumineAdminBundle extends AbstractBundle
 
         if ($config['audit_log']['enabled'] && $config['audit_log']['entity_class'] !== null) {
             $container->services()
-                ->set(\Sensiolabs\LumineAdminBundle\EventSubscriber\AuditLogSubscriber::class)
+                ->set(\LumineAdmin\EventSubscriber\AuditLogSubscriber::class)
                 ->autowire()
                 ->autoconfigure()
                 ->arg('$auditLogEntityClass', $config['audit_log']['entity_class']);
@@ -210,18 +210,18 @@ class LumineAdminBundle extends AbstractBundle
 
         if (class_exists(\Doctrine\ORM\EntityManager::class)) {
             $container->services()
-                ->set(\Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider::class)
+                ->set(\LumineAdmin\DataProvider\Doctrine\DoctrineOrmDataProvider::class)
                 ->autowire()
                 ->autoconfigure();
 
             $container->services()
-                ->alias(DataProviderInterface::class, \Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider::class)
+                ->alias(DataProviderInterface::class, \LumineAdmin\DataProvider\Doctrine\DoctrineOrmDataProvider::class)
                 ->public();
         }
 
         if (class_exists(\Symfony\Component\Mercure\HubInterface::class)) {
             $container->services()
-                ->set(\Sensiolabs\LumineAdminBundle\EventSubscriber\MercureResourceSubscriber::class)
+                ->set(\LumineAdmin\EventSubscriber\MercureResourceSubscriber::class)
                 ->autowire()
                 ->autoconfigure()
                 ->tag('doctrine.event_listener', ['event' => 'postPersist', 'lazy' => true])

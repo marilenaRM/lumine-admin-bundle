@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\Admin;
+namespace LumineAdmin\Tests\Application\Admin;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherDataProvider;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Weather\WeatherForecast;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
+use LumineAdmin\Tests\Application\Weather\WeatherDataProvider;
+use LumineAdmin\Tests\Application\Weather\WeatherForecast;
+use LumineAdmin\Dashboard\Widget\WidgetInterface;
 
 /**
  * Demo widget that receives WeatherDataProvider via Symfony DI (BKL-263).

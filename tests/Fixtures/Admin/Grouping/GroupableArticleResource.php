@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Grouping;
+namespace LumineAdmin\Tests\Fixtures\Admin\Grouping;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Article;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\ArticleStatus;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\ShowAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\EnumField;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Sensiolabs\LumineAdminBundle\Table\TableGroup;
-use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
+use LumineAdmin\Tests\Application\Entity\Article;
+use LumineAdmin\Tests\Application\Entity\ArticleStatus;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\ShowAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\EnumField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\Table\TableGroup;
+use LumineAdmin\Table\TableGroupCollection;
 
 #[AsAdminResource(label: 'Groupable Articles', slug: 'article-grouping')]
 final class GroupableArticleResource extends AbstractResource

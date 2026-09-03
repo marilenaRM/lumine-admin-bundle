@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\Action\BulkAction;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\ModalAction;
-use Sensiolabs\LumineAdminBundle\Action\RowAction;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Action\BulkAction;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\ModalAction;
+use LumineAdmin\Action\RowAction;
 
 final class ConditionalActionTest extends TestCase
 {
@@ -50,7 +50,7 @@ final class ConditionalActionTest extends TestCase
             })
             ->execute($record, ['approved' => true], $dataProvider);
 
-        $resource = $this->createMock(\Sensiolabs\LumineAdminBundle\Resource\AbstractResource::class);
+        $resource = $this->createMock(\LumineAdmin\Resource\AbstractResource::class);
         BulkAction::make('publish')
             ->handle(static function (array $ids) use (&$calls): void {
                 $calls[] = $ids;

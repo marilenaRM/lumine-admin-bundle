@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Field;
+namespace LumineAdmin\Field;
 
-use Sensiolabs\LumineAdminBundle\Form\Type\BuilderType;
+use LumineAdmin\Form\Type\BuilderType;
 
 final class BuilderField extends AbstractField
 {

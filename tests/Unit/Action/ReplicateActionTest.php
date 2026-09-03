@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
+namespace LumineAdmin\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Action\ActionPlacement;
-use Sensiolabs\LumineAdminBundle\Action\ReplicateAction;
+use LumineAdmin\Action\ActionPlacement;
+use LumineAdmin\Action\ReplicateAction;
 
 final class ReplicateActionTest extends TestCase
 {

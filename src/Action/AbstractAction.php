@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Action;
+namespace LumineAdmin\Action;
 
 abstract class AbstractAction implements ActionInterface, BadgeCapableInterface, ConditionalActionInterface, ShortcutCapableInterface, TooltipActionInterface, PlaceableActionInterface, ColorableActionInterface
 {

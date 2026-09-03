@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Action;
+namespace LumineAdmin\Action;
 
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Field\FieldInterface;
 
 final class ModalAction implements BadgeCapableInterface, ConditionalActionInterface, LifecycleActionInterface, ShortcutCapableInterface, TooltipActionInterface
 {

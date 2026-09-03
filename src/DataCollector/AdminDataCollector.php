@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\DataCollector;
+namespace LumineAdmin\DataCollector;
 
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistryInterface;
+use LumineAdmin\Registry\ResourceRegistryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\DataCollector\DataCollector;

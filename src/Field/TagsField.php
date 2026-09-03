@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Field;
+namespace LumineAdmin\Field;
 
-use Sensiolabs\LumineAdminBundle\Form\Type\TagsType;
+use LumineAdmin\Form\Type\TagsType;
 
 final class TagsField extends AbstractField
 {

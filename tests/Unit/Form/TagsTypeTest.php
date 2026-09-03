@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Form;
+namespace LumineAdmin\Tests\Unit\Form;
 
-use Sensiolabs\LumineAdminBundle\Form\Type\TagsType;
+use LumineAdmin\Form\Type\TagsType;
 use Symfony\Component\Form\Test\TypeTestCase;
 
 final class TagsTypeTest extends TypeTestCase

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Doctrine;
+namespace LumineAdmin\Doctrine;
 
 final class LikePattern
 {

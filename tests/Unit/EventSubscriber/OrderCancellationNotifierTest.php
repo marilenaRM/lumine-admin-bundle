@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\EventSubscriber;
+namespace LumineAdmin\Tests\Unit\EventSubscriber;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Order;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\OrderStatus;
-use Sensiolabs\LumineAdminBundle\Tests\Application\EventSubscriber\OrderCancellationNotifier;
+use LumineAdmin\Tests\Application\Entity\Order;
+use LumineAdmin\Tests\Application\Entity\OrderStatus;
+use LumineAdmin\Tests\Application\EventSubscriber\OrderCancellationNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Notification\Notification;
-use Sensiolabs\LumineAdminBundle\Notification\NotificationService;
-use Sensiolabs\LumineAdminBundle\Notification\NotificationStorageInterface;
-use Sensiolabs\LumineAdminBundle\Notification\SessionNotificationStorage;
+use LumineAdmin\Notification\Notification;
+use LumineAdmin\Notification\NotificationService;
+use LumineAdmin\Notification\NotificationStorageInterface;
+use LumineAdmin\Notification\SessionNotificationStorage;
 use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;

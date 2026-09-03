@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
+namespace LumineAdmin\Tests\Unit\Field;
 
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
-use Sensiolabs\LumineAdminBundle\Field\FieldOrSectionInterface;
-use Sensiolabs\LumineAdminBundle\Field\Step;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Field\Wizard;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\FieldInterface;
+use LumineAdmin\Field\FieldOrSectionInterface;
+use LumineAdmin\Field\Step;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Field\Wizard;
 
 final class WizardTest extends TestCase
 {

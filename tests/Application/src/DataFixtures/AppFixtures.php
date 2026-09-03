@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Sensiolabs\LumineAdminBundle\Tests\Application\DataFixtures;
+namespace LumineAdmin\Tests\Application\DataFixtures;
 
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Article;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\ArticleStatus;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Comment;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Department;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Employee;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\LeaveRequest;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\LeaveStatus;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Note;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Media;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\MediaType;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Category;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Order;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\OrderItem;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\OrderStatus;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Quote;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Setting;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\Tag;
-use Sensiolabs\LumineAdminBundle\Tests\Application\Entity\User;
+use LumineAdmin\Tests\Application\Entity\Article;
+use LumineAdmin\Tests\Application\Entity\ArticleStatus;
+use LumineAdmin\Tests\Application\Entity\Comment;
+use LumineAdmin\Tests\Application\Entity\Department;
+use LumineAdmin\Tests\Application\Entity\Employee;
+use LumineAdmin\Tests\Application\Entity\LeaveRequest;
+use LumineAdmin\Tests\Application\Entity\LeaveStatus;
+use LumineAdmin\Tests\Application\Entity\Note;
+use LumineAdmin\Tests\Application\Entity\Media;
+use LumineAdmin\Tests\Application\Entity\MediaType;
+use LumineAdmin\Tests\Application\Entity\Category;
+use LumineAdmin\Tests\Application\Entity\Order;
+use LumineAdmin\Tests\Application\Entity\OrderItem;
+use LumineAdmin\Tests\Application\Entity\OrderStatus;
+use LumineAdmin\Tests\Application\Entity\Product;
+use LumineAdmin\Tests\Application\Entity\Quote;
+use LumineAdmin\Tests\Application\Entity\Setting;
+use LumineAdmin\Tests\Application\Entity\Tag;
+use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;

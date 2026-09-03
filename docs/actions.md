@@ -5,13 +5,13 @@ For the public API and backward compatibility contract, see the [Public API and 
 Actions declare which operations are available for a resource. Primary actions are configured with `configureActions()`, while bulk, row and modal actions use dedicated hooks on the resource.
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Action\ExportAction;
-use Sensiolabs\LumineAdminBundle\Action\ImportAction;
-use Sensiolabs\LumineAdminBundle\Action\ShowAction;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Action\ExportAction;
+use LumineAdmin\Action\ImportAction;
+use LumineAdmin\Action\ShowAction;
 
 public function configureActions(): ActionCollection
 {
@@ -136,7 +136,7 @@ Effective authorization for the export endpoint is the global guard role, a conf
 
 ```php
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Action\ImportAction;
+use LumineAdmin\Action\ImportAction;
 use Symfony\Component\Translation\TranslatableMessage;
 
 ImportAction::make()
@@ -198,9 +198,9 @@ Import requires the action to be configured. Authorization checks the global gua
 Bulk actions are configured separately from primary actions:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\BulkAction;
-use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
+use LumineAdmin\Action\BulkAction;
+use LumineAdmin\Action\BulkActionCollection;
+use LumineAdmin\Action\BulkDeleteAction;
 use Doctrine\ORM\EntityManagerInterface;
 
 public function configureBulkActions(): BulkActionCollection
@@ -251,7 +251,7 @@ On interruption, the bulk endpoint rolls back and redirects to the resource list
 Custom `BulkAction` and `ModalAction` builders support the same lifecycle hooks:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\ActionInterruptedException;
+use LumineAdmin\Action\ActionInterruptedException;
 use Symfony\Component\Translation\TranslatableMessage;
 
 ModalAction::make('approveExpense')
@@ -282,8 +282,8 @@ These hooks apply only to custom business actions. CRUD lifecycle remains covere
 Row actions add custom links to each row in the list.
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\RowAction;
-use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
+use LumineAdmin\Action\RowAction;
+use LumineAdmin\Action\RowActionCollection;
 
 public function configureRowActions(): RowActionCollection
 {
@@ -310,9 +310,9 @@ Modal actions add row-level forms submitted from the list page.
 
 ```php
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Action\ModalAction;
-use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
-use Sensiolabs\LumineAdminBundle\Field\NumberField;
+use LumineAdmin\Action\ModalAction;
+use LumineAdmin\Action\ModalActionCollection;
+use LumineAdmin\Field\NumberField;
 
 public function configureModalActions(): ModalActionCollection
 {
@@ -378,7 +378,7 @@ The tooltip is rendered as both `title` (browser hover tooltip) and `aria-label`
 `LinkAction` renders a link to an absolute external URL, bypassing the Symfony router entirely.
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\LinkAction;
+use LumineAdmin\Action\LinkAction;
 
 public function configureActions(): ActionCollection
 {
