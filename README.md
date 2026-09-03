@@ -1,4 +1,4 @@
-# AdminBundle
+# LumineAdminBundle
 
 [![CI](https://github.com/marilenaRM/lumine-admin-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/marilenaRM/lumine-admin-bundle/actions/workflows/ci.yml)
 [![PHP](https://img.shields.io/badge/PHP-%3E%3D8.3-8892BF)](https://php.net)

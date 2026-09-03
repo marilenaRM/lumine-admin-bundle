@@ -340,3 +340,23 @@ Consequences :
 - la règle est appliquée par le test de garde `testControllersOnGlobalMountPointsAreEager` (`tests/Unit/Stimulus/StimulusLazyLoadingTest.php`), qui échoue si un contrôleur listé dans le `data-controller` d'un template de `GLOBAL_TEMPLATES` porte encore le marqueur lazy ;
 - `lumine-notifications` (`templates/components/NotificationsPanel.html.twig`, également rendu inconditionnellement par le layout) présente la même forme de défaut et constitue une dette connue, traitée dans un ticket séparé ; son template rejoindra `GLOBAL_TEMPLATES` à cette occasion ;
 - référence DEC-020, qui a établi le même raisonnement pour `lumine-inline-create`.
+
+## DEC-022 - Licence MIT en nom propre, et renommage du vendor `sensiolabs/` qui en découle
+
+Statut : accepted
+
+Contexte : BKL-269 spécifiait initialement « copyright SensioLabs » pour le fichier `LICENSE` du dépôt. Interrogée le 2026-09-02 sur le contenu à y mettre, la mainteneure a répondu « ce ne sera pas maintenu par Sensiolabs, donc c'est une licence en nom propre » — cette réponse supersède le texte initial du ticket. Le paquet Composer reste néanmoins nommé `sensiolabs/lumine-admin-bundle` (`composer.json`) et le namespace PHP est `Sensiolabs\LumineAdminBundle` : 626 fichiers sous `src/` et `tests/` déclarent ou importent ce namespace, pour 2639 occurrences au total (`git grep -oE "Sensiolabs\\\\LumineAdminBundle" -- src/ tests/`). `composer.json` (`autoload.psr-4`) mappe ce namespace vers `src/`, et `recipe/manifest.json` (clé `bundles`) porte la chaîne littérale `Sensiolabs\LumineAdminBundle\LumineAdminBundle`, que Symfony Flex lit pour enregistrer le bundle — renommer le vendor n'est donc pas une simple édition de métadonnées Packagist, ça touche l'autoload et l'enregistrement du bundle par Flex dans toute application consommatrice.
+
+Decision : livrer `LICENSE` maintenant avec une licence MIT en nom propre (copyright la mainteneure), sans renommer le vendor ni le namespace dans le périmètre de BKL-269 — celui-ci s'interdit tout changement de `src/`.
+
+**Suite, tranchée le 2026-09-03 :** le vendor **est** renommé, avant le tag `v0.1.0`. Paquet `marilenarm/lumine-admin-bundle`, namespace racine `LumineAdmin` (namespace *produit* et non *personne* : un futur transfert vers une organisation ne changera que le vendor Composer, pas une ligne de PHP). Le renommage est porté par **BKL-299**.
+
+Ce qui a emporté la décision : vérifié le 2026-09-03, `git tag -l` est vide en local **et** sur `origin`, et `repo.packagist.org` répond 404 pour ce paquet. Il n'existe donc aucun consommateur. Renommer aujourd'hui ne casse rien ; renommer après le tag casse le `composer.json`, les `use` et le `config/bundles.php` de chaque application consommatrice. La fenêtre où cette décision est gratuite se referme au premier tag — d'où l'arbitrage rendu maintenant plutôt que reporté avec BKL-270.
+
+Consequences :
+
+- publier sur Packagist sous le vendor `sensiolabs/` avec une licence à copyright personnel n'est pas cohérent — cette incohérence n'est pas créée par ce ticket (`composer.json` portait déjà `sensiolabs/lumine-admin-bundle` avant BKL-269) mais elle est désormais rendue explicite ;
+- BKL-299 devient **bloquant pour BKL-270** : le renommage doit précéder le tag, jamais le suivre ;
+- BKL-298 (remise à niveau d'`INTEGRATION.md`) est **ordonnancé après BKL-299**, sous peine d'écrire un namespace que le renommage remplacera aussitôt ;
+- le namespace Twig `@LumineAdmin` et le chemin de ressource `@LumineAdminBundle` dérivent du **nom de la classe de bundle**, qui ne change pas : ils survivent au renommage tels quels. La clé de configuration `lumine_admin` et les tags DI `lumine_admin.*` sont également inchangés ;
+- `recipe/manifest.json` porte la classe de bundle en chaîne littérale : un renommage qui l'oublie casse l'installation par recipe **sans échec à la compilation**. C'est le point de vérification qui ne peut pas être délégué aux tests.

@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
-    site: process.env.SITE ?? 'https://sensiolabs.github.io',
+    site: process.env.SITE ?? 'https://marilenarm.github.io',
     base: process.env.BASE_PATH ?? '/lumine-admin-bundle',
     integrations: [
         starlight({
@@ -13,10 +13,10 @@ export default defineConfig({
                 alt: 'LumineAdminBundle',
             },
             social: {
-                github: 'https://github.com/marilenaRM/admin-bundle',
+                github: 'https://github.com/marilenaRM/lumine-admin-bundle',
             },
             editLink: {
-                baseUrl: 'https://github.com/marilenaRM/admin-bundle/edit/main/website/',
+                baseUrl: 'https://github.com/marilenaRM/lumine-admin-bundle/edit/main/website/',
             },
             sidebar: [
                 {

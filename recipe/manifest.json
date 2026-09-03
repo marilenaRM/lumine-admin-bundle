@@ -20,7 +20,7 @@
         "",
         "    $ php bin/console importmap:require @hotwired/turbo",
         "",
-        "  Documentation: https://github.com/sensiolabs/lumine-admin-bundle",
+        "  Documentation: https://github.com/marilenaRM/lumine-admin-bundle",
         ""
     ]
 }

@@ -35,7 +35,7 @@ Resources not added to any group are automatically rendered at the bottom as an 
 ```php
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
 
-NavigationLink::make('Documentation', 'https://sensiolabs.github.io/lumine-admin-bundle')
+NavigationLink::make('Documentation', 'https://marilenarm.github.io/lumine-admin-bundle')
 ```
 
 Renders an external link in the sidebar, opening in a new tab.
@@ -72,7 +72,7 @@ final class AppDashboard extends AbstractDashboard
                 ->setIcon('users')
                 ->add(UserResource::class),
             NavigationSeparator::make(),
-            NavigationLink::make('Documentation', 'https://sensiolabs.github.io/lumine-admin-bundle'),
+            NavigationLink::make('Documentation', 'https://marilenarm.github.io/lumine-admin-bundle'),
         ];
     }
 }
