@@ -5056,14 +5056,24 @@ Le paquet s'appelle `sensiolabs/lumine-admin-bundle` et le namespace racine est 
 2. Namespace racine `Sensiolabs\LumineAdminBundle` → `LumineAdmin` dans `src/` et `tests/`. La classe de bundle devient `LumineAdmin\LumineAdminBundle`.
 3. `composer.json` : mettre à jour `autoload.psr-4` **et** `autoload-dev.psr-4` (qui mappe aussi `Sensiolabs\LumineAdminBundle\Tests\`).
 4. `recipe/manifest.json` : la clé `bundles` porte la chaîne littérale `Sensiolabs\\LumineAdminBundle\\LumineAdminBundle`, que Flex lit pour enregistrer le bundle. Un renommage qui l'oublie casse toute installation par recipe **sans que rien n'échoue à la compilation**.
-5. Documentation : `ARCHITECTURE.md`, `ARCHITECTURE.en.md`, `COMPARATIF.md`, `DECISIONS.md`, `CHANGELOG.md`, `docs/`, `website/src/content/docs/`, `README.md`. Vérifier aussi le nommage des catalogues de `translations/`.
-6. Vérifier qu'aucune chaîne `Sensiolabs` ne subsiste : `git grep -i sensiolabs` doit ne ramener que les mentions **historiques assumées** (l'énoncé de DEC-022, les entrées de CHANGELOG antérieures).
+5. **`config/services.yaml` et `config/routes.yaml`** — le préfixe de découverte PSR-4 (`Sensiolabs\LumineAdminBundle\:`), 14 FQCN de services et l'`AdminRouteLoader` de `routes.yaml`. Oubli bruyant : le conteneur ne compile plus.
+6. **Les 5 templates Twig portant `is instanceof('Sensiolabs\\LumineAdminBundle\\…')`** — `ResourceList.html.twig`, `Table.html.twig` (12 occurrences à elle seule), `Tabs.html.twig`, `resource/show.html.twig`, plus `tests/Application/templates/admin/contact_form.html.twig`. **Oubli silencieux, et c'est le point le plus dangereux du ticket** : `is instanceof` sur un FQCN inexistant ne lève rien, il retourne `false`. Les tooltips d'action, les raccourcis de création, les colonnes empilées et les callouts d'onglet cessent simplement de s'afficher, sans erreur, sans exception, et sans qu'un test de rendu qui n'assert que le statut HTTP ne le voie.
+7. Documentation : `ARCHITECTURE.md`, `ARCHITECTURE.en.md`, `COMPARATIF.md`, `DECISIONS.md`, `CHANGELOG.md`, `docs/` (13 fichiers), `website/src/content/docs/` (9 fichiers, dont `navigation.md`, `getting-started.mdx`, `index.mdx`), `README.md`. Vérifier aussi le nommage des catalogues de `translations/`.
+8. Les chemins `@source "../vendor/sensiolabs/lumine-admin-bundle/templates/**/*.twig"` de la configuration Tailwind, documentés dans `README.md:79`, `docs/assets.md:14`, `docs/configuration.md:115` et `website/src/content/docs/getting-started.mdx:63` : ils portent le **nom de paquet**, donc le chemin d'installation dans `vendor/`. Un oubli ici et le CSS du bundle n'est plus scanné chez le consommateur — encore un échec silencieux, à l'exécution du build front.
+9. Vérifier qu'aucune chaîne `Sensiolabs` ne subsiste : `git grep -i sensiolabs` doit ne ramener que les mentions **historiques assumées** (l'énoncé de DEC-022, les entrées de CHANGELOG antérieures, l'énoncé du présent ticket).
+
+**Volumétrie mesurée le 2026-09-03** (`git grep -lI` sur les fichiers suivis) : **673 fichiers** au total — 238 dans `src/`, 374 dans `tests/`, 33 en Markdown/MDX, 14 en YAML, 5 en Twig, 2 en JSON. Le renommage doit être **atomique** : tout état intermédiaire où la doc et le code divergent est pire que l'état actuel.
 
 **⚠️ Ne pas toucher, ce sont des faux positifs :**
 
 - **Le namespace Twig `@LumineAdmin`** (`src/LumineAdminBundle.php`, lignes 129 et 238) et **le chemin de ressource `@LumineAdminBundle`** (`README.md:58`, import de routes) dérivent tous deux du **nom de la classe de bundle**, pas du namespace PHP. La classe reste `LumineAdminBundle`, donc **les deux restent valides à l'identique**. Les réécrire casse le rendu des templates ou le chargement des routes.
 - **La clé de configuration `lumine_admin` et les tags DI `lumine_admin.*`** sont indépendants du namespace — inchangés.
 
-**Critère d'acceptation :** suite verte au niveau de la baseline du jour (PHPUnit 2603 / 0 failure, PHPStan `[OK]`, Vitest 248), `composer validate --strict` valide, et une installation par recipe Flex vérifiée — c'est le point 4 qui ne peut pas échouer silencieusement autrement.
+**Critère d'acceptation :** suite verte au niveau de la baseline du jour (PHPUnit 2603 / 0 failure, PHPStan `[OK]`, Vitest 248) et `composer validate --strict` valide — **mais la suite verte ne suffit pas**, puisque trois des points ci-dessus échouent sans rien casser. À vérifier en plus, à la main :
 
-**Portée :** bundle (`src/`, `tests/`, `composer.json`, `recipe/`, docs). **Dépend de :** BKL-269 (PR #27 ouverte, à fusionner d'abord — elle pose le `LICENSE` dont ce renommage est la conséquence). **Bloque :** BKL-270 (doit précéder le tag) et BKL-298 (qui doit écrire les noms d'après-renommage).
+- une installation par recipe Flex (point 4) ;
+- le rendu réel d'une liste et d'un formulaire à onglets, tooltips et colonnes empilées compris (point 6) — idéalement via les specs Playwright de `lumine-admin-app`, seul juge de bout en bout des correctifs de ce bundle ;
+- `git grep -c "is instanceof('Sensiolabs" -- '*.twig'` doit retourner 0 (point 6) ;
+- le build Tailwind d'une application consommatrice (point 8).
+
+**Portée :** bundle — `src/`, `tests/`, `config/`, `templates/`, `composer.json`, `recipe/`, docs et `website/`. **Dépend de :** BKL-269 (PR #27 ouverte, à fusionner d'abord — elle pose le `LICENSE` dont ce renommage est la conséquence). **Bloque :** BKL-270 (doit précéder le tag) et BKL-298 (qui doit écrire les noms d'après-renommage).
