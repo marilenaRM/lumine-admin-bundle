@@ -1,9 +1,9 @@
-# AdminBundle — Guide d'intégration
+# LumineAdminBundle — Guide d'intégration
 
 ## 1. Installation
 
 ```bash
-composer require maruf/admin-bundle
+composer require marilenarm/lumine-admin-bundle
 ```
 
 ## 2. Enregistrement du bundle
@@ -12,30 +12,30 @@ composer require maruf/admin-bundle
 // config/bundles.php
 return [
     // ...
-    Maruf\AdminBundle\AdminBundle::class => ['all' => true],
+    LumineAdmin\LumineAdminBundle::class => ['all' => true],
 ];
 ```
 
 ## 3. Configuration
 
 ```yaml
-# config/packages/admin.yaml
-admin:
+# config/packages/lumine_admin.yaml
+lumine_admin:
     title: 'Mon Administration'
     route_prefix: '/admin'        # non fonctionnel Phase 1 — hardcodé
     primary_color: 'indigo'
     dark_mode: false
     security:
         guard_role: 'ROLE_ADMIN'
-        login_route: 'app_login'
+        logout_route: 'app_logout'
 ```
 
 ## 4. Import des routes
 
 ```yaml
-# config/routes/admin.yaml
-_admin:
-    resource: '@AdminBundle/config/routes.yaml'
+# config/routes/lumine_admin.yaml
+lumine_admin:
+    resource: '@LumineAdminBundle/config/routes.yaml'
 ```
 
 ## 5. Créer une ressource
@@ -57,17 +57,17 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use App\Entity\User;
-use Maruf\AdminBundle\Action\ActionCollection;
-use Maruf\AdminBundle\Action\CreateAction;
-use Maruf\AdminBundle\Action\DeleteAction;
-use Maruf\AdminBundle\Action\EditAction;
-use Maruf\AdminBundle\Attribute\AsAdminResource;
-use Maruf\AdminBundle\Field\BooleanField;
-use Maruf\AdminBundle\Field\DateTimeField;
-use Maruf\AdminBundle\Field\EmailField;
-use Maruf\AdminBundle\Field\FieldCollection;
-use Maruf\AdminBundle\Field\TextField;
-use Maruf\AdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\BooleanField;
+use LumineAdmin\Field\DateTimeField;
+use LumineAdmin\Field\EmailField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Utilisateurs', icon: 'user', order: 1)]
 final class UserResource extends AbstractResource
