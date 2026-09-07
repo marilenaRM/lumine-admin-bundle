@@ -4977,7 +4977,15 @@ Mesures : sur un chargement à froid, le badge lit `{hidden:false, text:'3'}` à
 
 **Cause racine : BKL-297** — `lumine-notifications` portait `lazy` sur un point de montage global. Au moment de la livraison de ce ticket, BKL-297 était ouverte et le correctif app se contentait de rendre la spec déterministe face au comportement d'alors, sans prétendre corriger le défaut. **Elle a été traitée depuis** : le marqueur `lazy` est retiré du contrôleur (`8c6f963`, 2026-09-07), qui est désormais eager.
 
-Le correctif app reste néanmoins valide et utile, et n'est pas à retirer : sous AssetMapper, un contrôleur eager est toujours fetché comme module individuel via l'importmap, donc la barrière `waitForResponse` continue de synchroniser — ce point avait été vérifié *avant* la fusion de BKL-297, précisément pour que la spec ne devienne pas une pendaison au moment où le contrôleur changerait de mode de chargement. Elle protège en outre contre le motif général — une écriture DOM antérieure à `connect()` — qui ne disparaît pas avec le `lazy`, il se réduit.
+**Épilogue (2026-09-07) — la barrière côté app a été retirée, redondante depuis BKL-297** (PR marilenaRM/lumine-admin-app#9, qui annule #8 ; le fichier revient à l'octet près à son état antérieur).
+
+Ce paragraphe affirmait la veille que le correctif app « n'est pas à retirer », au motif qu'un contrôleur eager reste fetché comme module individuel via l'importmap — donc que la barrière continuerait de synchroniser. Le premier point est vrai et a été vérifié (`200 lumine_notifications_controller-38ObSag.js` : aucun risque de pendaison). La conclusion, elle, ne tenait pas : **synchroniser encore n'est pas être encore utile.**
+
+Mesuré contre le contrôleur eager : la séquence d'origine sans barrière — écrire le badge juste après `page.goto` — n'est **plus jamais écrasée (0/15)**, et la spec sans barrière passe **10/10** en passages consécutifs. `connect()` ne gagne plus la course.
+
+Ce qui a tranché n'est pas ce chiffre, qui autorisait encore de la garder par prudence — un module eager se charge toujours de façon asynchrone, et 0/15 sur une machine au repos ne prouve pas une fenêtre nulle sous charge. C'est que le commentaire du helper affirmait **au présent** que le contrôleur porte `stimulusFetch: 'lazy'`, devenu faux : la conserver imposait de réécrire la justification d'un défaut qui n'existe plus. Un commentaire qu'il faut réécrire pour rester vrai signale du code à retirer.
+
+**Le correctif durable de ce ticket est donc BKL-297, pas le correctif app.** Ce dernier a bien été livré et corrigeait le comportement d'alors — l'attribution ci-dessus reste exacte pour la période — mais il n'existe plus dans le code. Ce qui subsiste de son apport est le diagnostic consigné dans cette entrée, en particulier le constat qu'aucun attribut posé par `connect()` n'est distinguable du rendu serveur : c'est lui qui établissait qu'aucune correction côté app ne pouvait être autre chose qu'un contournement.
 
 **Note de méthode :** les deux diagnostics erronés de ce ticket ont été produits sans exécuter l'application — le premier a coûté une recherche de « quelle spec laisse l'état » qui n'avait pas d'objet. Une caractérisation (vert/rouge, reproductible) n'est pas un diagnostic.
 
