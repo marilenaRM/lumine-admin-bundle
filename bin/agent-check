@@ -12,7 +12,15 @@ if ! docker compose version >/dev/null 2>&1; then
     exit 1
 fi
 
-if ! docker compose ps --status running --services 2>/dev/null | grep -qx php; then
+# Keep compose's own stderr: "cannot reach the daemon" and "the stack is down"
+# need different answers, and reporting the first as the second sends the
+# operator to a command that fails the same way.
+if ! running_services=$(docker compose ps --status running --services 2>&1); then
+    printf "\033[1;31m%s\033[0m\n%s\n" "docker compose could not inspect this project's stack:" "$running_services" >&2
+    exit 1
+fi
+
+if ! printf '%s\n' "$running_services" | grep -qx php; then
     printf "\033[1;31m%s\033[0m\n" "The php service is not running. Start the stack with: docker compose up -d --build" >&2
     exit 1
 fi

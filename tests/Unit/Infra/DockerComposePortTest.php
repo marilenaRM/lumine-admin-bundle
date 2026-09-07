@@ -45,6 +45,39 @@ final class DockerComposePortTest extends TestCase
     }
 
     /**
+     * The assertion above resolves the *effective* port, which `.env` alone
+     * decides while it sets `POSTGRES_PORT`. That leaves the compose file's own
+     * default unguarded: restoring `${POSTGRES_PORT:-5432}` there keeps the
+     * effective port at `0` and stays green, yet anyone resolving this file
+     * without this repository's `.env` — `--env-file`, `--project-directory`,
+     * or the file reused elsewhere — would bind 5432 again.
+     */
+    public function testComposeFileOwnDefaultIsEphemeral(): void
+    {
+        [$hostPortExpression] = self::dbPortEntryParts();
+
+        self::assertSame(
+            '0',
+            self::declaredDefault($hostPortExpression),
+            'The default baked into docker-compose.yml must itself be the ephemeral port "0", '
+            .'so the file cannot reintroduce a fixed host port when resolved without this repository\'s .env (BKL-295).',
+        );
+    }
+
+    /**
+     * Returns the literal default of a `${VAR:-default}` expression, or the
+     * expression itself when it carries no default to fall back on.
+     */
+    private static function declaredDefault(string $expression): string
+    {
+        if (1 === preg_match('/^\$\{[A-Za-z_][A-Za-z0-9_]*:-(.*)\}$/', $expression, $matches)) {
+            return $matches[1];
+        }
+
+        return $expression;
+    }
+
+    /**
      * @return array{0: string, 1: string} [hostPortExpression, containerPort]
      */
     private static function dbPortEntryParts(): array
