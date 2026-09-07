@@ -22,13 +22,15 @@ return [
 # config/packages/lumine_admin.yaml
 lumine_admin:
     title: 'Mon Administration'
-    route_prefix: '/admin'        # non fonctionnel Phase 1 — hardcodé
+    route_prefix: '/admin'
     primary_color: 'indigo'
     dark_mode: false
     security:
         guard_role: 'ROLE_ADMIN'
         logout_route: 'app_logout'
 ```
+
+Ce bloc ne montre qu'un sous-ensemble des clés. Le bundle expose également `showcase_features`, `locales`, `rtl_locales` et `impersonation`, détaillées dans **docs/configuration.md**, ainsi que `events` et `audit_log`, pour lesquelles l'arbre de configuration fait foi (`LumineAdmin\LumineAdminBundle::configure()`).
 
 ## 4. Import des routes
 
@@ -83,7 +85,7 @@ final class UserResource extends AbstractResource
             TextField::make('name')->setSortable()->setSearchable(),
             EmailField::make('email')->setSortable()->setSearchable(),
             BooleanField::make('isActive')->setLabel('Actif'),
-            DateTimeField::make('createdAt')->setLabel('Créé le')->setSortable()->hideInForm(),
+            DateTimeField::make('createdAt')->setLabel('Créé le')->setSortable()->hideOnForm(),
         ]);
     }
 
@@ -116,9 +118,9 @@ URL par défaut : `http://localhost/admin`
 
 Voir le **README.md** à la racine — `make install` suffit pour démarrer.
 
-## Limitations Phase 1
+## Limites connues
 
-- `route_prefix` est hardcodé à `/admin` dans le contrôleur
-- Pas de RelationField (ManyToOne/OneToMany)
-- Pas de LiveComponent / Twig Component UX
-- Tailwind CSS via CDN (remplacer par AssetMapper + Tailwind CLI en production)
+- `RelationField` s'appuie sur `EntityType` (bridge Doctrine) et requiert donc `doctrine/orm`, alors que le reste du bundle démarre sans Doctrine.
+- `make:admin:resource` n'est disponible que si `symfony/maker-bundle` **et** `doctrine/orm` sont installés.
+- Le bundle ne fournit aucun CSS compilé : le build Tailwind de l'application consommatrice doit scanner ses templates via `@source` (voir la section Tailwind du **README.md**).
+- Les actions modales, le CRUD en modale (`inlineModal()`) et le formulaire de création inline chargent leur contenu dans un `<turbo-frame>` : sans l'asset JavaScript `@hotwired/turbo` dans l'entrypoint de l'application, la modale s'ouvre mais reste bloquée sur son état de chargement, **sans aucune erreur serveur** (voir `docs/assets.md`). Sur une ressource en `inlineModal()`, la création perd son seul point d'entrée dans l'interface ; l'édition reste atteignable par la page *Voir*, si la ressource expose une action *Show*.
