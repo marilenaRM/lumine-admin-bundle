@@ -2,7 +2,26 @@
 
 set -eu
 
-docker compose exec -T php sh -lc 'git config --global --get-all safe.directory | grep -qx /srv || git config --global --add safe.directory /srv'
+if ! command -v docker >/dev/null 2>&1; then
+    printf "\033[1;31m%s\033[0m\n" "docker is not installed or not on PATH. Install Docker, then re-run ./bin/agent-check." >&2
+    exit 1
+fi
+
+if ! docker compose version >/dev/null 2>&1; then
+    printf "\033[1;31m%s\033[0m\n" "docker compose is not usable. Check your Docker installation, then re-run ./bin/agent-check." >&2
+    exit 1
+fi
+
+if ! docker compose ps --status running --services 2>/dev/null | grep -qx php; then
+    printf "\033[1;31m%s\033[0m\n" "The php service is not running. Start the stack with: docker compose up -d --build" >&2
+    exit 1
+fi
+
+# Run from a neutral directory: in a git worktree, /srv/.git is a gitfile
+# pointing at a host path that is not mounted in the container, so git aborts
+# on repository discovery with "fatal: not a git repository" — even for this
+# --global operation, which needs no repository at all.
+docker compose exec -T php sh -lc 'cd /tmp && { git config --global --get-all safe.directory | grep -qx /srv || git config --global --add safe.directory /srv; }'
 
 run() {
     printf "\n\033[1;34m%s\033[0m\n" "$*"
