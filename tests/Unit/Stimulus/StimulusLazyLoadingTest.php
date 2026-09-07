@@ -17,6 +17,7 @@ final class StimulusLazyLoadingTest extends TestCase
     private const array GLOBAL_TEMPLATES = [
         __DIR__ . '/../../../templates/layout.html.twig',
         __DIR__ . '/../../../templates/components/FlashMessages.html.twig',
+        __DIR__ . '/../../../templates/components/NotificationsPanel.html.twig',
     ];
 
     private const array EAGER_CONTROLLERS = [
@@ -25,6 +26,7 @@ final class StimulusLazyLoadingTest extends TestCase
         'lumine_inline_create_controller.js',
         'lumine_modal_action_controller.js',
         'lumine_modal_crud_controller.js',
+        'lumine_notifications_controller.js',
         'lumine_toast_controller.js',
     ];
 
@@ -42,7 +44,6 @@ final class StimulusLazyLoadingTest extends TestCase
         'lumine_form_guard_controller.js',
         'lumine_nav_group_controller.js',
         'lumine_media_upload_controller.js',
-        'lumine_notifications_controller.js',
         'lumine_password_controller.js',
         'lumine_reactive_form_controller.js',
         'lumine_reorder_controller.js',
