@@ -24,6 +24,13 @@ final class Tabs implements FieldOrSectionInterface
         return $this;
     }
 
+    public function addTab(Tab $tab): self
+    {
+        $this->tabs[] = $tab;
+
+        return $this;
+    }
+
     /** @return Tab[] */
     public function getTabs(): array
     {

@@ -27,18 +27,25 @@
 
     {# Tab panels — all panels stay in the DOM for form submission; Stimulus manages visibility #}
     {% for tabEntry in tabsData %}
+        {% set colsMap = {2: 'grid gap-4 grid-cols-2', 3: 'grid gap-4 grid-cols-3', 4: 'grid gap-4 grid-cols-4'} %}
+        {% set innerClass = tabEntry.tab.getColumns > 1 ? (colsMap[tabEntry.tab.getColumns] ?? ('grid gap-4 grid-cols-' ~ tabEntry.tab.getColumns)) : 'space-y-5' %}
         <div data-lumine-tabs-target="panel"
              id="lumine-panel-{{ tabsKey }}-{{ loop.index0 }}"
              role="tabpanel"
              aria-labelledby="lumine-tab-{{ tabsKey }}-{{ loop.index0 }}"
              class="px-5 py-5 space-y-5">
-            {% for field in tabEntry.fields %}
-                {% if field is instanceof('LumineAdmin\\Field\\Callout') %}
-                    <twig:LumineAdmin:Callout :callout="field" />
-                {% else %}
-                    <twig:LumineAdmin:FieldRow :formField="form[field.name]" />
-                {% endif %}
-            {% endfor %}
+            {% if tabEntry.tab.getDescription %}
+                <p class="mt-0.5 text-xs text-ink-500 dark:text-ink-400">{{ tabEntry.tab.getDescription|trans }}</p>
+            {% endif %}
+            <div class="{{ innerClass }}">
+                {% for field in tabEntry.fields %}
+                    {% if field is instanceof('LumineAdmin\\Field\\Callout') %}
+                        <twig:LumineAdmin:Callout :callout="field" />
+                    {% else %}
+                        <twig:LumineAdmin:FieldRow :formField="form[field.name]" />
+                    {% endif %}
+                {% endfor %}
+            </div>
         </div>
     {% endfor %}
 </div>

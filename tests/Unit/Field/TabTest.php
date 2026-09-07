@@ -32,4 +32,36 @@ final class TabTest extends TestCase
 
         self::assertSame([$a, $b], $tab->getFields());
     }
+
+    public function testDefaultsAreCorrect(): void
+    {
+        $tab = Tab::make('X');
+
+        self::assertNull($tab->getDescription());
+        self::assertSame(1, $tab->getColumns());
+    }
+
+    public function testDescriptionIsStoredAndReturned(): void
+    {
+        $tab = Tab::make('X')->withDescription('desc');
+
+        self::assertSame('desc', $tab->getDescription());
+    }
+
+    public function testColumnsIsStoredAndClamped(): void
+    {
+        self::assertSame(2, Tab::make('X')->withColumns(2)->getColumns());
+        self::assertSame(1, Tab::make('X')->withColumns(0)->getColumns());
+        self::assertSame(1, Tab::make('X')->withColumns(-1)->getColumns());
+    }
+
+    public function testChainableFluentApi(): void
+    {
+        $tab = Tab::make('X')
+            ->withDescription('desc')
+            ->withColumns(3);
+
+        self::assertSame('desc', $tab->getDescription());
+        self::assertSame(3, $tab->getColumns());
+    }
 }

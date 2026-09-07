@@ -6,6 +6,9 @@ namespace LumineAdmin\Field;
 
 final class Tab
 {
+    private ?string $description = null;
+    private int $columns = 1;
+
     /** @param FieldOrSectionInterface[] $fields */
     private function __construct(
         private readonly string $label,
@@ -18,9 +21,33 @@ final class Tab
         return new self($label, $fields);
     }
 
+    public function withDescription(string $description): self
+    {
+        $this->description = $description;
+
+        return $this;
+    }
+
+    public function withColumns(int $n): self
+    {
+        $this->columns = max(1, $n);
+
+        return $this;
+    }
+
     public function getLabel(): string
     {
         return $this->label;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function getColumns(): int
+    {
+        return $this->columns;
     }
 
     /** @return FieldOrSectionInterface[] */

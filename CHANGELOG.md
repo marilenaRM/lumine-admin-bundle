@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `LICENSE` at the repository root — MIT, `Copyright (c) 2026 Marilena Ruffelaere`. `composer.json` has declared `"license": "MIT"` and the README badge has linked to `LICENSE` since before the rename, with no such file present (BKL-269)
+- `Tab::withDescription()` and `Tab::withColumns()`, mirroring the existing `Section` methods, plus `Tabs::addTab(Tab $tab)` to attach a pre-built tab — `Tabs.html.twig` now renders the tab panel description and column grid when set, and stays a single-column stack when not (BKL-292)
 
 ### Changed
 

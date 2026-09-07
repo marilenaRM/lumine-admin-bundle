@@ -60,6 +60,24 @@ final class TabsTest extends TestCase
         self::assertSame($tabs, $result);
     }
 
+    public function testAddTabAppendsPreBuiltTabWithDescriptionAndColumns(): void
+    {
+        $tabs = Tabs::make()->addTab(Tab::make('X')->withDescription('d')->withColumns(2));
+
+        $result = $tabs->getTabs();
+        self::assertCount(1, $result);
+        self::assertSame('d', $result[0]->getDescription());
+        self::assertSame(2, $result[0]->getColumns());
+    }
+
+    public function testAddTabIsFluentAndReturnsSelf(): void
+    {
+        $tabs = Tabs::make();
+        $result = $tabs->addTab(Tab::make('X'));
+
+        self::assertSame($tabs, $result);
+    }
+
     public function testFieldCollectionFlattensTabsFields(): void
     {
         $collection = FieldCollection::make([
