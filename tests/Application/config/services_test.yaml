@@ -57,6 +57,11 @@ services:
         autowire: true
         autoconfigure: true
 
+    LumineAdmin\Tests\Fixtures\Admin\TabLayout\:
+        resource: '../../Fixtures/Admin/TabLayout/'
+        autowire: true
+        autoconfigure: true
+
     LumineAdmin\Tests\Fixtures\Admin\InlineCreate\:
         resource: '../../Fixtures/Admin/InlineCreate/'
         autowire: true

@@ -128,6 +128,28 @@ Tabs::make()
 |---|---|
 | `Tabs::make()` | Creates a tab layout. |
 | `tab(string $label, array $fields = [])` | Appends a tab with its label and fields. |
+| `addTab(Tab $tab)` | Appends an already-built `Tab`, the way to reach `withDescription()`/`withColumns()`. |
+
+### Tab description and columns
+
+Build a `Tab` explicitly to add helper text and a column grid, then attach it with `addTab()`:
+
+```php
+Tabs::make()
+    ->addTab(
+        Tab::make('Pricing', [
+            MoneyField::make('price')->setCurrency('EUR'),
+        ])
+            ->withDescription('Commercial fields shown together.')
+            ->withColumns(2)
+    )
+```
+
+| Method | Description |
+|---|---|
+| `Tab::make(string $label, array $fields = [])` | Creates a tab with its label and fields. |
+| `withDescription(string $description)` | Adds helper text under the tab's panel, rendered when the tab is active. |
+| `withColumns(int $n)` | Renders the tab's form fields in `n` columns. Values below `1` are normalized to `1`. |
 
 Tabs are rendered by the bundled `lumine-tabs` Stimulus controller. All tab panels remain in the DOM so every field is submitted with the form; the controller only manages visibility and ARIA state.
 
