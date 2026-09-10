@@ -70,14 +70,17 @@ Every generated admin route checks `lumine_admin.security.guard_role` before doi
 lumine_admin:
     security:
         guard_role: 'ROLE_ADMIN'
-        login_route: 'app_login'
+        logout_route: 'app_logout'
 ```
 
 | Key | Default | Type |
 |---|---|---|
 | `lumine_admin.security.guard_role` | `'ROLE_ADMIN'` | `string` |
+| `lumine_admin.security.logout_route` | `'app_logout'` | `string` |
 
 Use this role for the minimum permission required to enter the admin area. Users without this role receive Symfony's normal access-denied handling.
+
+`logout_route` names the application route behind the sidebar logout link; the link is hidden when that route is not registered. The bundle performs no login redirect of its own, so there is no `login_route` option — see the [Configuration reference](configuration.md#securitylogout_route).
 
 ## Custom Page Roles
 

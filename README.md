@@ -68,8 +68,13 @@ lumine_admin:
     primary_color: 'indigo'
     security:
         guard_role: 'ROLE_ADMIN'
-        login_route: 'app_login'
+        logout_route: 'app_logout'
 ```
+
+This is a subset of the available keys. The bundle also exposes `dark_mode`,
+`showcase_features`, `locales`, `rtl_locales`, `events`, `impersonation` and
+`audit_log` — every key, type and default is listed in the
+[Configuration reference](docs/configuration.md).
 
 ### 4. Add Tailwind sources
 

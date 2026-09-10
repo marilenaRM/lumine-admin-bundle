@@ -53,12 +53,16 @@ lumine_admin:
     title: 'Administration'
     security:
         guard_role: 'ROLE_ADMIN'
-        login_route: 'app_login'
+        logout_route: 'app_logout'
 ```
 
 ---
 
 ## `lumine_admin.yaml` keys
+
+Every key below is optional and shown with the default applied by the
+configuration tree (`LumineAdmin\LumineAdminBundle::configure()`). The block is
+exhaustive: it lists every node the bundle accepts.
 
 ```yaml
 # config/packages/lumine_admin.yaml
@@ -69,13 +73,25 @@ lumine_admin:
     dark_mode: false             # Static default — users can toggle at runtime
     showcase_features: false     # Demo/dev only — never force true in production
     locales: ['en', 'fr']        # Locales exposed in the admin language switcher
+    rtl_locales: ['ar', 'he', 'fa', 'ur']   # Locales rendered right-to-left
 
     security:
-        guard_role: 'ROLE_ADMIN'   # Role required to access any admin page
-        login_route: 'app_login'   # Route name for the login page redirect
+        guard_role: 'ROLE_ADMIN'     # Role required to access any admin page
+        logout_route: 'app_logout'   # Route behind the sidebar logout link
+
+    events:
+        enabled: true              # Master switch for all CRUD events
+        create: true               # Dispatch BeforeCreate / AfterCreate
+        update: true               # Dispatch BeforeUpdate / AfterUpdate
+        delete: true               # Dispatch BeforeDelete / AfterDelete
+        replicate: true            # Dispatch BeforeReplicate / AfterReplicate
 
     impersonation:
         enabled: false             # Opt-in: show switch_user UI in the sidebar
+
+    audit_log:
+        enabled: false             # Opt-in: persist CRUD mutations
+        entity_class: null         # FQCN of your audit-log entity — required
 ```
 
 ### `title`
@@ -234,13 +250,112 @@ public function canEdit(): bool|string
 
 `$this->security` is automatically injected into every resource. The fallback voter runs before the action's `->requireRole()` when both are set. Configure Symfony's `priority` access-decision strategy and add an application voter to replace fallback decisions with entity-specific rules.
 
-### `security.login_route`
+### `security.logout_route`
 
 | Key | Default | Type |
 |---|---|---|
-| `lumine_admin.security.login_route` | `'app_login'` | `string` |
+| `lumine_admin.security.logout_route` | `'app_logout'` | `string` |
 
-Route name used for the "Back to login" link and the access-denied redirect.
+Name of the application route behind the logout link rendered at the bottom of
+the admin sidebar, next to the current user. The bundle does not declare this
+route — it belongs to your firewall configuration.
+
+The value is exposed to Twig as `admin.logout_route`, alongside
+`admin.logout_route_exists`, which is `true` only when the name resolves in the
+router's route collection. The sidebar renders the link under that condition, so
+a missing or misspelled route name hides the logout link instead of raising an
+error. If the logout link never appears, check that the route name configured
+here matches the one declared by your firewall.
+
+The bundle never redirects to a login page itself: unauthenticated or
+insufficiently privileged requests raise Symfony's standard
+`AccessDeniedException`, which your firewall's entry point handles. There is no
+`login_route` option.
+
+---
+
+### `events`
+
+| Key | Default | Type |
+|---|---|---|
+| `lumine_admin.events.enabled` | `true` | `bool` |
+| `lumine_admin.events.create` | `true` | `bool` |
+| `lumine_admin.events.update` | `true` | `bool` |
+| `lumine_admin.events.delete` | `true` | `bool` |
+| `lumine_admin.events.replicate` | `true` | `bool` |
+
+Controls the CRUD events the admin controller dispatches around write
+operations. Each operation dispatches a `Before*` event before the write and an
+`After*` event once it has been applied:
+
+| Operation | Events |
+|---|---|
+| `create` | `LumineAdmin\Event\BeforeCreate`, `LumineAdmin\Event\AfterCreate` |
+| `update` | `LumineAdmin\Event\BeforeUpdate`, `LumineAdmin\Event\AfterUpdate` |
+| `delete` | `LumineAdmin\Event\BeforeDelete`, `LumineAdmin\Event\AfterDelete` |
+| `replicate` | `LumineAdmin\Event\BeforeReplicate`, `LumineAdmin\Event\AfterReplicate` |
+
+`enabled` is a master switch evaluated together with the per-operation flag, so
+`enabled: false` suppresses every event regardless of the individual flags, and
+`enabled: true` with `update: false` suppresses only the update pair.
+
+**These events cover the single-record create, edit, delete and replicate
+actions only.** The following write paths do not dispatch them, so a listener
+registered on the events above will not see the records they touch:
+
+- bulk actions, including `BulkDeleteAction` and `BulkForceDeleteAction`
+- the inline create form
+- relation-manager writes on a detail page
+- anything your own services or the entity manager write outside the admin
+
+Every `Before*` event extends Symfony's `Event`, and the controller checks its
+propagation: calling `stopPropagation()` aborts the write before anything is
+persisted. What the user sees then depends on the operation:
+
+| Stopped event | Result |
+|---|---|
+| `BeforeCreate` | The create form is re-rendered, nothing is persisted |
+| `BeforeUpdate` | The edit form is re-rendered, nothing is persisted |
+| `BeforeDelete` | Redirect to the resource list, the record is kept |
+| `BeforeReplicate` | Redirect back to the edit page, no duplicate is created |
+
+Use this to veto a write from application code. Note that the events carry no
+message, so add your own flash message before stopping propagation if the user
+should be told why the write did not happen.
+
+Every event exposes the resource as `$event->resource`. The create, update and
+delete events expose the record as `$event->entity`; the replicate events
+expose `$event->original` and `$event->clone` instead.
+
+One ordering detail matters when you read the record inside a listener. `AfterCreate`,
+`AfterUpdate`, `AfterReplicate` and the soft-delete case of `AfterDelete` are
+dispatched after the flush. A **hard** delete dispatches `AfterDelete` just
+before the flush instead, deliberately, so that listeners can still read the
+identifier of the row about to disappear.
+
+Listen to them with a normal event listener:
+
+```php
+use LumineAdmin\Event\AfterCreate;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+final class NotifyOnCreate
+{
+    public function __invoke(AfterCreate $event): void
+    {
+        // $event->entity, $event->resource
+    }
+}
+```
+
+Disable the events you do not use to skip the dispatch entirely:
+
+```yaml
+lumine_admin:
+    events:
+        replicate: false
+```
 
 ---
 
@@ -274,6 +389,64 @@ security:
 ```
 
 The bundle does **not** enable `switch_user` automatically — this is intentional so that applications that do not need impersonation are not exposed to the feature.
+
+---
+
+### `audit_log`
+
+| Key | Default | Type |
+|---|---|---|
+| `lumine_admin.audit_log.enabled` | `false` | `bool` |
+| `lumine_admin.audit_log.entity_class` | `null` | `?string` |
+
+Opt-in feature that persists one database row per CRUD mutation performed
+through the admin. **Both keys are required to activate it**: the subscriber is
+registered only when `enabled` is `true` *and* `entity_class` is not `null`.
+Setting `enabled: true` while leaving `entity_class` at `null` silently records
+nothing.
+
+The bundle ships no audit entity — you own the table, so you keep control of its
+mapping, indexes and retention. Point `entity_class` at your own Doctrine entity:
+
+```yaml
+lumine_admin:
+    audit_log:
+        enabled: true
+        entity_class: App\Entity\AdminAuditLog
+```
+
+The entity must be instantiable without constructor arguments and expose these
+five setters, which the subscriber calls on every recorded mutation:
+
+| Setter | Value written |
+|---|---|
+| `setResource(string)` | The resource slug (`$resource->getSlug()`) |
+| `setEntityClass(string)` | FQCN of the affected record |
+| `setEntityId(string)` | The record identifier, cast to string — an empty string when the resource cannot resolve one, which by default means `getId()` returned `null` |
+| `setAction(string)` | `'create'`, `'update'` or `'delete'` |
+| `setUser(?string)` | `getUserIdentifier()` of the current user, or `null` when the mutation runs unauthenticated |
+
+Add your own timestamp column if you need one — the subscriber does not set one,
+so populate it in the entity's constructor or through a Doctrine lifecycle
+callback.
+
+Three limits are worth knowing before relying on this as an audit trail:
+
+- **It records only `create`, `update` and `delete`.** The subscriber listens to
+  `AfterCreate`, `AfterUpdate` and `AfterDelete`. Replication is **not** audited,
+  even though `events.replicate` exists.
+- **It depends on the `events` node.** The subscriber is driven by the `After*`
+  events, so it records nothing while `events.enabled` is `false`, and it misses
+  an individual operation whose per-operation flag is `false`. Keep `events`
+  enabled for the operations you intend to audit.
+- **It inherits the coverage gaps of those events.** Because only the
+  single-record actions dispatch them, bulk deletions, inline creates and
+  relation-manager writes leave no audit row. Treat the table as a log of the
+  standard CRUD screens, not as a complete record of every change.
+
+Each entry is persisted and flushed as it is recorded, and audit rows are written
+through Doctrine's entity manager, so this feature requires `doctrine/orm` even
+though the rest of the bundle does not.
 
 ---
 
