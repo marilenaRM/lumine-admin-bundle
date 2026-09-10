@@ -256,6 +256,9 @@
                              role="tabpanel"
                              aria-labelledby="lumine-tab-{{ tabsId }}-{{ loop.index0 }}"
                              class="divide-y divide-ink-100 dark:divide-ink-700">
+                            {% if tabEntry.tab.getDescription %}
+                                <p class="px-6 py-4 text-xs text-ink-500 dark:text-ink-400">{{ tabEntry.tab.getDescription|trans }}</p>
+                            {% endif %}
                             {% for field in tabEntry.fields %}
                                 <div class="flex items-start gap-4 px-6 py-4">
                                     <dt class="w-40 shrink-0 text-sm font-medium text-ink-500 dark:text-ink-400 pt-0.5">

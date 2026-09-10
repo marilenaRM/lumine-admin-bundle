@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace LumineAdmin\Tests\Functional;
 
+use LumineAdmin\Tests\Application\Entity\Product;
 use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 final class TabLayoutTest extends WebTestCase
 {
@@ -63,6 +65,63 @@ final class TabLayoutTest extends WebTestCase
 
         self::assertStringNotContainsString('grid-cols', $panelHtml);
         self::assertStringContainsString('space-y-5', $panelHtml);
+    }
+
+    public function testShowPageRendersTabDescription(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $product = $this->createProduct();
+
+        $crawler = $this->client->request('GET', '/admin/product-tab-layout/' . $product->getId());
+
+        $this->assertResponseIsSuccessful();
+        $panel = $crawler->filter('[data-lumine-tabs-target="panel"]')->eq(0);
+        $paragraphs = $panel->filter('p')->each(static fn (Crawler $node): string => trim($node->text()));
+
+        self::assertContains('Fields shown in a two-column grid.', $paragraphs);
+    }
+
+    public function testShowPageOmitsDescriptionForTabWithoutOne(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $product = $this->createProduct();
+
+        $crawler = $this->client->request('GET', '/admin/product-tab-layout/' . $product->getId());
+
+        $this->assertResponseIsSuccessful();
+        $panel = $crawler->filter('[data-lumine-tabs-target="panel"]')->eq(1);
+        $paragraphs = $panel->filter('p')->each(static fn (Crawler $node): string => trim($node->text()));
+
+        self::assertNotContains('', $paragraphs, 'A tab without a description must not render an empty description paragraph.');
+    }
+
+    /**
+     * The detail page renders a `Section` as label/value rows and never honours its column
+     * grid — `show.html.twig` contains no `getColumns` reference at all. A `Tab` mirrors that.
+     */
+    public function testShowPageIgnoresTabColumns(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $product = $this->createProduct();
+
+        $crawler = $this->client->request('GET', '/admin/product-tab-layout/' . $product->getId());
+
+        $this->assertResponseIsSuccessful();
+        $panel = $crawler->filter('[data-lumine-tabs-target="panel"]')->eq(0);
+
+        self::assertStringNotContainsString('grid-cols', $panel->outerHtml());
+    }
+
+    private function createProduct(): Product
+    {
+        $product = (new Product())
+            ->setName('Tabbed product')
+            ->setPrice('19.99')
+            ->setInStock(true);
+        $this->em->persist($product);
+        $this->em->flush();
+
+        return $product;
     }
 
     private function createAdminUser(): User

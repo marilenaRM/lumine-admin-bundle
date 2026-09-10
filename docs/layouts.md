@@ -157,7 +157,7 @@ When a tab is selected, the controller writes a URL hash using the layout key an
 
 Validation errors are detected from rendered Symfony form errors. Tabs containing errors display a small error badge, but the active tab is not automatically changed by the current tab controller.
 
-On the detail page, tabs remain interactive and use the same hash persistence behavior.
+On the detail page, tabs remain interactive and use the same hash persistence behavior. A tab's description is rendered there too, above its read-only field rows and styled like a `Section` description. `withColumns()` has no effect on the detail page: that page lays fields out as label/value rows, exactly as it does for a `Section`.
 
 ## `Wizard`
 
