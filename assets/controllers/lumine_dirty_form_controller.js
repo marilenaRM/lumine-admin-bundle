@@ -60,9 +60,12 @@ export default class extends Controller {
      * disable Save on exactly the change they meant to keep — the defect this guard exists
      * to prevent (BKL-293). The cost of skipping is a form that stays dirty even if the
      * edit is manually reverted, which is the harmless direction to be wrong in.
+     *
+     * Runs twice when a participant reports after the fallback delay has already elapsed,
+     * so it stays idempotent and keeps the cancellation handle: `disconnect()` must still
+     * be able to tear down a listener that outlived the fallback.
      */
     #rebase() {
-        this.#cancelHydrationWait = null
         if (this.#userEdited) return
 
         this.#initialSnapshot = this.#buildSnapshot()

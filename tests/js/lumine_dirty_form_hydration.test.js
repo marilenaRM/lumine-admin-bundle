@@ -145,6 +145,43 @@ describe('lumine_dirty_form_controller — hydration of JS-populated fields', ()
         teardown();
     });
 
+    it('still honours a participant that signals after the fallback has elapsed', async () => {
+        vi.useFakeTimers();
+        const { firstName, total, form, submit, teardown } = mountPendingForm();
+        await vi.advanceTimersByTimeAsync(0);
+
+        // State: connected, baseline taken while `total` is still empty, nothing typed.
+        expect(submit.disabled).toBe(true);
+
+        // The fallback elapses with no signal. The baseline is re-taken from what is on
+        // the page, which is still an empty `total`.
+        await vi.advanceTimersByTimeAsync(HYDRATION_TIMEOUT);
+
+        // Only *now* does the slow participant finish — a compute endpoint answering past
+        // the delay, which is the ordinary case on a loaded machine and exactly the
+        // condition this defect appears under.
+        total.value = '42.00';
+        markHydrated(form, 'lumine-reactive-form');
+        await vi.advanceTimersByTimeAsync(0);
+
+        // The late signal must still be honoured. If the fallback had stopped listening,
+        // the baseline would keep an empty `total` the form no longer has, and this
+        // untouched form would be permanently dirty.
+        expect(submit.disabled).toBe(true);
+
+        // And a manual edit-then-revert still lands back on clean, which is what the
+        // frozen baseline made impossible.
+        type(firstName, 'Marie');
+        await vi.advanceTimersByTimeAsync(0);
+        expect(submit.disabled).toBe(false);
+
+        type(firstName, 'Jean');
+        await vi.advanceTimersByTimeAsync(0);
+        expect(submit.disabled).toBe(true);
+
+        teardown();
+    });
+
     it('keeps an edit made while hydration was still pending', async () => {
         const { firstName, form, submit, flush, teardown } = mountPendingForm();
         await flush();
@@ -213,8 +250,8 @@ describe('lumine_dirty_form_controller — hydration of JS-populated fields', ()
         // comparison, which must land back on "clean".
         //
         // On origin/main this fails: `total` was computed after the baseline was taken, so
-        // an untouched edit form offers an enabled Save and lumine-form-guard warns on
-        // navigation away from a form the user never modified.
+        // the baseline holds an empty `total` the form no longer has, and Save is offered
+        // on an untouched form — and stays offered after a manual revert.
         type(qty, '6');
         await vi.advanceTimersByTimeAsync(0);
         type(qty, '5');

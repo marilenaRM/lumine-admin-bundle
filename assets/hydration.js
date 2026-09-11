@@ -31,12 +31,18 @@
 export const HYDRATING_IDENTIFIERS = ['lumine-reactive-form']
 
 /**
- * How long a consumer waits for a signal that may never arrive.
+ * How long a consumer waits before settling on its own.
  *
  * A participating controller can fail to signal for reasons no consumer can observe: its
  * lazily fetched chunk never resolves, its `connect()` throws, or its identifier sits on
  * an element for which it was never registered. None of those may leave a consumer
  * waiting forever, so the wait is always bounded.
+ *
+ * Elapsing is not the same as giving up. A controller can also be merely *slow* — a
+ * compute endpoint answering past this delay is the ordinary case on a loaded machine,
+ * which is exactly the condition BKL-293 is about. `awaitHydration` therefore keeps
+ * listening after the delay and settles a second time if the signal does arrive, rather
+ * than freezing the baseline on a value the page was always going to overwrite.
  */
 export const HYDRATION_TIMEOUT = 1500
 
@@ -100,16 +106,22 @@ function hydrationPending(root) {
 }
 
 /**
- * Run `onSettled` once every participating controller under `root` has signalled, or once
- * the fallback delay has elapsed — whichever comes first, and exactly once.
+ * Run `onSettled` once every participating controller under `root` has signalled, and/or
+ * once the fallback delay has elapsed.
  *
  * Called back synchronously when there is nothing to wait for, so a form without rich
  * fields pays nothing.
  *
+ * `onSettled` runs **once** in the common cases and **twice** in one: the delay elapsed
+ * first and the signal arrived afterwards, with `'timeout'` then `'hydrated'`. It must
+ * therefore be idempotent. Settling on the delay alone cannot be terminal — dropping a
+ * late signal would leave the consumer's reference frozen on a value the participant was
+ * still about to write, which is the defect in the other direction.
+ *
  * @param {Element} root
  * @param {(reason: 'none-pending'|'hydrated'|'timeout') => void} onSettled
  * @param {number} [timeout]
- * @returns {() => void} cancels the wait; `onSettled` will not run
+ * @returns {() => void} cancels the wait; `onSettled` will not run again
  */
 export function awaitHydration(root, onSettled, timeout = HYDRATION_TIMEOUT) {
     if (!hydrationPending(root)) {
@@ -118,11 +130,15 @@ export function awaitHydration(root, onSettled, timeout = HYDRATION_TIMEOUT) {
         return () => {}
     }
 
-    let settled = false
+    let cancelled = false
+    let hydrated = false
     let timer = null
 
     const onHydrated = () => {
-        if (!hydrationPending(root)) settle('hydrated')
+        if (cancelled || hydrated || hydrationPending(root)) return
+        hydrated = true
+        cleanup()
+        onSettled('hydrated')
     }
 
     const cleanup = () => {
@@ -130,18 +146,17 @@ export function awaitHydration(root, onSettled, timeout = HYDRATION_TIMEOUT) {
         root.removeEventListener(HYDRATED_EVENT, onHydrated)
     }
 
-    const settle = (reason) => {
-        if (settled) return
-        settled = true
-        cleanup()
-        onSettled(reason)
-    }
+    // Deliberately does not clean up: the listener stays armed so a slow participant is
+    // still honoured once it reports.
+    timer = setTimeout(() => {
+        if (cancelled || hydrated) return
+        onSettled('timeout')
+    }, timeout)
 
-    timer = setTimeout(() => settle('timeout'), timeout)
     root.addEventListener(HYDRATED_EVENT, onHydrated)
 
     return () => {
-        settled = true
+        cancelled = true
         cleanup()
     }
 }
