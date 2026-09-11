@@ -59,6 +59,7 @@ final class DemoShowcaseTest extends WebTestCase
         yield 'tag' => ['tag', 'Drag-and-drop reordering'];
         yield 'department' => ['department', 'Filters'];
         yield 'weatherforecast' => ['weatherforecast', 'Live API data provider (non-Doctrine)'];
+        yield 'task' => ['task', 'Writable non-Doctrine data provider (full CRUD)'];
         yield 'category (simple)' => ['category', 'One-to-many relation field'];
     }
 

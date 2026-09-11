@@ -35,6 +35,7 @@ Stable methods to implement or override:
 - `configureRelationManagers(): array`
 - `findDataCollection(): QueryBuilder`
 - `findDataItem(int|string $id): ?object`
+- `instantiateEntity(): object`
 - `getEntityIdentifier(object $entity): string|int`
 - `canCreate(): bool|string`
 - `getEntityLabel(object $entity): string`
@@ -240,6 +241,23 @@ The container compiles and boots without `doctrine/orm` installed. The core serv
 
 The neutral path is not only for EM-less applications: a resource whose entity class is **not Doctrine-mapped** (a DTO) is routed through `GenericDataQuery` even when `doctrine/orm` is installed. The routing is decided per resource via `ClassMetadataFactory::isTransient()` — mapped entities keep the Doctrine path unchanged, transient classes get the agnostic path (with the same graceful degradations as above: adjacent-record navigation, summary row and tab badges are disabled for them).
 
+#### Write contract for a custom provider
+
+The create/edit/delete claim above holds, but it asks four things of a provider that Doctrine supplies for free. None of them raises an error when unmet — each fails silently — so they are requirements, not advice. The demo application's `TaskResource`, backed by `TaskDataProvider`, is the reference writable provider; `tests/Functional/TaskResourceCrudTest.php` exercises all four over HTTP, asserting each outcome in a request after the one that wrote it.
+
+1. **The record class must be constructible with no arguments, or the resource must override `instantiateEntity()`.** Every create path builds its blank record through `AbstractResource::instantiateEntity()`, whose default is `new $entityClass()`. A record needing constructor arguments overrides that one method; nothing else in the resource changes.
+
+2. **`persist()` must assign the identifier of a new record.** With no database sequence, identity is the provider's job. The controller reads the identifier immediately after creation, through `getEntityIdentifier()`, to build the post-submit redirect — a record still carrying its default id produces a redirect to something that does not exist.
+
+3. **`findOne()` must return the stored instance, not a copy.** Editing mutates the object `findOne()` returned and then calls `flush()` alone; `persist()` is never called on the edit path. A provider that rebuilds its records — from a remote API, from a serialised row — loses every edit without a trace. Either hand back the live instance, or make `flush()` write back what was mutated.
+
+4. **The record must outlive the request if the admin is to appear consistent.** A provider whose store is a per-request instance property answers `302` on a write and then serves the pre-write state on the next page load. This is what reduced `WeatherResource` to show-only (BKL-288). Hold the records somewhere that survives the request: a database, a cache, a file, or — in the test application — process state.
+
+Two further limits follow from the field layer rather than the provider:
+
+- **`RelationField` cannot appear in a non-Doctrine resource's form.** Its form type is Doctrine's `EntityType`, which queries an `EntityManager`. Use scalar and enum fields in forms, and render relations read-only in infolists if you need to show them.
+- **Validation comes only from Symfony Validator attributes** on the record class. There is no mapping to infer constraints from, so a field that must not be empty needs its own `#[Assert\NotBlank]`.
+
 #### `InMemoryCriteriaEvaluator`
 
 `LumineAdmin\DataProvider\InMemoryCriteriaEvaluator` executes a `GenericDataQuery` criteria tree against plain PHP objects, so a custom provider (in-memory, remote API, file-based) never has to re-translate the criteria model:
@@ -273,16 +291,37 @@ final class MyDataProvider implements DataProviderInterface
 
     public function findOne(string $resourceClass, mixed $id): ?object
     {
-        // return record or null
+        // Return the stored instance itself: the edit path mutates what this
+        // returns and then calls flush() alone, so a copy loses the edit.
+        return $this->records[(int) $id] ?? null;
     }
 
-    public function persist(object $record): void {}
+    public function persist(object $record): void
+    {
+        // Assign the identifier of a new record — there is no sequence to do it,
+        // and the post-submit redirect reads it straight after creation.
+        if ($record->getId() === null) {
+            $record->setId(++$this->nextId);
+        }
 
-    public function remove(object $record): void {}
+        $this->records[(int) $record->getId()] = $record;
+    }
 
-    public function flush(): void {}
+    public function remove(object $record): void
+    {
+        unset($this->records[(int) $record->getId()]);
+    }
+
+    public function flush(): void
+    {
+        // Nothing to do when persist()/remove() already wrote through. A provider
+        // that batches, or that must push mutations back to a remote store, commits
+        // here — it is the only hook the edit path calls.
+    }
 }
 ```
+
+`$records` is shown as a plain property for brevity. In a real provider it has to outlive the request (see the write contract above), so back it with your actual storage rather than an instance array.
 
 `App\Admin\MyDataProvider` only needs to be autowired/autoconfigured as a service; with autoconfiguration enabled (the Symfony default), the attribute alone applies the `lumine_admin.data_provider` tag — no YAML is required. The equivalent manual tag, for applications that declare services explicitly, is:
 
