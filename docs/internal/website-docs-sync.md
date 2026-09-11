@@ -66,19 +66,23 @@ route table or a type count cannot.
 
 ## Consequences
 
-Two follow-ups, neither of which is implemented by the change that records this
-decision:
-
-1. **Guard the configuration keys mechanically.** Add a test that collects every
-   `lumine_admin.*` key documented in `README.md`, `docs/**` and
+1. **The configuration keys are now guarded mechanically.**
+   `tests/Unit/Infra/DocumentedConfigKeysTest.php` collects every
+   `lumine_admin.*` key documented in `README.md`, `docs/*.md` and
    `website/src/content/docs/**`, and asserts each one exists as a node in
-   `LumineAdmin\LumineAdminBundle::configure()` — plus the inverse for the
-   blocks that claim to be exhaustive. The natural home is PHP
-   (`tests/Unit/Infra/`), because a PHP test can build the real tree through
-   `DefinitionConfigurator` instead of regex-parsing the bundle class. This
-   repository already guards non-code invariants this way — see
+   `LumineAdmin\LumineAdminBundle::configure()`. A second test asserts the
+   inverse, so a node added to the tree and documented nowhere also fails.
+
+   It builds the tree through `Symfony\Component\Config\Definition\Configuration`,
+   the helper Symfony itself uses to turn `configure()` into a node tree, so it
+   never parses the bundle class as text. `docs/internal/` is out of scope on
+   purpose: it holds frozen backlogs and research notes quoting keys that never
+   shipped. This repository already guards non-code invariants this way — see
    `tests/Unit/Infra/DockerComposePortTest.php` and
    `tests/js/backlog_anchors.test.js`.
+
+   What it does **not** cover: the route table, the field inventory and every
+   other fact transcribed into prose. Those stay manual.
 
 2. **Do not write counts into prose.** "Eight routes", "14 field types" and
    their kin buy the reader nothing and age badly, since the table below them
@@ -86,6 +90,8 @@ decision:
    `route_prefix`" over any number. This mirrors the existing rule against
    pinning version numbers in prose.
 
-Until the guard in (1) exists, treat any change to `configure()` as also
-touching `README.md`, `docs/configuration.md`, `docs/security.md` and the
-matching `website/` pages.
+The guard in (1) catches a renamed or removed key, but it cannot tell you the
+surrounding sentence is still true: `login_route` was wrong in its description
+as much as in its name. Treat any change to `configure()` as also touching
+`README.md`, `docs/configuration.md`, `docs/security.md` and the matching
+`website/` pages.
