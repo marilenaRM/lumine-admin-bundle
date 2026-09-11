@@ -1,9 +1,14 @@
 ---
 title: Field Reference
-description: All 14 field types with modifiers, layout tags, and filters.
+description: The most used field types, with modifiers, layout tags, and filters.
 ---
 
 ## Available fields
+
+The field types below are the ones most commonly used. The bundle ships many
+more; the repository's [full field
+reference](https://github.com/marilenaRM/lumine-admin-bundle/blob/main/docs/fields.md)
+lists them all.
 
 | Class | Form type | Rendered value | Notes |
 |---|---|---|---|
