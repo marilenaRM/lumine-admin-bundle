@@ -44,8 +44,7 @@ final class InlineCreateController extends AbstractController
 
         $this->denyInlineCreateAccess($resource, $resourceSlug);
 
-        $entityClass = $resource->getEntityClass();
-        $entity = new $entityClass();
+        $entity = $resource->instantiateEntity();
 
         $formFields = $resource->configureFields()->getFormFields($this->sfSecurity);
         $form = $this->buildInlineCreateForm($resource, $entity, $resourceSlug, $formFields);
@@ -69,8 +68,7 @@ final class InlineCreateController extends AbstractController
 
         $this->denyInlineCreateAccess($resource, $resourceSlug);
 
-        $entityClass = $resource->getEntityClass();
-        $entity = new $entityClass();
+        $entity = $resource->instantiateEntity();
 
         $formFields = $resource->configureFields()->getFormFields($this->sfSecurity);
         $form = $this->buildInlineCreateForm($resource, $entity, $resourceSlug, $formFields);

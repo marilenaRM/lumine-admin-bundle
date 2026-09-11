@@ -256,8 +256,7 @@ final class AdminController extends AbstractController
         $resource = $this->getResource($resourceSlug);
         $this->denyUnauthorizedAction($resource, 'create');
 
-        $entityClass = $resource->getEntityClass();
-        $entity = new $entityClass();
+        $entity = $resource->instantiateEntity();
         $fieldCollection = $resource->configureFields();
         $oldUploadFilenames = [];
         $form = $this->buildEntityForm($fieldCollection, $entity, $resource, 'create');
@@ -1435,8 +1434,7 @@ final class AdminController extends AbstractController
 
         if ($action === 'create') {
             $this->denyUnauthorizedAction($resource, 'create');
-            $entityClass = $resource->getEntityClass();
-            $entity = new $entityClass();
+            $entity = $resource->instantiateEntity();
         } elseif ($action === 'edit') {
             $this->denyUnauthorizedAction($resource, 'edit');
             $entity = $this->findEntityOrThrow($resource, $id);
@@ -1467,8 +1465,7 @@ final class AdminController extends AbstractController
 
         if ($action === 'create') {
             $this->denyUnauthorizedAction($resource, 'create');
-            $entityClass = $resource->getEntityClass();
-            $entity = new $entityClass();
+            $entity = $resource->instantiateEntity();
             $oldUploadFilenames = [];
         } elseif ($action === 'edit') {
             $this->denyUnauthorizedAction($resource, 'edit');

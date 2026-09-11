@@ -62,6 +62,7 @@ enum ShowcaseFeature: string
     case Polling = 'polling';
     case StatsCards = 'stats_cards';
     case CustomDataProvider = 'custom_data_provider';
+    case WritableDataProvider = 'writable_data_provider';
     case QueryBuilderAlias = 'query_builder_alias';
 
     // Actions
@@ -154,7 +155,8 @@ enum ShowcaseFeature: string
 
             self::Wizard, self::RepeaterField, self::TableTabs, self::TableGroups,
             self::ToggleableColumns, self::GlobalSearch, self::SoftDelete, self::Reorderable,
-            self::Polling, self::CustomDataProvider, self::QueryBuilderAlias => 'crud',
+            self::Polling, self::CustomDataProvider, self::WritableDataProvider,
+            self::QueryBuilderAlias => 'crud',
 
             self::ModalAction, self::BulkDelete, self::BulkAction, self::ExportCsv,
             self::ExportXlsx, self::ImportCsv, self::ActionGroups, self::ForceDelete,
@@ -190,7 +192,7 @@ enum ShowcaseFeature: string
             self::ToggleableColumns, self::GlobalSearch, self::SoftDelete, self::Reorderable,
             self::Polling, self::QueryBuilderAlias => 'resources.md',
 
-            self::CustomDataProvider => 'public-api.md',
+            self::CustomDataProvider, self::WritableDataProvider => 'public-api.md',
 
             self::ModalAction, self::BulkDelete, self::BulkAction, self::ExportCsv,
             self::ExportXlsx, self::ImportCsv, self::ActionGroups,

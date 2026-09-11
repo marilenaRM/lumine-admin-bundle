@@ -252,6 +252,21 @@ abstract class AbstractResource implements LoggerAwareInterface
         return $this->dataProvider->findOne($this->getEntityClass(), $id);
     }
 
+    /**
+     * Builds the blank record the create form is bound to.
+     *
+     * The default requires the entity class to be constructible with no
+     * arguments; a resource whose record needs constructor arguments overrides
+     * this. Implementations must not persist anything: the controller persists
+     * through the data provider once the submitted form validates.
+     */
+    public function instantiateEntity(): object
+    {
+        $entityClass = $this->getEntityClass();
+
+        return new $entityClass();
+    }
+
     public function getEntityIdentifier(object $entity): string|int
     {
         return $entity->getId() ?? throw new \LogicException(sprintf('Entity "%s" has no identifier.', $entity::class));
