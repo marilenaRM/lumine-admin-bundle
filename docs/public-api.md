@@ -275,6 +275,7 @@ namespace App\Admin;
 use LumineAdmin\Attribute\AsDataProvider;
 use LumineAdmin\DataProvider\DataProviderInterface;
 use LumineAdmin\DataProvider\DataQueryInterface;
+use LumineAdmin\DataProvider\ResourceMetadataInterface;
 
 #[AsDataProvider(Report::class)]
 final class MyDataProvider implements DataProviderInterface
@@ -317,6 +318,14 @@ final class MyDataProvider implements DataProviderInterface
         // Nothing to do when persist()/remove() already wrote through. A provider
         // that batches, or that must push mutations back to a remote store, commits
         // here — it is the only hook the edit path calls.
+    }
+
+    public function getResourceMetadata(string $resourceClass): ResourceMetadataInterface
+    {
+        // Schema introspection, so list search, global search and relation
+        // autocomplete can validate user-supplied field names without Doctrine's
+        // ClassMetadata. The six methods it must answer are listed below.
+        return new MyReportMetadata();
     }
 }
 ```
@@ -397,8 +406,9 @@ Association criteria (`Comparison::$association === true`) and `CollectionCompar
 - `getAssociationTargetClass(string $field): string` — target FQCN for an association field.
 - `isAssociation(string $field): bool` — whether a field is a mapped association.
 - `isNullable(string $field): bool` — whether a scalar field accepts null.
+- `isTextSearchable(string $field): bool` — whether a field is a scalar text field a `Contains` pattern can match. Return false for associations and for unknown names, so callers can filter `getFieldNames()` through it; this is what restricts the agnostic autocomplete and global-search allowlists to text columns.
 
-`DoctrineResourceMetadata` is the Doctrine ORM implementation. Custom data providers that need metadata introspection should provide their own `ResourceMetadataInterface` implementation.
+`DoctrineResourceMetadata` is the Doctrine ORM implementation. Custom data providers that need metadata introspection should provide their own `ResourceMetadataInterface` implementation — all six methods, since the interface has no default implementations.
 
 ## Routes
 
