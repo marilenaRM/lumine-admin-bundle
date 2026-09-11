@@ -1,5 +1,8 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
+import { markHydrated, clearHydrated } from '../hydration.js';
+
+const IDENTIFIER = 'lumine-reactive-form';
 
 export default class extends Controller {
     static values = {
@@ -10,19 +13,48 @@ export default class extends Controller {
 
     #onFormInput  = null;
     #debounceTimer = null;
+    #hydrationPending = false;
+    #computedScheduled = false;
+    #onBeforeCache = () => clearHydrated(this.element, IDENTIFIER);
 
     connect() {
         this.#onFormInput = (e) => this.#handleInput(e);
         this.element.addEventListener('input',  this.#onFormInput);
         this.element.addEventListener('change', this.#onFormInput);
+        document.addEventListener('turbo:before-cache', this.#onBeforeCache);
+
+        // This controller writes into form values as it evaluates — it blanks fields their
+        // condition hides, and fills computed fields from the server. `lumine-dirty-form`
+        // waits for the announcement below before deciding what the form's initial state
+        // was; see assets/hydration.js.
+        this.#hydrationPending = true;
+        this.#computedScheduled = false;
         this.#evaluate(null);
+        // The initial pass has written everything it is going to write, unless it queued a
+        // computed request — which announces the end of hydration when it settles.
+        if (!this.#computedScheduled) {
+            this.#settleHydration();
+        }
     }
 
     disconnect() {
         this.element.removeEventListener('input',  this.#onFormInput);
         this.element.removeEventListener('change', this.#onFormInput);
+        document.removeEventListener('turbo:before-cache', this.#onBeforeCache);
         this.#onFormInput = null;
         clearTimeout(this.#debounceTimer);
+        // An in-flight computed request must not announce hydration on an element this
+        // controller no longer drives.
+        this.#hydrationPending = false;
+        clearHydrated(this.element, IDENTIFIER);
+    }
+
+    #settleHydration() {
+        if (!this.#hydrationPending) {
+            return;
+        }
+        this.#hydrationPending = false;
+        markHydrated(this.element, IDENTIFIER);
     }
 
     #handleInput(event) {
@@ -71,11 +103,25 @@ export default class extends Controller {
     }
 
     #scheduleComputed() {
+        this.#computedScheduled = true;
         clearTimeout(this.#debounceTimer);
         this.#debounceTimer = setTimeout(() => this.#fetchComputed(), this.debounceValue);
     }
 
+    /**
+     * Wraps the request so that hydration is announced on every exit path — no compute
+     * URL, a failed response, a rejected fetch. A consumer that waited on this controller
+     * must not be left hanging because the compute endpoint was unhappy.
+     */
     async #fetchComputed() {
+        try {
+            await this.#requestComputed();
+        } finally {
+            this.#settleHydration();
+        }
+    }
+
+    async #requestComputed() {
         if (!this.computeUrlValue) return;
         const formData  = new FormData(this.element);
         // Normalize keys: strip form prefix e.g. 'form[field]' → 'field'
