@@ -70,6 +70,8 @@ TextField::make('internalNote')
 
 `getPermission()` returns the configured `string|Expression|null`. Fields whose permission is not granted to the current user are removed from both the list and the form. See [Security Reference](security.md) for how permissions are evaluated and how this interacts with resource- and record-level authorization.
 
+**Warning:** a restricted field's property must have a default value that satisfies all its validation constraints. If the property's default is rejected by its constraints, a user lacking the permission cannot create the entity — the form displays a validation error but no visible field can correct it. See [Permission Validation Conflict Detection](security.md#permission-validation-conflict-detection-dev-time-diagnostic) for the diagnostic mechanism and remedies.
+
 ### Toggleable index columns (`->toggleable()`)
 
 Calling `toggleable()` on a field shown on the index adds it to the accessible **Columns** menu:

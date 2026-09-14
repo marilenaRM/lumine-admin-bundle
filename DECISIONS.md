@@ -360,3 +360,28 @@ Consequences :
 - BKL-298 (remise à niveau d'`INTEGRATION.md`) est **ordonnancé après BKL-299**, sous peine d'écrire un namespace que le renommage remplacera aussitôt ;
 - le namespace Twig `@LumineAdmin` et le chemin de ressource `@LumineAdminBundle` dérivent du **nom de la classe de bundle**, qui ne change pas : ils survivent au renommage tels quels. La clé de configuration `lumine_admin` et les tags DI `lumine_admin.*` sont également inchangés ;
 - `recipe/manifest.json` porte la classe de bundle en chaîne littérale : un renommage qui l'oublie casse l'installation par recipe **sans échec à la compilation**. C'est le point de vérification qui ne peut pas être délégué aux tests.
+
+## DEC-023 - Détecte les champs masqués par permission si leurs contraintes rejettent leur défaut (diagnostic dev-time)
+
+Statut : accepted
+
+Contexte : un champ retiré du formulaire par `setPermission()` conserve sa valeur par défaut, que les contraintes Symfony Validator portées par la propriété continuent d'évaluer. Si ces contraintes rejettent ce défaut, le formulaire se réaffiche avec une erreur **sans aucun champ visible permettant de la corriger** — ce n'est pas un refus de permission, c'est une impasse. Le bundle ne dispose d'aucun mécanisme pour réconcilier les deux.
+
+Arbitrage : neutraliser silencieusement la validation d'un champ masqué serait dangereux — cela contournerait silencieusement des contraintes réelles. Détecter la contradiction en dev et **échouer bruyamment** plutôt que de piéger l'utilisateur en silence est la défense préférable. La production reste inchangée.
+
+Alternative rejetée : passer les permissions effectives à `AbstractResource::configureFormOptions()`, pour qu'une resource conditionne elle-même ses `validation_groups`. Séduisante, mais irréalisable sans rompre la compatibilité ascendante : ajouter un second paramètre, **même avec une valeur par défaut**, est une erreur fatale PHP pour toute sous-classe qui redéfinit la signature documentée `configureFormOptions(string $operation): array` — `Declaration of C::f(string $op): array must be compatible with P::f(string $op, array $denied = []): array`, vérifié en exécutant le cas sur le PHP 8.3 du projet. Or `docs/public-api.md` désigne `AbstractResource` comme le point d'extension stable principal et n'autorise l'ajout d'un argument que « when PHP compatibility allows existing subclasses and callers to continue working ». `AbstractResource` reste donc intouchée. Si ce besoin ressurgit, la voie ouverte est une **nouvelle méthode** dotée d'une implémentation par défaut, jamais un paramètre ajouté à celle-ci.
+
+Decision :
+
+1. Introduire `LumineAdmin\Field\FieldPermissionValidationGuard` — appelé une seule fois depuis `AdminController::buildEntityForm()` après le calcul de `$formOptions` et avant la création du form builder. Pour chaque champ masqué pour une raison de permission, il valide la propriété de l'entité avec sa valeur courante et les `validation_groups` effectives du formulaire ; si une contrainte est violée, il lève `LumineAdmin\Field\FieldPermissionValidationConflictException` (une `\LogicException`) en nommant le champ, la classe entité, la propriété, les messages de violation, et trois remèdes.
+2. Rendre la détection **inoffensive en production** : gater sur `kernel.debug`, avec un no-op si le service `validator` est absent. Le comportement production ne change jamais.
+3. Rendre la détection **robuste face aux cas limites** : la garde honore les `validation_groups` effectives et retourne silencieusement quand elle ne peut pas les résoudre statiquement (Closure, Callable, GroupSequence). Elle capture aussi les `Symfony\Component\Validator\Exception\ValidatorException` et saute le champ : un nom de champ ne correspond pas toujours à une propriété mappée.
+4. Dédupliquer la règle de permission : elle était implémentée deux fois (`FieldCollection::isFieldPermissionGranted()` privée et `FormSectionBuilder::isFieldPermissionGranted()` privée). Rendre `FieldCollection::isFieldPermissionGranted()` public et supprimer la copie privée de `FormSectionBuilder`, dont `buildFormSections()` et `buildDetailSections()` délèguent à `FieldCollection`.
+5. Ajouter `FieldCollection::getPermissionDeniedFormFields(Security $security): array`, qui énumère exactement ce que `getFormFields()` retire pour une raison de permission — c'est l'entrée de la garde.
+
+Consequences :
+
+- le comportement production est inchangé : la garde est un no-op si `kernel.debug` est faux ou si le validator est absent ;
+- les contraintes portées seulement dans une custom validation group ne sont **pas** détectées si le formulaire n'active pas ce groupe — c'est une limite délibérée, acceptée à l'arbitrage du ticket (BKL-306) ;
+- la garde couvre uniquement les formulaires construits via `AdminController::buildEntityForm()` — les routes `InlineCreateController` et `ReactiveFormController` qui construisent les formulaires par d'autres chemins ne sont **pas** couvertes ;
+- une ressource exposant son propre chemin de création/édition en dehors de l'admin peut doubler la contradiction : la ressource reste responsable de la réconciliation dans son propre contexte.
