@@ -88,8 +88,7 @@ describe('BACKLOG.md internal anchor links', () => {
 
     it('no ticket heading reuses an already-allocated BKL id', () => {
         // Two branches cut from the same main snapshot both pick "the next free
-        // number" and git merges the duplicate headings without a warning — the
-        // one historical case (BKL-241, twice verbatim) is pinned as tolerated.
+        // number" and git merges the duplicate headings without a warning.
         const counts = new Map();
 
         lines.forEach((line, index) => {
@@ -102,9 +101,8 @@ describe('BACKLOG.md internal anchor links', () => {
             }
         });
 
-        const tolerated = new Map([['BKL-241', 2]]);
         const collisions = [...counts]
-            .filter(([id, count]) => count > (tolerated.get(id) ?? 1))
+            .filter(([, count]) => count > 1)
             .map(([id, count]) => `  ${id} × ${count}`);
 
         expect(counts.size).toBeGreaterThan(0);
