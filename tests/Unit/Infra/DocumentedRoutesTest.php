@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LumineAdmin\Tests\Unit\Infra;
+
+use LumineAdmin\Routing\AdminRouteLoader;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Routing\Route;
+
+/**
+ * Guards the two hand-maintained route tables in `docs/configuration.md` and
+ * `website/src/content/docs/configuration.md` against the routes
+ * `AdminRouteLoader` actually produces.
+ *
+ * Nothing generates the table from the loader, so renaming a route, adding
+ * one, or restricting its HTTP method can leave the documentation silently
+ * false. Both optional registries are left `null`, which naturally excludes
+ * the dynamic page and `#[AdminAction]` routes that have no place in a static
+ * table.
+ */
+final class DocumentedRoutesTest extends TestCase
+{
+    private const TABLE_HEADER = '| Name | Path | Route methods | Action |';
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function documentationFileProvider(): iterable
+    {
+        yield 'internal reference' => ['docs/configuration.md'];
+        yield 'public website copy' => ['website/src/content/docs/configuration.md'];
+    }
+
+    #[DataProvider('documentationFileProvider')]
+    public function testEveryDocumentedRouteExistsWithSamePathAndMethod(string $relativePath): void
+    {
+        $documented = self::documentedRoutes($relativePath);
+        $routes = (new AdminRouteLoader('/admin'))();
+
+        $mismatches = [];
+        foreach ($documented as $name => $expected) {
+            $route = $routes->get($name);
+
+            if (!$route instanceof Route) {
+                $mismatches[] = \sprintf('  - "%s" is documented but AdminRouteLoader produces no such route', $name);
+
+                continue;
+            }
+
+            if ($expected['path'] !== $route->getPath()) {
+                $mismatches[] = \sprintf(
+                    '  - "%s" is documented with path "%s" but the loader produces "%s"',
+                    $name,
+                    $expected['path'],
+                    $route->getPath(),
+                );
+            }
+
+            $actualMethods = self::normalizeMethods($route);
+            if ($expected['methods'] !== $actualMethods) {
+                $mismatches[] = \sprintf(
+                    '  - "%s" is documented with methods "%s" but the loader produces "%s"',
+                    $name,
+                    $expected['methods'],
+                    $actualMethods,
+                );
+            }
+        }
+
+        self::assertSame(
+            [],
+            $mismatches,
+            \sprintf(
+                "The following rows of %s do not match the routes AdminRouteLoader produces:\n%s",
+                $relativePath,
+                implode("\n", $mismatches),
+            ),
+        );
+    }
+
+    #[DataProvider('documentationFileProvider')]
+    public function testEveryGeneratedRouteIsDocumented(string $relativePath): void
+    {
+        $documented = self::documentedRoutes($relativePath);
+        $routes = (new AdminRouteLoader('/admin'))();
+
+        $undocumented = [];
+        foreach ($routes as $name => $route) {
+            if (!\array_key_exists($name, $documented)) {
+                $undocumented[] = \sprintf('  - "%s" (%s)', $name, $route->getPath());
+            }
+        }
+
+        self::assertSame(
+            [],
+            $undocumented,
+            \sprintf(
+                "The following routes produced by AdminRouteLoader have no row in %s:\n%s",
+                $relativePath,
+                implode("\n", $undocumented),
+            ),
+        );
+    }
+
+    #[DataProvider('documentationFileProvider')]
+    public function testDocumentedRouteCountMatchesLoader(string $relativePath): void
+    {
+        $routes = (new AdminRouteLoader('/admin'))();
+        $documented = self::documentedRoutes($relativePath);
+
+        self::assertGreaterThan(
+            0,
+            \count($documented),
+            \sprintf('Parsed zero route rows from %s — the parser is broken, not the documentation.', $relativePath),
+        );
+        self::assertCount(
+            \count($routes),
+            $documented,
+            \sprintf('%s documents %d routes but AdminRouteLoader produces %d.', $relativePath, \count($documented), \count($routes)),
+        );
+    }
+
+    private static function normalizeMethods(Route $route): string
+    {
+        $methods = $route->getMethods();
+
+        return [] === $methods ? 'ANY' : implode('/', $methods);
+    }
+
+    /**
+     * Reads the route table by delimiting it: its header row, then every
+     * contiguous line that follows until the table ends.
+     *
+     * Anchoring on the header rather than on the shape of a row is what makes
+     * a malformed row fail instead of vanish. A row is skipped by no rule
+     * here, so an escaped `|` in the Action prose — an established habit in
+     * this doc tree, see `docs/layouts.md` — or a missing trailing pipe fails
+     * the test rather than silently dropping the route from the comparison.
+     * It also separates this table from the two-column `| Route | Purpose |`
+     * one further down `docs/configuration.md`, which documents notification
+     * routes and whose rows a shape-based match would wrongly swallow.
+     *
+     * @return array<string, array{path: string, methods: string}>
+     */
+    private static function documentedRoutes(string $relativePath): array
+    {
+        $absolutePath = \dirname(__DIR__, 3) . '/' . $relativePath;
+        $contents = file_get_contents($absolutePath);
+
+        self::assertIsString($contents, \sprintf('Could not read "%s".', $relativePath));
+
+        // `/u` is not decorative: without it `\R` matches the bare byte 0x85, which is
+        // the third byte of `✅` (E2 9C 85). A row carrying one would be split in two,
+        // and the orphan fragment — not starting with `|` — would end the scan early,
+        // dropping every row below it from the comparison.
+        $lines = preg_split('/\R/u', $contents) ?: [];
+        $header = array_search(self::TABLE_HEADER, array_map(trim(...), $lines), true);
+
+        self::assertIsInt(
+            $header,
+            \sprintf('No route table found in %s: expected a header row "%s".', $relativePath, self::TABLE_HEADER),
+        );
+
+        $routes = [];
+        $malformed = [];
+
+        foreach (\array_slice($lines, $header + 2) as $offset => $line) {
+            $line = trim($line);
+
+            if (!str_starts_with($line, '|')) {
+                break;
+            }
+
+            $cells = array_map(trim(...), explode('|', $line));
+
+            if (6 === \count($cells)
+                && 1 === preg_match('/^`(admin_[a-z_]+)`$/', $cells[1], $name)
+                && 1 === preg_match('/^[A-Z]+(?:\/[A-Z]+)*$/', $cells[3])
+            ) {
+                $routes[$name[1]] = ['path' => trim($cells[2], '`'), 'methods' => $cells[3]];
+
+                continue;
+            }
+
+            $malformed[] = \sprintf('  - line %d: %s', $header + 3 + $offset, $line);
+        }
+
+        self::assertSame(
+            [],
+            $malformed,
+            \sprintf(
+                "The route table in %s has rows this test cannot read, so the routes they document are unchecked:\n%s",
+                $relativePath,
+                implode("\n", $malformed),
+            ),
+        );
+
+        return $routes;
+    }
+}
