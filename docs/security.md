@@ -352,9 +352,26 @@ interface SecuredFieldInterface
 }
 ```
 
-`$permission` accepts a Symfony role string or a `Symfony\Component\ExpressionLanguage\Expression` instance; any other type throws `\InvalidArgumentException`. Unlike `hideWhen()`, this is a genuine authorization boundary: `FieldCollection` and `FormSectionBuilder` call `$security->isGranted($permission)` for every field before building the list, form and detail views, so a field whose permission is not granted to the current user is filtered out of `getListFields()`, `getFormFields()`, `getDetailFields()`, `getSearchableFields()` and `getSortableFields()` — it never reaches rendering, form binding or submission handling.
+`$permission` accepts a Symfony role string or a `Symfony\Component\ExpressionLanguage\Expression` instance; any other type throws `\InvalidArgumentException`. Unlike `hideWhen()`, this is a genuine authorization boundary: `FieldCollection::isFieldPermissionGranted()` evaluates the permission and filters restricted fields from `getListFields()`, `getFormFields()`, `getDetailFields()`, `getSearchableFields()` and `getSortableFields()` — they never reach rendering, form binding or submission handling.
 
 Field-level permissions apply independently of resource- and record-level authorization; a field can be hidden from a user who otherwise has `LUMINE_ADMIN_EDIT` on the record.
+
+### Permission Validation Conflict Detection (Dev-Time Diagnostic)
+
+A field removed from the form by `setPermission()` keeps its default value. Symfony Validator constraints on the entity property still evaluate that default. If those constraints reject it, the form redisplays with a validation error and **no visible field can correct it** — a deadlock, not a permission denial.
+
+Under `kernel.debug`, `FieldPermissionValidationGuard` detects this contradiction during form building and throws `LumineAdmin\Field\FieldPermissionValidationConflictException` when building the form in `AdminController::buildEntityForm()`. The exception names the field, entity class, property, violation messages and three remedies:
+
+1. Give the property a default value that satisfies its own constraints
+2. Scope the constraint to a custom validation group excluded by `AbstractResource::configureFormOptions()`
+3. Drop the field permission
+
+Production behavior is unchanged: the guard is a no-op when `kernel.debug` is false or when the validator service is absent.
+
+**Known limits:**
+
+- Constraints declared only within a custom validation group are not detected when the form does not activate that group.
+- The guard covers only forms built through `AdminController::buildEntityForm()` — `InlineCreateController` and `ReactiveFormController` build forms by other routes and are out of scope.
 
 ## Security Expressions
 

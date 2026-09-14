@@ -12,6 +12,7 @@ use LumineAdmin\Controller\AdminController;
 use LumineAdmin\Dashboard\DashboardRegistry;
 use LumineAdmin\DataProvider\DataProviderInterface;
 use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\FieldPermissionValidationGuard;
 use LumineAdmin\Field\FormSectionBuilder;
 use LumineAdmin\Field\TextField;
 use LumineAdmin\Filter\FilterCollection;
@@ -355,6 +356,7 @@ final class BuildGenericDataQueryCharacterizationTest extends TestCase
             new ImportService($provider),
             new NavigationResolver(new DashboardRegistry([]), $registry, null, new AdminPageRegistry([]), $security, $this->createStub(UrlGeneratorInterface::class)),
             new FormSectionBuilder($security),
+            new FieldPermissionValidationGuard($security, null, false),
             new InfolistRenderer(new PropertyAccessor()),
             $this->createMock(ContainerInterface::class),
         );

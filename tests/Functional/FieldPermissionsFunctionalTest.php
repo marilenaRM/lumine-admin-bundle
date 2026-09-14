@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LumineAdmin\Tests\Functional;
 
+use LumineAdmin\Field\FieldPermissionValidationConflictException;
 use LumineAdmin\Tests\Application\Entity\Department;
 use LumineAdmin\Tests\Application\Entity\Employee;
 use LumineAdmin\Tests\Application\Entity\User;
@@ -156,6 +157,74 @@ final class FieldPermissionsFunctionalTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorNotExists('input[name^="form[password]"]');
+    }
+
+    // --- Permission/validation conflict (BKL-306) ---
+
+    public function testCreateFormFailsLoudlyWhenARestrictedFieldCannotSatisfyItsConstraints(): void
+    {
+        $this->loginAs($this->createPlainAdminUser());
+        $this->client->catchExceptions(false);
+
+        $this->expectException(FieldPermissionValidationConflictException::class);
+        $this->expectExceptionMessageMatches('/salary/');
+
+        $this->client->request('GET', '/admin/employee/new');
+    }
+
+    public function testCreateFormBuildsWhenTheRestrictedFieldIsGranted(): void
+    {
+        $this->loginAs($this->createHrUser());
+
+        $this->client->request('GET', '/admin/employee/new');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('input[name="form[salary]"]');
+    }
+
+    public function testEditFormSubmitsForAPlainAdminAndPreservesTheRestrictedField(): void
+    {
+        $dept = $this->createDepartment();
+        $employee = $this->createEmployee($dept);
+        $this->loginAs($this->createPlainAdminUser());
+
+        $crawler = $this->client->request('GET', '/admin/employee/' . $employee->getId() . '/edit');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('input[name="form[salary]"]');
+
+        $form = $crawler->selectButton('Save')->form();
+        $this->client->submit($form);
+
+        $this->assertResponseRedirects('/admin/employee');
+
+        $this->em->clear();
+        $reloaded = $this->em->getRepository(Employee::class)->find($employee->getId());
+        self::assertSame('50000.00', $reloaded->getSalary());
+    }
+
+    public function testCreateFormSubmitsForAnHrUserWithTheRestrictedFieldFilled(): void
+    {
+        $dept = $this->createDepartment();
+        $this->loginAs($this->createHrUser());
+
+        $crawler = $this->client->request('GET', '/admin/employee/new');
+
+        $form = $crawler->selectButton('Create')->form([
+            'form[firstName]'  => 'Alice',
+            'form[lastName]'   => 'Martin',
+            'form[email]'      => 'alice.martin-fieldperm@test.com',
+            'form[hireDate]'   => '2024-03-01',
+            'form[salary]'     => '60000',
+            'form[department]' => (string) $dept->getId(),
+        ]);
+        $this->client->submit($form);
+
+        $this->assertResponseRedirects('/admin/employee');
+
+        $created = $this->em->getRepository(Employee::class)->findOneBy(['email' => 'alice.martin-fieldperm@test.com']);
+        self::assertNotNull($created);
+        self::assertSame('60000.00', $created->getSalary());
     }
 
     // --- Helpers ---

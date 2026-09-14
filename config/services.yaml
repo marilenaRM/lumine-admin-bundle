@@ -64,6 +64,12 @@ services:
     LumineAdmin\Field\FormSectionBuilder:
         autowire: true
 
+    LumineAdmin\Field\FieldPermissionValidationGuard:
+        autowire: true
+        arguments:
+            $validator: '@?validator'
+            $debug: '%kernel.debug%'
+
     # BKL-264: core services keep EntityManagerInterface (and the Doctrine-only
     # export/import services) as optional dependencies so the container boots
     # without doctrine/orm. '@?' injects null when the service is absent; the
