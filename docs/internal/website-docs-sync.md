@@ -93,8 +93,13 @@ route table or a type count cannot.
    documentation already states the `ANY` convention in prose, so freezing it
    is the point. The `Action` column stays free prose, outside the assertion.
 
-   What it does **not** cover: the field inventory and the free-prose
-   `Action` column of the route table. Those stay manual.
+   What the two guards together do **not** cover: the field inventory, the
+   free-prose `Action` column of the route table, and every other fact
+   transcribed into prose — including the `Default` and `Type` columns of the
+   configuration table, since `DocumentedConfigKeysTest` asserts that a
+   documented key *exists as a node*, nothing about its declared default or
+   type. Change a default in `configure()` and the suite stays green while both
+   copies keep printing the old value. Those stay manual.
 
 3. **Do not write counts into prose.** "Eight routes", "14 field types" and
    their kin buy the reader nothing and age badly, since the table below them

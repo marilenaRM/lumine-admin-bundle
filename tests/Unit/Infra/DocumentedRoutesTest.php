@@ -22,6 +22,8 @@ use Symfony\Component\Routing\Route;
  */
 final class DocumentedRoutesTest extends TestCase
 {
+    private const TABLE_HEADER = '| Name | Path | Route methods | Action |';
+
     /**
      * @return iterable<string, array{string}>
      */
@@ -102,24 +104,22 @@ final class DocumentedRoutesTest extends TestCase
         );
     }
 
-    public function testDocumentedRouteCountMatchesLoader(): void
+    #[DataProvider('documentationFileProvider')]
+    public function testDocumentedRouteCountMatchesLoader(string $relativePath): void
     {
         $routes = (new AdminRouteLoader('/admin'))();
+        $documented = self::documentedRoutes($relativePath);
 
-        foreach (self::documentationFileProvider() as [$relativePath]) {
-            $documented = self::documentedRoutes($relativePath);
-
-            self::assertGreaterThan(
-                0,
-                \count($documented),
-                \sprintf('Parsed zero route rows from %s — the parser is broken, not the documentation.', $relativePath),
-            );
-            self::assertCount(
-                \count($routes),
-                $documented,
-                \sprintf('%s documents %d routes but AdminRouteLoader produces %d.', $relativePath, \count($documented), \count($routes)),
-            );
-        }
+        self::assertGreaterThan(
+            0,
+            \count($documented),
+            \sprintf('Parsed zero route rows from %s — the parser is broken, not the documentation.', $relativePath),
+        );
+        self::assertCount(
+            \count($routes),
+            $documented,
+            \sprintf('%s documents %d routes but AdminRouteLoader produces %d.', $relativePath, \count($documented), \count($routes)),
+        );
     }
 
     private static function normalizeMethods(Route $route): string
@@ -130,14 +130,17 @@ final class DocumentedRoutesTest extends TestCase
     }
 
     /**
-     * Parses the four-column route table structurally: a documented row is a
-     * line whose pipe-delimited cells number four (plus the empty leading and
-     * trailing fragments `explode('|', ...)` produces around them), whose
-     * first cell is a backticked `admin_*` name and whose third cell is a
-     * method token. This excludes `docs/configuration.md`'s second,
-     * two-column table further down the file that documents notification
-     * routes with a `| Route | Purpose |` shape — a plain `admin_` prefix
-     * match would wrongly catch those two rows too.
+     * Reads the route table by delimiting it: its header row, then every
+     * contiguous line that follows until the table ends.
+     *
+     * Anchoring on the header rather than on the shape of a row is what makes
+     * a malformed row fail instead of vanish. A row is skipped by no rule
+     * here, so an escaped `|` in the Action prose — an established habit in
+     * this doc tree, see `docs/layouts.md` — or a missing trailing pipe fails
+     * the test rather than silently dropping the route from the comparison.
+     * It also separates this table from the two-column `| Route | Purpose |`
+     * one further down `docs/configuration.md`, which documents notification
+     * routes and whose rows a shape-based match would wrongly swallow.
      *
      * @return array<string, array{path: string, methods: string}>
      */
@@ -148,31 +151,47 @@ final class DocumentedRoutesTest extends TestCase
 
         self::assertIsString($contents, \sprintf('Could not read "%s".', $relativePath));
 
+        $lines = preg_split('/\R/', $contents) ?: [];
+        $header = array_search(self::TABLE_HEADER, array_map(trim(...), $lines), true);
+
+        self::assertIsInt(
+            $header,
+            \sprintf('No route table found in %s: expected a header row "%s".', $relativePath, self::TABLE_HEADER),
+        );
+
         $routes = [];
-        foreach (preg_split('/\R/', $contents) ?: [] as $line) {
-            $cells = explode('|', $line);
+        $malformed = [];
 
-            if (6 !== \count($cells)) {
+        foreach (\array_slice($lines, $header + 2) as $offset => $line) {
+            $line = trim($line);
+
+            if (!str_starts_with($line, '|')) {
+                break;
+            }
+
+            $cells = array_map(trim(...), explode('|', $line));
+
+            if (6 === \count($cells)
+                && 1 === preg_match('/^`(admin_[a-z_]+)`$/', $cells[1], $name)
+                && 1 === preg_match('/^[A-Z]+(?:\/[A-Z]+)*$/', $cells[3])
+            ) {
+                $routes[$name[1]] = ['path' => trim($cells[2], '`'), 'methods' => $cells[3]];
+
                 continue;
             }
 
-            $name = trim($cells[1]);
-            $path = trim($cells[2]);
-            $methods = trim($cells[3]);
-
-            if (1 !== preg_match('/^`(admin_[a-z_]+)`$/', $name, $nameMatch)) {
-                continue;
-            }
-
-            if (1 !== preg_match('/^(?:ANY|[A-Z]+(?:\/[A-Z]+)*)$/', $methods)) {
-                continue;
-            }
-
-            $routes[$nameMatch[1]] = [
-                'path' => trim($path, '`'),
-                'methods' => $methods,
-            ];
+            $malformed[] = \sprintf('  - line %d: %s', $header + 3 + $offset, $line);
         }
+
+        self::assertSame(
+            [],
+            $malformed,
+            \sprintf(
+                "The route table in %s has rows this test cannot read, so the routes they document are unchecked:\n%s",
+                $relativePath,
+                implode("\n", $malformed),
+            ),
+        );
 
         return $routes;
     }
