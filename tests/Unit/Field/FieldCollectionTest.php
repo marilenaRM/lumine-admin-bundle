@@ -118,6 +118,17 @@ final class FieldCollectionTest extends TestCase
         self::assertSame([], $collection->getPermissionDeniedFormFields($security));
     }
 
+    public function testGetPermissionDeniedFormFieldsExcludesFieldHiddenByCondition(): void
+    {
+        $security = $this->createMock(Security::class);
+        $security->method('isGranted')->willReturn(false);
+        $collection = FieldCollection::make([
+            TextField::make('salary')->setPermission('ROLE_HR')->hideWhen(static fn (Security $s): bool => true),
+        ]);
+
+        self::assertSame([], $collection->getPermissionDeniedFormFields($security));
+    }
+
     public function testGetPermissionDeniedFormFieldsExcludesFieldWithoutPermission(): void
     {
         $security = $this->createMock(Security::class);

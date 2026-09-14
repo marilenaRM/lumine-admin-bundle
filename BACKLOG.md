@@ -5358,10 +5358,11 @@ La direction alternative, faire recevoir à `configureFormOptions()` les permiss
 - Déduplication : `FieldCollection::isFieldPermissionGranted()` est rendue `public`, la copie privée de `FormSectionBuilder` supprimée — `buildFormSections()` et `buildDetailSections()` délèguent à `FieldCollection`.
 - Nouvelle méthode `FieldCollection::getPermissionDeniedFormFields(Security): array` énumère exactement ce que `getFormFields()` retire pour une raison de permission.
 
-**Trois limites délibérées** — consignées en conséquence de DEC-023 et énoncées par la PRs et la documentation, non laisses au silence :
+**Trois limites délibérées** — consignées en conséquence de DEC-023 et énoncées dans la PR comme dans la documentation, plutôt que passées sous silence :
 
-- Les contraintes portées seulement dans une custom validation group ne sont **pas** détectées si le formulaire n'active pas ce groupe. C'est un biais acceptable : la guard juge sur les groupes effectifs du formulaire, pas sur les contraintes universelles.
-- La guard couvre uniquement les formulaires construits via `AdminController::buildEntityForm()` — les routes `InlineCreateController` et `ReactiveFormController` qui construisent les formulaires par d'autres chemins ne sont **pas** couvertes. Une ressource exposant son propre chemin de création/édition en dehors de l'admin peut doubler la contradiction : elle reste responsable de la réconciliation.
+- La garde est un **diagnostic de développement** : elle ne se déclenche que sous `kernel.debug`. En production le comportement est strictement inchangé — une resource dont l'auteur ne traite pas la contradiction reste aussi bloquée qu'avant. C'est la conséquence assumée de l'interdiction posée par ce ticket : le bundle ne choisit pas un défaut à la place de l'application.
+- Les contraintes portées seulement dans un groupe de validation personnalisé ne sont **pas** détectées si le formulaire n'active pas ce groupe : la garde juge sur les groupes effectifs du formulaire, pas sur l'ensemble des contraintes déclarées.
+- La garde couvre uniquement les formulaires construits via `AdminController::buildEntityForm()` — `InlineCreateController` et `ReactiveFormController`, qui les construisent par d'autres chemins, ne sont **pas** couverts.
 
 **Portée :** bundle : `src/Field/FieldPermissionValidationGuard.php`, `src/Field/FieldPermissionValidationConflictException.php`, modifications à `src/Field/FieldCollection.php`, `src/Field/FormSectionBuilder.php`, `src/Controller/AdminController.php`, `config/services.yaml`, `tests/Unit/Field/FieldPermissionValidationGuardTest.php`, `tests/Unit/Field/FieldCollectionTest.php`, `tests/Fixtures/Entity/ConstrainedDefaultRecord.php`, `tests/Functional/FieldPermissionsFunctionalTest.php`. **Dépend de :** aucune. **Décision d'architecture** : DEC-023. **Livré le** 2026-09-14 sur branche `feat/bkl-306-hidden-required-field`.
 

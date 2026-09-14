@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace LumineAdmin\Field;
 
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\Validator\Exception\ValidatorException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 final class FieldPermissionValidationGuard
@@ -34,12 +33,14 @@ final class FieldPermissionValidationGuard
         }
 
         foreach ($collection->getPermissionDeniedFormFields($this->security) as $field) {
-            // A field name need not be a mapped property, and an application that enables
-            // framework.validator.property_metadata_existence_check makes that throw rather
-            // than return nothing. Never turn a working page into a 500 over a diagnostic.
+            // Validating one property can throw for reasons that say nothing about this
+            // field: an unmapped name under framework.validator.property_metadata_existence_check,
+            // or a getter-level constraint whose getter reads an uninitialised typed property
+            // (GetterMetadata invokes it unguarded). Never turn a working page into a 500 over
+            // a diagnostic — a field we cannot evaluate is a field we say nothing about.
             try {
                 $violations = $this->validator->validateProperty($entity, $field->getName(), $groups);
-            } catch (ValidatorException) {
+            } catch (\Throwable) {
                 continue;
             }
 
@@ -53,7 +54,7 @@ final class FieldPermissionValidationGuard
             }
 
             throw new FieldPermissionValidationConflictException(sprintf(
-                'Field "%s" is excluded from the form because its setPermission() is not granted to the current user, but %s::$%s still fails validation with its current value: %s. The form can never be submitted and no visible field can correct it. Give the property a default that satisfies its constraints, scope the constraint to a validation group excluded by AbstractResource::configureFormOptions(), or drop the field permission.',
+                'Field "%s" is excluded from the form because its setPermission() is not granted to the current user, but %s::$%s still fails validation with its current value: %s. The form can never be submitted and no visible field can correct it. Give the property a value that satisfies its constraints (its default on create, the stored value on edit), scope the constraint to a validation group excluded by AbstractResource::configureFormOptions(), or drop the field permission.',
                 $field->getName(),
                 $entity::class,
                 $field->getName(),
