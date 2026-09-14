@@ -151,7 +151,11 @@ final class DocumentedRoutesTest extends TestCase
 
         self::assertIsString($contents, \sprintf('Could not read "%s".', $relativePath));
 
-        $lines = preg_split('/\R/', $contents) ?: [];
+        // `/u` is not decorative: without it `\R` matches the bare byte 0x85, which is
+        // the third byte of `✅` (E2 9C 85). A row carrying one would be split in two,
+        // and the orphan fragment — not starting with `|` — would end the scan early,
+        // dropping every row below it from the comparison.
+        $lines = preg_split('/\R/u', $contents) ?: [];
         $header = array_search(self::TABLE_HEADER, array_map(trim(...), $lines), true);
 
         self::assertIsInt(

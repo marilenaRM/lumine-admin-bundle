@@ -238,7 +238,7 @@ final class DocumentedConfigKeysTest extends TestCase
      */
     private static function dedent(string $block): string
     {
-        $lines = preg_split('/\R/', rtrim($block)) ?: [];
+        $lines = preg_split('/\R/u', rtrim($block)) ?: [];
 
         $indent = null;
         foreach ($lines as $line) {
