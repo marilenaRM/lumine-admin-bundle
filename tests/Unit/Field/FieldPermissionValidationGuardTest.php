@@ -136,4 +136,19 @@ final class FieldPermissionValidationGuardTest extends TestCase
 
         $this->addToAssertionCount(1);
     }
+
+    public function testFieldNamingNoMappedPropertyIsSkippedWhenTheValidatorChecksPropertyExistence(): void
+    {
+        $validator = Validation::createValidatorBuilder()
+            ->enableAttributeMapping()
+            ->enablePropertyMetadataExistenceCheck()
+            ->getValidator();
+        $security = $this->createSecurity(false);
+        $collection = FieldCollection::make([TextField::make('notAProperty')->setPermission('ROLE_X')]);
+        $guard = new FieldPermissionValidationGuard($security, $validator, true);
+
+        $guard->assertNoUnfixableViolation($collection, new ConstrainedDefaultRecord(), []);
+
+        $this->addToAssertionCount(1);
+    }
 }

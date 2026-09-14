@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LumineAdmin\Field;
 
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Validator\Exception\ValidatorException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 final class FieldPermissionValidationGuard
@@ -33,7 +34,15 @@ final class FieldPermissionValidationGuard
         }
 
         foreach ($collection->getPermissionDeniedFormFields($this->security) as $field) {
-            $violations = $this->validator->validateProperty($entity, $field->getName(), $groups);
+            // A field name need not be a mapped property, and an application that enables
+            // framework.validator.property_metadata_existence_check makes that throw rather
+            // than return nothing. Never turn a working page into a 500 over a diagnostic.
+            try {
+                $violations = $this->validator->validateProperty($entity, $field->getName(), $groups);
+            } catch (ValidatorException) {
+                continue;
+            }
+
             if (0 === \count($violations)) {
                 continue;
             }
