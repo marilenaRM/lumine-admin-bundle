@@ -80,4 +80,52 @@ final class FieldCollectionTest extends TestCase
         self::assertCount(0, $collection->getListFields($security));
         self::assertCount(0, $collection->getFormFields($security));
     }
+
+    public function testGetPermissionDeniedFormFieldsReturnsFieldDeniedByPermission(): void
+    {
+        $security = $this->createMock(Security::class);
+        $security->method('isGranted')->willReturn(false);
+        $collection = FieldCollection::make([
+            TextField::make('name'),
+            TextField::make('salary')->setPermission('ROLE_HR'),
+        ]);
+
+        $fields = $collection->getPermissionDeniedFormFields($security);
+
+        self::assertCount(1, $fields);
+        self::assertSame('salary', $fields[0]->getName());
+    }
+
+    public function testGetPermissionDeniedFormFieldsReturnsEmptyWhenPermissionGranted(): void
+    {
+        $security = $this->createMock(Security::class);
+        $security->method('isGranted')->willReturn(true);
+        $collection = FieldCollection::make([
+            TextField::make('salary')->setPermission('ROLE_HR'),
+        ]);
+
+        self::assertSame([], $collection->getPermissionDeniedFormFields($security));
+    }
+
+    public function testGetPermissionDeniedFormFieldsExcludesFieldHiddenOnForm(): void
+    {
+        $security = $this->createMock(Security::class);
+        $security->method('isGranted')->willReturn(false);
+        $collection = FieldCollection::make([
+            TextField::make('salary')->setPermission('ROLE_HR')->hideOnForm(),
+        ]);
+
+        self::assertSame([], $collection->getPermissionDeniedFormFields($security));
+    }
+
+    public function testGetPermissionDeniedFormFieldsExcludesFieldWithoutPermission(): void
+    {
+        $security = $this->createMock(Security::class);
+        $security->method('isGranted')->willReturn(false);
+        $collection = FieldCollection::make([
+            TextField::make('name'),
+        ]);
+
+        self::assertSame([], $collection->getPermissionDeniedFormFields($security));
+    }
 }

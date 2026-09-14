@@ -12,6 +12,7 @@ use LumineAdmin\Action\ActionInterface;
 use LumineAdmin\Controller\AdminController;
 use LumineAdmin\Dashboard\DashboardRegistry;
 use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\FieldPermissionValidationGuard;
 use LumineAdmin\Field\FormSectionBuilder;
 use LumineAdmin\Navigation\NavigationResolver;
 use LumineAdmin\Page\AdminPageRegistry;
@@ -73,6 +74,7 @@ final class AdminControllerDenyUnauthorizedActionTest extends TestCase
             new ImportService(new DoctrineOrmDataProvider($em)),
             new NavigationResolver(new DashboardRegistry([]), $registry, $em, new AdminPageRegistry([]), $security, $this->createStub(UrlGeneratorInterface::class)),
             new FormSectionBuilder($security),
+            new FieldPermissionValidationGuard($security, null, false),
             new InfolistRenderer(new PropertyAccessor()),
             $this->createMock(ContainerInterface::class),
         );

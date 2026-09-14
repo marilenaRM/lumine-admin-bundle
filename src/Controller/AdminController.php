@@ -25,6 +25,7 @@ use LumineAdmin\Field\RepeaterField;
 use LumineAdmin\Field\FileField;
 use LumineAdmin\Field\FieldCollection;
 use LumineAdmin\Field\FieldInterface;
+use LumineAdmin\Field\FieldPermissionValidationGuard;
 use LumineAdmin\Field\FormSectionBuilder;
 use LumineAdmin\Infolist\InfolistRenderer;
 use LumineAdmin\Infolist\Infolist;
@@ -98,6 +99,7 @@ final class AdminController extends AbstractController
         private readonly ?ImportService $importService,
         private readonly NavigationResolver $navigationResolver,
         private readonly FormSectionBuilder $formSectionBuilder,
+        private readonly FieldPermissionValidationGuard $fieldPermissionValidationGuard,
         private readonly InfolistRenderer $infolistRenderer,
         #[AutowireLocator('lumine_admin.widget')]
         private readonly ContainerInterface $widgetLocator,
@@ -1691,6 +1693,8 @@ final class AdminController extends AbstractController
         if ($resource !== null && $operation !== '') {
             $formOptions = array_merge($resource->configureFormOptions($operation), $formOptions);
         }
+
+        $this->fieldPermissionValidationGuard->assertNoUnfixableViolation($collection, $entity, $formOptions);
 
         $builder = $this->createFormBuilder($entity, $formOptions);
 

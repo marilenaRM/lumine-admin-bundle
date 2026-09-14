@@ -11,6 +11,7 @@ use LumineAdmin\Action\ActionCollection;
 use LumineAdmin\Controller\AdminController;
 use LumineAdmin\Dashboard\DashboardRegistry;
 use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\FieldPermissionValidationGuard;
 use LumineAdmin\Field\FormSectionBuilder;
 use LumineAdmin\Navigation\NavigationResolver;
 use LumineAdmin\Page\AdminPageRegistry;
@@ -79,6 +80,7 @@ final class AdminControllerBadgeCacheTest extends TestCase
             new ImportService(new DoctrineOrmDataProvider($em)),
             $navigationResolver,
             new FormSectionBuilder($security),
+            new FieldPermissionValidationGuard($security, null, false),
             new InfolistRenderer(new PropertyAccessor()),
             $this->createMock(ContainerInterface::class),
         );

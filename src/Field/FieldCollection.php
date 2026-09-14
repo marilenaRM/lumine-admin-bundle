@@ -126,7 +126,7 @@ final class FieldCollection implements \IteratorAggregate, \Countable
         ));
     }
 
-    private function isFieldPermissionGranted(FieldInterface $field, Security $security): bool
+    public function isFieldPermissionGranted(FieldInterface $field, Security $security): bool
     {
         if (!$field instanceof SecuredFieldInterface) {
             return true;
@@ -138,6 +138,22 @@ final class FieldCollection implements \IteratorAggregate, \Countable
         }
 
         return $security->isGranted($permission);
+    }
+
+    /**
+     * Form fields excluded solely because their setPermission() is not granted
+     * to the current user: exactly what getFormFields() drops for permission.
+     *
+     * @return FieldInterface[]
+     */
+    public function getPermissionDeniedFormFields(Security $security): array
+    {
+        return array_values(array_filter(
+            $this->fieldMap,
+            fn (FieldInterface $f) => $f->isShownOnForm()
+                && !$f->isHidden($security)
+                && !$this->isFieldPermissionGranted($f, $security),
+        ));
     }
 
     public function has(string $name): bool
