@@ -127,12 +127,21 @@ Tabs::make()
 | Method | Description |
 |---|---|
 | `Tabs::make()` | Creates a tab layout. |
-| `tab(string $label, array $fields = [])` | Appends a tab with its label and fields. |
-| `addTab(Tab $tab)` | Appends an already-built `Tab`, the way to reach `withDescription()`/`withColumns()`. |
+| `tab(string $label, array $fields = [], ?string $description = null, ?int $columns = null)` | Appends a tab with its label and fields. `$description` and `$columns`, when given, are applied through `Tab::withDescription()` and `Tab::withColumns()`. |
+| `addTab(Tab $tab)` | Appends a `Tab` built and configured elsewhere. |
 
 ### Tab description and columns
 
-Build a `Tab` explicitly to add helper text and a column grid, then attach it with `addTab()`:
+Pass `description` and `columns` to `tab()` to add helper text and a column grid to a tab:
+
+```php
+Tabs::make()
+    ->tab('Pricing', [
+        MoneyField::make('price')->setCurrency('EUR'),
+    ], description: 'Commercial fields shown together.', columns: 2)
+```
+
+When the `Tab` is built elsewhere, configure it with the same two methods and attach it with `addTab()`:
 
 ```php
 Tabs::make()

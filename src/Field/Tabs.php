@@ -17,11 +17,19 @@ final class Tabs implements FieldOrSectionInterface
     }
 
     /** @param FieldInterface[] $fields */
-    public function tab(string $label, array $fields = []): self
+    public function tab(string $label, array $fields = [], ?string $description = null, ?int $columns = null): self
     {
-        $this->tabs[] = Tab::make($label, $fields);
+        $tab = Tab::make($label, $fields);
 
-        return $this;
+        if ($description !== null) {
+            $tab->withDescription($description);
+        }
+
+        if ($columns !== null) {
+            $tab->withColumns($columns);
+        }
+
+        return $this->addTab($tab);
     }
 
     public function addTab(Tab $tab): self
