@@ -9,10 +9,12 @@ use LumineAdmin\Field\FieldPermissionValidationConflictException;
 use LumineAdmin\Field\FieldPermissionValidationGuard;
 use LumineAdmin\Field\TextField;
 use LumineAdmin\Tests\Fixtures\Entity\ConstrainedDefaultRecord;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Validator\Validation;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Component\Validator\ValidatorBuilder;
 
 final class FieldPermissionValidationGuardTest extends TestCase
 {
@@ -137,6 +139,7 @@ final class FieldPermissionValidationGuardTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
+    #[RequiresMethod(ValidatorBuilder::class, 'enablePropertyMetadataExistenceCheck')]
     public function testFieldNamingNoMappedPropertyIsSkippedWhenTheValidatorChecksPropertyExistence(): void
     {
         $validator = Validation::createValidatorBuilder()
