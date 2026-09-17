@@ -266,7 +266,7 @@ For workflows that require validation before advancing between steps, keep that 
 
 Layouts are intentionally simple and have these current limits:
 
-- Layouts cannot be nested inside other layouts. `Section::fields()`, `Tabs::tab()` and `Wizard::step()` are documented for field objects.
+- Layouts cannot be nested inside other layouts. `Section::withFields()`, `Tabs::tab()` and `Wizard::step()` are documented for field objects.
 - Hash persistence uses generated layout positions such as `tabs-1` and `lumine-wizard-1`. Reordering layouts can therefore change previously shared hashes.
 - The wizard is not a transactional multi-page flow. All fields are submitted in one Symfony form.
 - The wizard does not keep a separate "visited steps" history. If a user goes back to an earlier step, later step buttons are disabled again until the user advances with Next.
