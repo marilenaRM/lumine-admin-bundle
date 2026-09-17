@@ -34,10 +34,14 @@ Configured actions are stored by their action name. If two actions with the same
 
 `CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`, `ExportAction` and `ImportAction` are created with `::make()`.
 
-`ExportAction` and `ImportAction` also accept `withLabel(string $label)`, which replaces the label of the import button and of the CSV export button; the Excel export button keeps its bundle label. A custom label is passed through `|trans` without a forced translation domain: pass a translation key to resolve it in your application's default domain, or a plain string to display it as-is. Without `withLabel()`, the buttons use the bundle's own labels from the `LumineAdminBundle` domain. `hasLabelOverride()` returns `true` once `withLabel()` has been called; a template that overrides `@LumineAdmin/resource/list.html.twig` or `@LumineAdmin/components/ResourceList.html.twig` uses it to pick the same domain:
+`ExportAction` and `ImportAction` also accept `withLabel(string $label)`, which replaces the label of the import button and of the CSV export button; the Excel export button keeps its bundle label. A custom label is passed through `|trans` without a forced translation domain: pass a translation key to resolve it in your application's default domain, or a plain string to display it as-is. Without `withLabel()`, the buttons use the bundle's own labels from the `LumineAdminBundle` domain. `hasLabelOverride()` returns `true` once `withLabel()` has been called; a template that overrides `@LumineAdmin/resource/list.html.twig` or `@LumineAdmin/components/ResourceList.html.twig` uses it to pick the same domain. The CSV export button of the list component needs the second form, because its default text is `action.export_csv` rather than the action's own default label `action.export`:
 
 ```twig
+{# import buttons, and the CSV export button of resource/list.html.twig #}
 {{ action.label|trans({}, action.hasLabelOverride() ? null : 'LumineAdminBundle') }}
+
+{# CSV export button of components/ResourceList.html.twig #}
+{{ exportAction.hasLabelOverride() ? exportAction.label|trans : 'action.export_csv'|trans({}, 'LumineAdminBundle') }}
 ```
 
 Primary, row, modal and built-in bulk actions share role, visibility, disabled-state and confirmation configuration:
