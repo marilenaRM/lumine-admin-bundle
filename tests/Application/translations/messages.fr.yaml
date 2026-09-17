@@ -51,6 +51,7 @@ category.field.products: Produits
 
 # Tag
 tag.field.name: Nom
+tag.action.export: Exporter les tags
 
 # Order
 order.step.customer: Client
@@ -354,6 +355,7 @@ user.field.website: Site web
 user.field.phone: Téléphone
 user.field.created_at: Créé le
 user.field.password: Mot de passe
+user.action.import: 'Importer des utilisateurs (CSV)'
 user.import.error.required_columns: 'Les colonnes « name » et « email » sont obligatoires.'
 user.import.error.invalid_email: 'Adresse e-mail invalide : « %email% ».'
 
@@ -480,3 +482,7 @@ showcase.timezone_field: 'Champ fuseau horaire'
 showcase.code_editor_field: "Champ éditeur de code"
 showcase.avatar_field: "Champ avatar avec repli sur les initiales"
 showcase.array_field: "Champ tableau"
+
+# Custom action label fixture
+custom_action_label.export: Télécharger les personnes
+custom_action_label.import: Téléverser des personnes

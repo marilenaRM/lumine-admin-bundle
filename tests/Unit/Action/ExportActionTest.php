@@ -20,12 +20,14 @@ final class ExportActionTest extends TestCase
         $this->assertSame('arrow-down-tray', $action->getIcon());
         $this->assertSame(ActionPlacement::List, $action->getPlacement());
         $this->assertSame('default', $action->getColor());
+        $this->assertFalse($action->hasLabelOverride());
     }
 
     public function testWithLabel(): void
     {
         $action = ExportAction::make()->withLabel('My Export');
         $this->assertSame('My Export', $action->getLabel());
+        $this->assertTrue($action->hasLabelOverride());
     }
 
     public function testWithIcon(): void

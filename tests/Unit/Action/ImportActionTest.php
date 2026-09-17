@@ -20,12 +20,14 @@ final class ImportActionTest extends TestCase
         $this->assertSame('arrow-up-tray', $action->getIcon());
         $this->assertSame(ActionPlacement::List, $action->getPlacement());
         $this->assertSame('default', $action->getColor());
+        $this->assertFalse($action->hasLabelOverride());
     }
 
     public function testWithLabel(): void
     {
         $action = ImportAction::make()->withLabel('My Import');
         $this->assertSame('My Import', $action->getLabel());
+        $this->assertTrue($action->hasLabelOverride());
     }
 
     public function testWithIcon(): void

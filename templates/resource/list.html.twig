@@ -33,7 +33,7 @@
                         <a href="{{ path('admin_resource_export', {resourceSlug: resource.slug, q: app.request.query.get('q', ''), sort: app.request.query.get('sort', ''), dir: app.request.query.get('dir', 'ASC'), filters: app.request.query.all('filters'), showDeleted: app.request.query.get('showDeleted', ''), tab: app.request.query.get('tab') ?: null}) }}"
                            class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition {{ cls }}">
                             {{ ux_icon(action.icon, {class: 'h-4 w-4'}) }}
-                            {{ action.label|trans({}, 'LumineAdminBundle') }}
+                            {{ action.label|trans({}, action.hasLabelOverride() ? null : 'LumineAdminBundle') }}
                         </a>
                     {% endif %}
                     {% if lumine_xlsx_available and action.hasFormat('xlsx') %}
@@ -48,7 +48,7 @@
                     <a href="{{ path('admin_resource_import', {resourceSlug: resource.slug}) }}"
                        class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition {{ cls }}">
                         {{ ux_icon(action.icon, {class: 'h-4 w-4'}) }}
-                        {{ action.label|trans({}, 'LumineAdminBundle') }}
+                        {{ action.label|trans({}, action.hasLabelOverride() ? null : 'LumineAdminBundle') }}
                     </a>
                 {% endif %}
             {% endif %}

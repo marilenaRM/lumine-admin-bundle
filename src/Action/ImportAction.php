@@ -101,6 +101,11 @@ final class ImportAction extends AbstractAction implements LabelableActionInterf
         return $this->dryRun;
     }
 
+    public function hasLabelOverride(): bool
+    {
+        return $this->labelOverride !== null;
+    }
+
     public function getName(): string { return 'import'; }
     public function getLabel(): string { return $this->labelOverride ?? 'action.import'; }
     public function getIcon(): string { return $this->iconOverride ?? 'arrow-up-tray'; }
