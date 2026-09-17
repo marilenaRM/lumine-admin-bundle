@@ -191,7 +191,7 @@ NumberField::make('securityStock')
 
 Help text only appears in **form context** (new/edit pages). It has no effect on index columns or detail view entries.
 
-> **Distinction from `Section::description()`:** `Section::description()` sets a subtitle under the section card title — it is always visible on the form and applies to the whole section. `withHelp()` is per-field and only appears directly below that specific field's widget.
+> **Distinction from `Section::withDescription()`:** `Section::withDescription()` sets a subtitle under the section card title — it is always visible on the form and applies to the whole section. `withHelp()` is per-field and only appears directly below that specific field's widget.
 
 ---
 
@@ -743,10 +743,10 @@ It is **not** a field — it implements `FieldOrSectionInterface`, not `FieldInt
 use LumineAdmin\Field\Section;
 
 Section::make('Contenu')
-    ->description('Corps principal de l\'article')  // optional subtitle
-    ->collapsible()                                  // Stimulus accordion, open by default
-    ->columns(2)                                     // CSS Grid — defaults to 1
-    ->fields([
+    ->withDescription('Corps principal de l\'article')  // optional subtitle
+    ->withCollapsible()                                  // Stimulus accordion, open by default
+    ->withColumns(2)                                     // CSS Grid — defaults to 1
+    ->withFields([
         TextareaField::make('content')->setLabel('Contenu')->hideOnIndex(),
         ImageField::make('coverImage')->setLabel('Image')->hideOnIndex(),
     ])
@@ -757,10 +757,12 @@ Section::make('Contenu')
 | Method | Description |
 |---|---|
 | `Section::make(string $title)` | Named constructor |
-| `->description(string $text)` | Optional subtitle shown under the title |
-| `->collapsible(bool $collapsible = true)` | Adds a Stimulus toggle, expanded by default |
-| `->columns(int $n)` | Inner CSS Grid columns (min. 1) |
-| `->fields(FieldInterface[] $fields)` | Fields to group |
+| `->withDescription(string $description)` | Optional subtitle shown under the title |
+| `->withCollapsible(bool $collapsible = true)` | Adds a Stimulus toggle, expanded by default |
+| `->withColumns(int $n)` | Inner CSS Grid columns (min. 1) |
+| `->withFields(FieldInterface[] $fields)` | Fields to group |
+
+`description()`, `collapsible()`, `columns()` and `fields()` are deprecated: each still works, emits an `E_USER_DEPRECATED` notice and forwards to its `with*` counterpart. Use the `with*` methods in new code.
 
 ### Notes
 
