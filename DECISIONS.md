@@ -405,3 +405,25 @@ Consequences :
 - les noms `$description` et `$columns` font désormais partie de l'API : un appel par argument nommé (`columns: 2`) casse si on les renomme ;
 - si `Tab` gagne une nouvelle option, `tab()` reçoit le paramètre correspondant dans le même changement, faute de quoi l'asymétrie corrigée ici réapparaît ;
 - `Wizard::step()` n'est pas concerné : `Step` n'expose aucune option de ce type.
+
+## DEC-025 - La sidebar lit le paramètre `switch_user` sur le pare-feu courant, sans option du bundle
+
+Statut : accepted
+
+Contexte : `templates/components/Sidebar.html.twig` écrivait `_switch_user` en dur dans le champ du formulaire d'impersonation et dans le lien de sortie. Symfony permet de changer ce nom (`security.firewalls.<nom>.switch_user.parameter`, défaut `_switch_user`). Une application qui le changeait obtenait un formulaire ignoré par son pare-feu et un lien de sortie sans effet (BKL-320). Le Twig bridge fournit `impersonation_exit_path()` pour le lien. En revanche, aucune de ses fonctions ne renvoie le nom du paramètre seul.
+
+Alternatives écartées :
+
+- une option du bundle `impersonation.parameter` (défaut `_switch_user`). L'application déclare déjà cette valeur dans `security.yaml` : l'option créerait une seconde source de vérité, qui divergerait dès que l'une des deux change. Elle ajouterait aussi une clé publique à documenter dans les deux arbres de documentation ;
+- appeler `impersonation_exit_path()` sans garde. La fonction lève une `LogicException` quand le pare-feu de la requête courante n'a pas de `switch_user`. Or des pare-feux qui partagent un même `context` partagent aussi le jeton : un `SwitchUserToken` créé sur l'un est chargé sur l'autre, où `is_granted('IS_IMPERSONATOR')` est vrai. Chaque page d'administration y répondrait alors en 500, alors que l'ancien lien statique était seulement inerte ;
+- ajouter la fonction à `AdminExtension`. Cette classe expose la configuration du bundle sous forme de variables globales Twig, que Twig met en cache. Une valeur qui dépend de la requête y serait un jour déplacée dans `getGlobals()`, où elle resterait figée.
+
+Decision : une extension interne `LumineAdmin\Twig\ImpersonationExtension`, construite sur le modèle de `NotificationExtension`, expose la fonction Twig `lumine_switch_user_parameter()`. Pour la requête courante, cette fonction renvoie le paramètre `switch_user` configuré sur le pare-feu. Elle renvoie `null` dans trois cas : pas de requête, pas de pare-feu correspondant, ou pas de `switch_user` sur ce pare-feu. Pendant une impersonation, ce sont exactement les cas où `impersonation_exit_path()` ne peut pas produire de lien. La sidebar n'affiche le lien de sortie que si la fonction renvoie une valeur. Elle nomme aussi le champ avec cette valeur, ou `_switch_user` à défaut.
+
+Consequences :
+
+- aucune clé de configuration n'est ajoutée : `LumineAdminBundle::configure()` et `DocumentedConfigKeysTest` restent inchangés ;
+- le nom du paramètre suit la configuration du pare-feu, sans rien à régler côté bundle ;
+- quand le pare-feu courant n'a pas de `switch_user`, la bannière d'impersonation reste affichée, mais sans lien de sortie. Le champ garde alors le nom `_switch_user`, que ce pare-feu ignore, comme avant ce changement ;
+- `lumine_switch_user_parameter()` ne fait pas partie de l'API publique : `docs/public-api.md` classe les extensions de `LumineAdmin\Twig` comme internes ;
+- une application qui surcharge `@LumineAdmin/components/Sidebar.html.twig` garde le nom en dur tant qu'elle ne reporte pas le changement. `docs/public-api.md` classe les templates de `@LumineAdmin/components/**` comme des surfaces de personnalisation dont le balisage interne peut changer entre versions mineures, pas comme un contrat de compatibilité complet.

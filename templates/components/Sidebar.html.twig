@@ -151,10 +151,13 @@
             {% if is_granted('IS_IMPERSONATOR') %}
                 <div class="mb-3 rounded-lg bg-amber-900/40 px-3 py-2 text-xs text-amber-200">
                     <span class="font-semibold">{{ 'impersonation.active'|trans({}, 'LumineAdminBundle') }}</span>
-                    <a href="?_switch_user=_exit"
-                       class="ms-2 underline hover:text-amber-100">
-                        {{ 'impersonation.exit'|trans({}, 'LumineAdminBundle') }}
-                    </a>
+                    {# impersonation_exit_path() throws when the current firewall has no switch_user #}
+                    {% if lumine_switch_user_parameter() is not null %}
+                        <a href="{{ impersonation_exit_path() }}"
+                           class="ms-2 underline hover:text-amber-100">
+                            {{ 'impersonation.exit'|trans({}, 'LumineAdminBundle') }}
+                        </a>
+                    {% endif %}
                 </div>
             {% elseif admin.impersonation_enabled and is_granted('ROLE_ALLOWED_TO_SWITCH') %}
                 <form action="" method="get" class="mb-3">
@@ -162,7 +165,7 @@
                     <div class="flex gap-1">
                         <input id="lumine-switch-user"
                                type="text"
-                               name="_switch_user"
+                               name="{{ lumine_switch_user_parameter() ?? '_switch_user' }}"
                                placeholder="{{ 'impersonation.placeholder'|trans({}, 'LumineAdminBundle') }}"
                                autocomplete="off"
                                class="min-w-0 flex-1 rounded-md border border-ink-700 bg-ink-900 px-2 py-1.5 text-xs text-white placeholder-ink-500 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">

@@ -63,9 +63,10 @@ services:
             - { name: security.voter, priority: 245 }
 
 # Live Open-Meteo source wired in dev/prod only. Test environments (test,
-# test_no_events, test_impersonation) never compile these blocks, so
-# $source stays null there and WeatherDataProvider always falls back to the
-# deterministic generator — zero network calls in any test run.
+# test_no_events, test_impersonation, test_impersonation_custom_parameter)
+# never compile these blocks, so $source stays null there and
+# WeatherDataProvider always falls back to the deterministic generator — zero
+# network calls in any test run.
 when@dev:
     services:
         _defaults:
