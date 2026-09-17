@@ -1,0 +1,8 @@
+security:
+    firewalls:
+        main:
+            switch_user:
+                parameter: _impersonate
+    password_hashers:
+        LumineAdmin\Tests\Application\Entity\User:
+            algorithm: plaintext
