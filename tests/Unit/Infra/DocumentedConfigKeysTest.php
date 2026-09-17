@@ -209,11 +209,19 @@ final class DocumentedConfigKeysTest extends TestCase
         }
 
         $websiteRoot = $root . '/website/src/content/docs';
+        $websiteFiles = [];
         foreach (['/*.md', '/*.mdx', '/*/*.md', '/*/*.mdx'] as $pattern) {
             foreach ((array) glob($websiteRoot . $pattern) as $path) {
-                $files[ltrim(str_replace($root, '', (string) $path), '/')] = (string) $path;
+                $websiteFiles[ltrim(str_replace($root, '', (string) $path), '/')] = (string) $path;
             }
         }
+
+        self::assertNotEmpty(
+            $websiteFiles,
+            'Found no page under website/src/content/docs/: the website copy is absent (a Dagger upload once excluded it), so none of its keys would be checked.',
+        );
+
+        $files += $websiteFiles;
 
         foreach ($files as $relativePath => $absolutePath) {
             self::assertFileExists($absolutePath, \sprintf('Expected documentation file "%s" to exist.', $relativePath));

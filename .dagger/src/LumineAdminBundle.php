@@ -155,9 +155,11 @@ class LumineAdminBundle
     #[Doc('Provide a container with all dependencies installed and ready to run tests.')]
     public function test(
         #[DefaultPath('.')]
-        // Keep ./docs/ out of this list: AdminRouteLoaderTest reads
-        // docs/configuration.md and fails with "false is of type string"
-        // when the directory is not uploaded. Same list in testsMatrix().
+        // Keep ./docs/ and the sources under ./website/ out of this list:
+        // AdminRouteLoaderTest, DocumentedRoutesTest and DocumentedConfigKeysTest
+        // read them and fail when they are not uploaded. Only the build
+        // artifacts named in website/.gitignore are ignored. Same list in
+        // testsMatrix().
         #[Ignore(
             './.dagger/sdk/',
             './.dagger/vendor/',
@@ -167,7 +169,9 @@ class LumineAdminBundle
             './node_modules/',
             './var/',
             './vendor/',
-            './website/',
+            './website/node_modules/',
+            './website/dist/',
+            './website/.astro/',
             './tests/Application/var/',
             './tests/Application/assets/vendor/',
             './BACKLOG.md',
@@ -220,7 +224,9 @@ class LumineAdminBundle
             './node_modules/',
             './var/',
             './vendor/',
-            './website/',
+            './website/node_modules/',
+            './website/dist/',
+            './website/.astro/',
             './tests/Application/var/',
             './tests/Application/assets/vendor/',
             './BACKLOG.md',

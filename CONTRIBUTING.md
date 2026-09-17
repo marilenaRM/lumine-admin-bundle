@@ -57,11 +57,14 @@ The test suite lives in `tests/js/`. `bin/agent-check` calls `bin/test-js` autom
 
 ## Running the version matrix
 
-`make install` / `make test` exercise a single environment: the one pinned in
-`docker/php/Dockerfile`. The supported combinations of PHP, Symfony and Doctrine
-ORM are covered by a [Dagger](https://dagger.io/) module, which runs the exact
-same pipeline locally and in CI — including a throwaway PostgreSQL service bound
-as `db`, so `phpunit.xml.dist` needs no rewriting.
+`make install` / `make test` exercise a single environment: the PHP version
+pinned in `docker/php/Dockerfile`, with the newest Symfony and Doctrine releases
+that `composer.json` allows — which can be newer than any row of the matrix
+below, so a green `make test` does not mean a green matrix. The supported
+combinations of PHP, Symfony and Doctrine ORM are covered by a
+[Dagger](https://dagger.io/) module, which runs the exact same pipeline locally
+and in CI — including a throwaway PostgreSQL service bound as `db`, so
+`phpunit.xml.dist` needs no rewriting.
 
 **Prerequisites**: the `dagger` CLI on the host (Docker is already required).
 
@@ -84,13 +87,14 @@ and is the single source of truth: the CI workflow reads that file to build its
 job matrix, so adding a combination is a one-file change. Rows flagged
 `"allow-failure": true` do not fail the build; there are none today.
 
-The Symfony 8 row pins `doctrine/orm` below 3.6.8 on purpose. Symfony 8's
+The Symfony 8.0 rows pin `doctrine/orm` below 3.6.8 on purpose. Symfony 8.0's
 doctrine-bridge schema listeners call `GenerateSchemaEventArgs::setSchema()`
 behind a `method_exists()` guard, but ORM 3.6.8 defines that method to throw
 unless `doctrine/dbal` provides the `Schema::edit()` API — released in dbal 4.5,
 which does not exist yet. The guard therefore passes and `doctrine:schema:create`
 dies. ORM 3.6.7 has no `setSchema()` at all, so the guard correctly skips it.
-Drop the cap once dbal 4.5 ships.
+Drop the cap once dbal 4.5 ships. The Symfony 8.1 row carries no cap: 8.1's
+listeners also check that `Schema::edit()` exists before calling `setSchema()`.
 
 Other functions: `dagger call test phpstan`, `dagger call test validate-composer`,
 `dagger call test versions`, `dagger call vitest`. `make dagger-functions` lists
