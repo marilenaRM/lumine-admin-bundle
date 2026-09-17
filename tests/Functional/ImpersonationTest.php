@@ -13,6 +13,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 /**
  * Tests the impersonation (switch_user) UI in the admin sidebar.
  * Uses environment "test_impersonation" (packages/test_impersonation/lumine_admin.yaml → impersonation.enabled: true).
+ * The environment also sets switch_user: true on the main firewall (packages/test_impersonation/security.yaml).
  */
 final class ImpersonationTest extends WebTestCase
 {
@@ -65,17 +66,43 @@ final class ImpersonationTest extends WebTestCase
         $this->assertSelectorNotExists('input[name="_switch_user"]');
     }
 
-    public function testExitImpersonationLinkIsShownWhenImpersonating(): void
+    public function testRealSwitchShowsActiveBannerAndExitLinkRestoresOriginalUser(): void
     {
-        // Log in as a user that already has ROLE_PREVIOUS_ADMIN (simulates active impersonation)
-        $impersonatedUser = $this->createUser('Impersonated', 'impersonated@test.com', ['ROLE_ADMIN', 'ROLE_PREVIOUS_ADMIN']);
+        $switcher = $this->createUser('Switcher', 'switcher@test.com', ['ROLE_ADMIN', 'ROLE_ALLOWED_TO_SWITCH']);
+        $this->createUser('Target', 'target@test.com', ['ROLE_ADMIN']);
 
-        $this->client->loginUser($impersonatedUser);
+        $this->client->loginUser($switcher);
         $this->client->request('GET', '/admin');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('a[href*="_switch_user=_exit"]');
-        $this->assertSelectorTextContains('a[href*="_switch_user=_exit"]', 'Exit impersonation');
+        $this->assertSelectorExists('#lumine-sidebar input[name="_switch_user"]');
+        $this->assertSelectorNotExists('#lumine-sidebar a[href*="_switch_user=_exit"]');
+        $this->assertSelectorTextNotContains('#lumine-sidebar', 'Impersonating');
+        $this->assertSelectorTextContains('#lumine-sidebar', 'switcher@test.com');
+        $this->assertSelectorTextNotContains('#lumine-sidebar', 'target@test.com');
+
+        $this->client->request('GET', '/admin?_switch_user=target@test.com');
+        $this->assertResponseRedirects('/admin');
+        $crawler = $this->client->followRedirect();
+        $this->assertResponseIsSuccessful();
+
+        $this->assertSelectorExists('#lumine-sidebar a[href*="_switch_user=_exit"]');
+        $this->assertSelectorTextContains('#lumine-sidebar a[href*="_switch_user=_exit"]', 'Exit impersonation');
+        $this->assertSelectorTextContains('#lumine-sidebar', 'Impersonating');
+        $this->assertSelectorNotExists('#lumine-sidebar input[name="_switch_user"]');
+        $this->assertSelectorTextContains('#lumine-sidebar', 'target@test.com');
+        $this->assertSelectorTextNotContains('#lumine-sidebar', 'switcher@test.com');
+
+        $this->client->click($crawler->filter('#lumine-sidebar a[href*="_switch_user=_exit"]')->link());
+        $this->assertResponseRedirects('/admin');
+        $this->client->followRedirect();
+        $this->assertResponseIsSuccessful();
+
+        $this->assertSelectorExists('#lumine-sidebar input[name="_switch_user"]');
+        $this->assertSelectorNotExists('#lumine-sidebar a[href*="_switch_user=_exit"]');
+        $this->assertSelectorTextNotContains('#lumine-sidebar', 'Impersonating');
+        $this->assertSelectorTextContains('#lumine-sidebar', 'switcher@test.com');
+        $this->assertSelectorTextNotContains('#lumine-sidebar', 'target@test.com');
     }
 
     public function testSwitchUserFormIsHiddenWhenImpersonationDisabled(): void

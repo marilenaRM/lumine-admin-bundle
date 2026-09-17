@@ -367,7 +367,7 @@ lumine_admin:
 
 Opt-in feature. When `true`, a switch-user input is rendered at the bottom of the admin sidebar for users who hold `ROLE_ALLOWED_TO_SWITCH`. Typing an email or username and submitting triggers Symfony's built-in `switch_user` firewall listener via `?_switch_user=<identifier>`.
 
-When an impersonation session is active (the current user holds `ROLE_PREVIOUS_ADMIN`), the input is replaced by an "Exit impersonation" link (`?_switch_user=_exit`). This banner is always displayed regardless of the `enabled` flag so that administrators can always exit an active impersonation.
+When an impersonation session is active (Symfony grants the `IS_IMPERSONATOR` attribute, i.e. the current security token is a `SwitchUserToken`), the input is replaced by an "Exit impersonation" link (`?_switch_user=_exit`). This banner is always displayed regardless of the `enabled` flag so that administrators can always exit an active impersonation.
 
 **Prerequisites** — the bundle only renders the UI. You must enable `switch_user` in your application's firewall:
 
