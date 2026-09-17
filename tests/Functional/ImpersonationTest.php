@@ -9,12 +9,17 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Tests the impersonation (switch_user) UI in the admin sidebar.
  * Uses environment "test_impersonation" (packages/test_impersonation/lumine_admin.yaml → impersonation.enabled: true).
  * The environment also sets switch_user: true on the main firewall (packages/test_impersonation/security.yaml).
  * Environment "test_impersonation_custom_parameter" sets switch_user.parameter: _impersonate on the main firewall (packages/test_impersonation_custom_parameter/security.yaml).
+ * The default "test" environment (no switch_user on main) renders an impersonation on a firewall without switch_user.
  */
 final class ImpersonationTest extends WebTestCase
 {
@@ -170,6 +175,39 @@ final class ImpersonationTest extends WebTestCase
         $client->getResponse(); // ensure response is available
         $content = (string) $client->getResponse()->getContent();
         self::assertStringNotContainsString('_switch_user', $content);
+    }
+
+    public function testImpersonationOnAFirewallWithoutSwitchUserShowsTheBannerWithoutExitLink(): void
+    {
+        static::ensureKernelShutdown();
+        $client = static::createClient();
+        $client->disableReboot();
+        $this->em = static::getContainer()->get(EntityManagerInterface::class);
+
+        $switcher = $this->createUser('Context Switcher', 'switcher-no-switch-user@test.com', ['ROLE_ADMIN', 'ROLE_ALLOWED_TO_SWITCH']);
+        $target = $this->createUser('Context Target', 'target-no-switch-user@test.com', ['ROLE_ADMIN']);
+
+        // A SwitchUserToken on a firewall without switch_user, as a shared context produces
+        $original = new UsernamePasswordToken($switcher, 'main', $switcher->getRoles());
+        $roles = $target->getRoles();
+        // Symfony 6.4's switch_user listener adds this role, and its ContextListener drops a token that lacks it
+        if (Kernel::VERSION_ID < 70000) {
+            $roles[] = 'ROLE_PREVIOUS_ADMIN';
+        }
+        $token = new SwitchUserToken($target, 'main', $roles, $original);
+
+        $session = static::getContainer()->get('session.factory')->createSession();
+        $session->set('_security_main', serialize($token));
+        $session->save();
+        $client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
+
+        $client->request('GET', '/admin');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('#lumine-sidebar', 'Impersonating');
+        $this->assertSelectorTextContains('#lumine-sidebar', 'target-no-switch-user@test.com');
+        $this->assertSelectorNotExists('#lumine-sidebar a[href*="_exit"]');
+        $this->assertSelectorTextNotContains('#lumine-sidebar', 'Exit impersonation');
     }
 
     private function createUser(string $name, string $email, array $roles): User
