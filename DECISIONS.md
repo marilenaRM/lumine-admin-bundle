@@ -385,3 +385,23 @@ Consequences :
 - les contraintes portées seulement dans une custom validation group ne sont **pas** détectées si le formulaire n'active pas ce groupe — c'est une limite délibérée, acceptée à l'arbitrage du ticket (BKL-306) ;
 - la garde couvre uniquement les formulaires construits via `AdminController::buildEntityForm()` — les routes `InlineCreateController` et `ReactiveFormController` qui construisent les formulaires par d'autres chemins ne sont **pas** couvertes ;
 - une ressource exposant son propre chemin de création/édition en dehors de l'admin peut doubler la contradiction : la ressource reste responsable de la réconciliation dans son propre contexte.
+
+## DEC-024 - `Tabs::tab()` accepte la description et les colonnes du `Tab` qu'il construit
+
+Statut : accepted
+
+Contexte : BKL-292 a doté `Tab` de `withDescription()` et `withColumns()`, en miroir de `Section`, et ajouté `Tabs::addTab(Tab $tab)` pour attacher un `Tab` préconstruit. Le raccourci `Tabs::tab(string $label, array $fields = [])` construit pourtant son `Tab` en interne et retourne `$this` : aucune des deux options n'est atteignable par cette voie, alors que c'est celle qu'empruntent les trois ressources à onglets de l'app de démo (BKL-312).
+
+Alternatives écartées :
+
+- faire retourner le `Tab` par `tab()` : casse le chaînage `->tab(...)->tab(...)` de tout appelant existant, donc rupture de compatibilité ;
+- documenter `addTab()` comme la seule voie complète et assumer le raccourci : laisse le piège en place, le raccourci que tout le monde prend continuant de fermer l'accès à la moitié des options.
+
+Decision : la signature devient `tab(string $label, array $fields = [], ?string $description = null, ?int $columns = null): self`. Un paramètre non nul est appliqué par `Tab::withDescription()` ou `Tab::withColumns()` ; la normalisation des colonnes (`max(1, $n)`) reste dans `Tab`. `tab()` retourne toujours `$this`, le défaut `$fields = []` est conservé (le retirer casserait `->tab('Libellé')`), et `addTab()` reste la voie pour un `Tab` construit ailleurs.
+
+Consequences :
+
+- aucune rupture : `Tabs` est `final`, son constructeur est privé, et `docs/public-api.md` la classe « Stable value object or builder », sous-classement non supporté. Aucune redéfinition de `tab()` ne peut exister, contrairement au cas d'`AbstractResource` écarté par DEC-023 ;
+- les noms `$description` et `$columns` font désormais partie de l'API : un appel par argument nommé (`columns: 2`) casse si on les renomme ;
+- si `Tab` gagne une nouvelle option, `tab()` reçoit le paramètre correspondant dans le même changement, faute de quoi l'asymétrie corrigée ici réapparaît ;
+- `Wizard::step()` n'est pas concerné : `Step` n'expose aucune option de ce type.

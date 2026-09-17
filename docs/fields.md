@@ -787,7 +787,7 @@ Tabs::make()
     ->tab('SEO', [
         TextField::make('metaTitle')->setLabel('Meta titre')->hideOnIndex(),
         TextareaField::make('metaDescription')->setLabel('Meta description')->hideOnIndex(),
-    ])
+    ], description: 'Métadonnées lues par les moteurs de recherche', columns: 2)
     ->tab('Publication', [
         EnumField::forEnum('status', ArticleStatus::class)->setLabel('Statut'),
         DateTimeField::make('publishedAt')->setLabel('Publié le'),
@@ -799,7 +799,8 @@ Tabs::make()
 | Method | Description |
 |---|---|
 | `Tabs::make()` | Named constructor |
-| `->tab(string $label, FieldInterface[] $fields)` | Adds a named tab with its fields |
+| `->tab(string $label, FieldInterface[] $fields = [], ?string $description = null, ?int $columns = null)` | Adds a named tab with its fields; `description` and `columns` are applied through `Tab::withDescription()` / `Tab::withColumns()` |
+| `->addTab(Tab $tab)` | Adds a `Tab` built and configured elsewhere |
 | `->getTabs()` | Returns `Tab[]` — internal use |
 
 ### Notes
@@ -810,6 +811,7 @@ Tabs::make()
 - Validation errors on inactive tabs show a red badge on the tab label.
 - The active tab persists via the URL hash (`#tabs-1-N`) — survives page reload.
 - Tabs with all fields hidden (security or `hideOnForm()`) are not rendered.
+- A tab's `description` is shown above its fields on the `new`, `edit` and `show` pages; `columns` lays out form fields in a grid (values below `1` are normalized to `1`) and has no effect on `show`, which lists fields as label/value rows.
 - A `Callout` can be placed alongside fields inside a tab; it renders as a styled notice block and is not submitted with the form.
 
 ---

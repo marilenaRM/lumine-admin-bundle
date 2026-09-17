@@ -78,6 +78,40 @@ final class TabsTest extends TestCase
         self::assertSame($tabs, $result);
     }
 
+    public function testTabAppliesDescriptionAndColumnsToTheTabItBuilds(): void
+    {
+        $tabs = Tabs::make()->tab('X', [TextField::make('a')], description: 'd', columns: 2);
+
+        $result = $tabs->getTabs();
+        self::assertCount(1, $result);
+        self::assertSame('d', $result[0]->getDescription());
+        self::assertSame(2, $result[0]->getColumns());
+    }
+
+    public function testTabWithoutDescriptionOrColumnsKeepsTabDefaults(): void
+    {
+        $result = Tabs::make()->tab('X', [TextField::make('a')])->getTabs();
+
+        self::assertNull($result[0]->getDescription());
+        self::assertSame(1, $result[0]->getColumns());
+    }
+
+    public function testTabAppliesOnlyColumnsWhenDescriptionIsNull(): void
+    {
+        $result = Tabs::make()->tab('X', [TextField::make('a')], columns: 2)->getTabs();
+
+        self::assertNull($result[0]->getDescription());
+        self::assertSame(2, $result[0]->getColumns());
+    }
+
+    public function testTabAppliesOnlyDescriptionWhenColumnsIsNull(): void
+    {
+        $result = Tabs::make()->tab('X', [TextField::make('a')], description: 'd')->getTabs();
+
+        self::assertSame('d', $result[0]->getDescription());
+        self::assertSame(1, $result[0]->getColumns());
+    }
+
     public function testFieldCollectionFlattensTabsFields(): void
     {
         $collection = FieldCollection::make([

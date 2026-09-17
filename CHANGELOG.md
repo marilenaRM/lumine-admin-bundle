@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `LICENSE` at the repository root — MIT, `Copyright (c) 2026 Marilena Ruffelaere`. `composer.json` has declared `"license": "MIT"` and the README badge has linked to `LICENSE` since before the rename, with no such file present (BKL-269)
 - `FieldCollection::isFieldPermissionGranted()` now public (previously private) — `FormSectionBuilder` delegates to it instead of duplicating the permission evaluation; `FieldCollection::getPermissionDeniedFormFields(Security): array` enumerates form fields excluded solely because their `setPermission()` is not granted (BKL-306)
 - `Tab::withDescription()` and `Tab::withColumns()`, mirroring the existing `Section` methods, plus `Tabs::addTab(Tab $tab)` to attach a pre-built tab — `Tabs.html.twig` now renders the tab panel description and column grid when set, and stays a single-column stack when not (BKL-292)
+- `Tabs::tab()` accepts two optional trailing arguments, `?string $description = null` and `?int $columns = null`, applied to the tab it builds through `Tab::withDescription()` and `Tab::withColumns()`; until now both options were reachable only by building the `Tab` by hand and attaching it with `addTab()`. Existing `tab()` calls behave as before (BKL-312)
 
 ### Changed
 
