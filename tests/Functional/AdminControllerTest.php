@@ -1350,6 +1350,49 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(403);
     }
 
+    // --- BKL-314: custom Export/Import label translation domain ---
+
+    public function testHeaderExportTranslatesCustomLabelInApplicationDomain(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/tag');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('a[href^="/admin/tag/export"]', 'Export tags');
+    }
+
+    public function testHeaderImportTranslatesCustomLabelInApplicationDomain(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/user');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('a[href="/admin/user/import"]', 'Import users (CSV)');
+    }
+
+    public function testListExportAndImportTranslateCustomLabelsInApplicationDomain(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/user-custom-action-labels');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('a[href^="/admin/user-custom-action-labels/export"]', 'Download people');
+        $this->assertSelectorTextContains('a[href="/admin/user-custom-action-labels/import"]', 'Upload people');
+    }
+
+    public function testListExportAndImportKeepDefaultLabelsInBundleDomain(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', '/admin/article');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('a[href^="/admin/article/export"]', 'Export CSV');
+
+        $this->client->request('GET', '/admin/user-import-dry-run');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('a[href="/admin/user-import-dry-run/import"]', 'Import CSV');
+    }
+
     // --- CSV Export (US-073) ---
 
     private function getCsvContent(string $url): string

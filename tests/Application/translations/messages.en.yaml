@@ -51,6 +51,7 @@ category.field.products: Products
 
 # Tag
 tag.field.name: Name
+tag.action.export: Export tags
 
 # Order
 order.step.customer: Customer
@@ -353,6 +354,7 @@ user.field.website: Website
 user.field.phone: Phone
 user.field.created_at: Created at
 user.field.password: Password
+user.action.import: 'Import users (CSV)'
 user.import.error.required_columns: 'Columns "name" and "email" are required.'
 user.import.error.invalid_email: 'Invalid email address: "%email%".'
 
@@ -479,3 +481,7 @@ showcase.timezone_field: 'Timezone field'
 showcase.code_editor_field: 'Code editor field'
 showcase.avatar_field: 'Avatar field with initials fallback'
 showcase.array_field: 'Array field'
+
+# Custom action label fixture
+custom_action_label.export: Download people
+custom_action_label.import: Upload people

@@ -427,3 +427,24 @@ Consequences :
 - quand le pare-feu courant n'a pas de `switch_user`, la bannière d'impersonation reste affichée, mais sans lien de sortie. Le champ garde alors le nom `_switch_user`, que ce pare-feu ignore, comme avant ce changement ;
 - `lumine_switch_user_parameter()` ne fait pas partie de l'API publique : `docs/public-api.md` classe les extensions de `LumineAdmin\Twig` comme internes ;
 - une application qui surcharge `@LumineAdmin/components/Sidebar.html.twig` garde le nom en dur tant qu'elle ne reporte pas le changement. `docs/public-api.md` classe les templates de `@LumineAdmin/components/**` comme des surfaces de personnalisation dont le balisage interne peut changer entre versions mineures, pas comme un contrat de compatibilité complet.
+
+## DEC-026 - Un libellé personnalisé d'`ExportAction` ou d'`ImportAction` se traduit dans le domaine par défaut de l'application
+
+Statut : accepted
+
+Contexte : `ExportAction::withLabel()` et `ImportAction::withLabel()` remplacent le libellé du bouton, mais les templates le traduisaient toujours dans le domaine `LumineAdminBundle`. Une clé applicative passée à `withLabel()` s'affichait donc brute, alors que les autres libellés fournis par l'application (colonnes, `RowAction`, `BulkAction`, `LinkAction`) passent par `|trans` sans domaine forcé. Le bouton d'export CSV de l'en-tête `Admin:ResourceList` ignorait en outre tout libellé personnalisé (BKL-314).
+
+Alternatives écartées :
+
+- garder le domaine `LumineAdminBundle` et documenter qu'une application déclare ses clés dans son propre catalogue `LumineAdminBundle.<locale>.yaml` : aucun code à changer, mais les clés applicatives se mêlent au domaine du bundle et ces deux actions restent la seule exception parmi les libellés applicatifs ;
+- laisser l'application choisir le domaine (paramètre `$domain` sur `withLabel()` ou méthode `withLabelDomain()`) : explicite et sans changement de comportement, mais chaque application devrait le préciser à chaque appel pour obtenir ce que tous les autres libellés applicatifs font par défaut ;
+- faire retourner une `TranslatableMessage` par `getLabel()` : élargit le type de retour de `ActionInterface::getLabel(): string`, ce que `docs/public-api.md` range parmi les ruptures de compatibilité, et touche toutes les actions.
+
+Decision : un libellé passé à `withLabel()` est traduit dans le domaine par défaut de l'application ; le libellé par défaut du bundle (`action.export`, `action.export_csv`, `action.import`) reste dans `LumineAdminBundle`. `ExportAction` et `ImportAction` exposent `hasLabelOverride(): bool`, que les templates consultent pour choisir le domaine. Le choix du domaine reste dans la vue, comme les autres usages du domaine `LumineAdminBundle`, et aucune interface ne change. Arbitrage utilisateur du 2026-09-17.
+
+Consequences :
+
+- une application qui traduisait un libellé personnalisé en l'ajoutant à son propre catalogue `LumineAdminBundle` voit désormais la clé brute et doit déplacer cette traduction dans son domaine par défaut (note dans `CHANGELOG.md`) ;
+- une `ExportAction` qui n'est pas placée dans l'en-tête affiche désormais son libellé personnalisé sur le bouton CSV, au lieu de « Export CSV » ;
+- le bouton d'export Excel garde `action.export_xlsx`, que `withLabel()` soit appelé ou non ;
+- un template qui surcharge `@LumineAdmin/resource/list.html.twig` ou `@LumineAdmin/components/ResourceList.html.twig` doit faire le même choix de domaine via `hasLabelOverride()`.
