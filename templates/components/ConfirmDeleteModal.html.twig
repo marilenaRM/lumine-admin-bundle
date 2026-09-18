@@ -28,12 +28,12 @@
         </div>
         <div class="mt-6 flex justify-end gap-3">
             <button type="button"
-                    data-lumine-confirm-modal-target="confirmLabel"
                     data-action="click->lumine-confirm-modal#cancel"
                     class="rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-4 py-2 text-sm font-medium text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-ink-700 transition">
                 {{ 'action.cancel'|trans({}, 'LumineAdminBundle') }}
             </button>
             <button type="button"
+                    data-lumine-confirm-modal-target="confirmLabel"
                     data-action="click->lumine-confirm-modal#confirm"
                     class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition">
                 {{ 'action.delete'|trans({}, 'LumineAdminBundle') }}

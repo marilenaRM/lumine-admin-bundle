@@ -1282,6 +1282,25 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(403);
     }
 
+    // --- BKL-326: confirmLabel target sits on the confirm button, not Cancel ---
+
+    public function testBulkActionConfirmLabelParamTargetsConfirmButtonNotCancel(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article');
+        $this->assertResponseIsSuccessful();
+
+        $publishButton = $crawler->filter('form[action$="/bulk/publish"] button[data-lumine-confirm-modal-confirm-label-param]');
+        $this->assertCount(1, $publishButton);
+        $this->assertSame('Publish', $publishButton->attr('data-lumine-confirm-modal-confirm-label-param'));
+
+        $confirmLabelTargets = $crawler->filter('[data-lumine-confirm-modal-target="confirmLabel"]');
+        $this->assertCount(1, $confirmLabelTargets, 'exactly one element carries the confirmLabel target');
+        $targetAction = $confirmLabelTargets->attr('data-action');
+        $this->assertStringContainsString('lumine-confirm-modal#confirm', $targetAction);
+        $this->assertStringNotContainsString('lumine-confirm-modal#cancel', $targetAction);
+    }
+
     // --- US-072: Per-action permissions (resource-level) ---
 
     public function testCanCreateBlockedByResourceLevelPermission(): void

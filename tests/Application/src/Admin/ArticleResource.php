@@ -356,7 +356,8 @@ final class ArticleResource extends AbstractResource
             )
                 ->setLabel('article.action.publish')
                 ->setIcon('check')
-                ->requireRole('ROLE_SUPER_ADMIN'),
+                ->requireRole('ROLE_SUPER_ADMIN')
+                ->requiresConfirmation(),
         ]);
     }
 }
