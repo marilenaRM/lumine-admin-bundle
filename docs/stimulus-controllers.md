@@ -59,7 +59,7 @@ Both controllers drive the same submit buttons on an edit form, so neither owns 
 
 Detection is by prefix, not by a shared list: a controller that needs to block submission picks its own `data-lumine-block-<reason>` attribute and calls `setVeto()` / `clearVeto()` — there is nothing to register, and no way for one controller to overrule another's veto by writing `disabled` behind its back.
 
-Markers and vetoes are retracted on `disconnect()` **and** on `turbo:before-cache`. Turbo clones the body before Stimulus disconnects, so anything left standing at that instant comes back on a back navigation — a marker would then claim a connection that has not happened yet, on a form whose cloned inputs have lost their values.
+Markers and vetoes are retracted on `disconnect()`, and on a `turbo:before-cache` dispatched while a Turbo visit is under way, between `turbo:visit` and `turbo:load`. Turbo clones the body before Stimulus disconnects, so anything left standing at that instant comes back on a back navigation — a marker would then claim a connection that has not happened yet, on a form whose cloned inputs have lost their values. Turbo also dispatches `turbo:before-cache` on a page it is not leaving: writing `location.hash`, as `lumine-wizard` does on every step change and `lumine-tabs` on every tab switch, makes it cache the page that stays on screen, without any visit. Both controllers then keep their marker and their veto, so Save stays disabled on an untouched form (BKL-333).
 
 ## Field hydration handshake (BKL-293)
 

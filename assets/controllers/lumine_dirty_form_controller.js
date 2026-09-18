@@ -11,14 +11,32 @@ export default class extends Controller {
     #initialSnapshot = null
     #userEdited = false
     #cancelHydrationWait = null
+    #turboVisitPending = false
     #onFormChange = () => this.#recordEdit()
-    #onBeforeCache = () => this.#retract()
+    #onTurboVisit = () => { this.#turboVisitPending = true }
+    #onTurboLoad = () => { this.#turboVisitPending = false }
+
+    /**
+     * Retract only when Turbo is actually replacing the page.
+     *
+     * Turbo also dispatches `turbo:before-cache` on a page that stays on screen: writing
+     * `location.hash`, as `lumine-wizard` does on every step change and `lumine-tabs` on
+     * every tab switch, makes it cache the current page without any visit. Retracting
+     * then left Save enabled on an untouched form, and nothing raised the veto again
+     * until a field changed (BKL-333). A page is replaced only by a Turbo visit, which
+     * dispatches `turbo:visit` before it caches the page and `turbo:load` once it is over.
+     */
+    #onBeforeCache = () => {
+        if (this.#turboVisitPending) this.#retract()
+    }
 
     connect() {
         this.#userEdited = false
         this.#initialSnapshot = this.#buildSnapshot()
         this.element.addEventListener('input', this.#onFormChange)
         this.element.addEventListener('change', this.#onFormChange)
+        document.addEventListener('turbo:visit', this.#onTurboVisit)
+        document.addEventListener('turbo:load', this.#onTurboLoad)
         document.addEventListener('turbo:before-cache', this.#onBeforeCache)
         this.#update()
         this.element.setAttribute(READY_ATTRIBUTE, '')
@@ -30,6 +48,8 @@ export default class extends Controller {
         this.#cancelHydrationWait = null
         this.element.removeEventListener('input', this.#onFormChange)
         this.element.removeEventListener('change', this.#onFormChange)
+        document.removeEventListener('turbo:visit', this.#onTurboVisit)
+        document.removeEventListener('turbo:load', this.#onTurboLoad)
         document.removeEventListener('turbo:before-cache', this.#onBeforeCache)
         this.#retract()
     }
