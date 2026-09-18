@@ -360,6 +360,12 @@ abstract class AbstractResource implements LoggerAwareInterface
     }
 
     /**
+     * The reorderable default (an empty `sort`) is resolved by the caller
+     * (ResourceListComponent). A `sort` equal to getReorderField() on a
+     * reorderable() resource is honored here even when configureFields() does
+     * not declare that field, with the identifier ascending as tie-break
+     * (BKL-331, DEC-029).
+     *
      * @param array{q?: string, sort?: string, dir?: string, filters?: array<string, mixed>, showDeleted?: bool, tab?: string} $criteria
      */
     public function buildFilteredQueryBuilder(
@@ -434,7 +440,11 @@ abstract class AbstractResource implements LoggerAwareInterface
         $sort = (string) ($criteria['sort'] ?? '');
         $dir = strtoupper((string) ($criteria['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
         if ($sort !== '') {
-            if (str_contains($sort, '.')) {
+            if ($this->isReorderable() && $sort === $this->getReorderField()) {
+                // BKL-331: the reorder field is honored whether or not configureFields() declares it (DEC-029).
+                $qb->orderBy($alias . '.' . $sort, $dir)
+                    ->addOrderBy($alias . '.' . $idField, 'ASC');
+            } elseif (str_contains($sort, '.')) {
                 [$relation, $relField] = explode('.', $sort, 2);
                 $meta = $em->getClassMetadata($this->getEntityClass());
                 if ($meta->hasAssociation($relation)) {
@@ -469,10 +479,14 @@ abstract class AbstractResource implements LoggerAwareInterface
      * free-text search, filter loop, and sort resolution, expressed as a
      * neutral {@see GenericDataQuery} instead of a Doctrine QueryBuilder.
      *
-     * Like buildFilteredQueryBuilder(), this method is agnostic of reorderable
-     * defaults and table tabs — callers that need the reorderable fallback
+     * Like buildFilteredQueryBuilder(), this method does not apply the
+     * reorderable default (an empty `sort`): callers that need it
      * (ResourceListComponent) must resolve `sort`/`dir` before building
      * $criteria, exactly as buildQueryBuilder() does for the Doctrine path.
+     * Both methods do recognize the reorder field itself: on a reorderable()
+     * resource, a `sort` equal to getReorderField() orders by that field, then
+     * by identifier ascending, even when configureFields() does not declare it
+     * (BKL-331, DEC-029).
      * Table tabs and relation filters/sorts (field containing '.') require a
      * Doctrine join and are unsupported on this path — same degradation as
      * before extraction.
@@ -508,7 +522,12 @@ abstract class AbstractResource implements LoggerAwareInterface
         $sort = (string) ($criteria['sort'] ?? '');
         $dir = strtoupper((string) ($criteria['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
         $applied = false;
-        if ($sort !== '' && !str_contains($sort, '.') && $fields->has($sort)) {
+        if ($sort !== '' && $this->isReorderable() && $sort === $this->getReorderField()) {
+            // BKL-331: same rule as buildFilteredQueryBuilder() (DEC-029).
+            $query->addSort('e.' . $sort, $dir);
+            $query->addSort('e.id', 'ASC');
+            $applied = true;
+        } elseif ($sort !== '' && !str_contains($sort, '.') && $fields->has($sort)) {
             $sortField = $fields->get($sort);
             if ($sortField->isSortable() && !$sortField->isHidden($this->security)) {
                 $query->addSort('e.' . $sort, $dir);

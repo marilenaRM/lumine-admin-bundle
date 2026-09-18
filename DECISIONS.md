@@ -472,3 +472,26 @@ Consequences :
 - les tableaux des relation managers (page de détail, page d'édition, page dédiée) ne câblent aucun traducteur de champ, comme pour `ChoiceField` et `BooleanField`, et se replient toujours sur `label()`, ou sur `->value` pour une enum qui n'en a pas ;
 - le formulaire d'édition reste celui d'`EnumType`, qui affiche déjà un cas `TranslatableInterface` traduit (et le nom du cas sinon) sur toute la plage Symfony supportée ;
 - les libellés que l'application calcule elle-même, comme les données d'un graphique, restent à sa charge.
+
+## DEC-029 - Une resource `reorderable()` trie sa liste sur son champ de réordonnancement, déclaré ou non
+
+Statut : accepted
+
+Contexte : `ResourceListComponent` remplace un tri vide par `getReorderField()` (`position` par défaut) en `ASC`. Mais `AbstractResource::buildFilteredQueryBuilder()` et `buildGenericDataQuery()` n'honoraient un tri que sur un chemin de relation ou sur un champ de `configureFields()` à la fois `isSortable()` et non masqué par `hideWhen()`, et retombaient sinon sur `id DESC`. Une resource `reorderable()` qui ne déclare pas ce champ, comme les deux `TagResource` (démo et `tests/Application/`), affichait donc ses lignes en `id DESC` : l'ordre enregistré par glisser-déposer n'était jamais relu, et le premier déplacement réécrivait les positions de toute la page dans cet ordre (BKL-331).
+
+Alternatives écartées :
+
+- lever une `\LogicException` sur une resource `reorderable()` dont le champ n'est pas déclaré triable : toute resource existante de cette forme casse, les deux `TagResource` en tête, pour une contrainte qu'on ne satisfait qu'en déclarant un champ masqué sans autre usage ;
+- documenter l'exigence et le contournement (déclarer `NumberField::make('position')->setSortable()` masqué sur toutes les pages) : rien ne change pour qui ne lit pas la documentation, et un contrat surprenant se fige ;
+- ne reconnaître le champ que lorsque `configureFields()` ne le déclare pas : un champ déclaré mais non triable, ou masqué par `hideWhen()` pour l'utilisateur courant, retomberait sur `id DESC` alors que `Table.html.twig` affiche toujours les poignées, soit le même défaut ;
+- attribuer une position à la création (le maximum plus un, par exemple) : c'est une fonctionnalité distincte, qui demande un point d'accroche à la persistance et une règle pour les créations concurrentes, et aucun critère du ticket ne la demande.
+
+Decision : dans les deux méthodes, avant toute autre règle de tri, une resource `reorderable()` dont le `sort` demandé est égal à `getReorderField()` est triée sur ce champ dans le sens demandé, puis sur l'identifiant ascendant, quel que soit ce sens. Le nom comparé vient de `reorderable()`, jamais de la requête. Sur une resource qui n'est pas réordonnable, un tri sur un nom non déclaré garde son repli `id DESC`. La résolution du tri par défaut (un `sort` vide) reste dans `ResourceListComponent`, et aucune signature ne change. C'est la direction que recommandait le ticket.
+
+Consequences :
+
+- une resource `reorderable()` dont le champ n'était pas déclaré triable s'affiche désormais par position au lieu de `id DESC` (note dans `CHANGELOG.md`) ;
+- le bundle n'attribue aucune position à la création : un nouvel enregistrement garde la valeur par défaut de l'entité et, avec un défaut à `0`, s'affiche en tête jusqu'à ce qu'on le déplace ;
+- sur une entité Doctrine, le champ de réordonnancement doit être mappé : sinon la requête de liste échoue, là où seule la requête de réordonnancement échouait auparavant ;
+- l'export CSV/XLSX et la navigation précédent/suivant de la page de détail suivent le paramètre `sort` de l'URL ; sans lui, ils gardent `id DESC` alors que la liste suit le champ de réordonnancement ;
+- un glisser-déposer enregistre le rang des lignes telles qu'affichées : sous `dir=DESC`, où les poignées restent affichées, l'ordre revient donc inversé au rechargement, et les lignes restent déplaçables quand la liste est triée sur une autre colonne. Ces défauts préexistaient mais restaient invisibles, puisque l'ordre enregistré n'était jamais relu ; ils relèvent de tickets distincts.
