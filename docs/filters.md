@@ -206,7 +206,7 @@ SelectFilter::make('status')
     ->multiple();
 ```
 
-The submitted option value is the enum backing value. The label is the case `label()` result when that method exists, otherwise the case name.
+The submitted option value is the enum backing value. The label is the case translated in the current locale when the enum implements `Symfony\Contracts\Translation\TranslatableInterface`, otherwise the case `label()` result when that method exists, otherwise the case name.
 
 ### Closure Options
 

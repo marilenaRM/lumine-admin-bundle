@@ -25,6 +25,8 @@ use LumineAdmin\Registry\ResourceRegistry;
 use LumineAdmin\Resource\AbstractResource;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class NavigationResolverTest extends TestCase
 {
@@ -44,6 +46,7 @@ final class NavigationResolverTest extends TestCase
         array $pages = [],
         ?Security $security = null,
         ?UrlGeneratorInterface $urlGenerator = null,
+        ?TranslatorInterface $translator = null,
     ): NavigationResolver {
         $registry = new ResourceRegistry($resources);
         $dashboardRegistry = new DashboardRegistry($dashboard !== null ? [$dashboard] : []);
@@ -54,7 +57,7 @@ final class NavigationResolverTest extends TestCase
             $urlGenerator->method('generate')->willReturn('/admin');
         }
 
-        return new NavigationResolver($dashboardRegistry, $registry, $this->em, $pageRegistry, $security ?? $this->security, $urlGenerator);
+        return new NavigationResolver($dashboardRegistry, $registry, $this->em, $pageRegistry, $security ?? $this->security, $urlGenerator, $translator);
     }
 
     // --- Catch-all group (no dashboard configured) ---
@@ -410,6 +413,30 @@ final class NavigationResolverTest extends TestCase
         self::assertSame('Inactive', $result['type']['inactive']);
     }
 
+    public function testResolveFilterOptionsTranslatesOnlyTranslatableEnums(): void
+    {
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnCallback(static fn (string $id): string => 'Translated ' . $id);
+        $resolver = $this->makeResolver(translator: $translator);
+
+        $result = $resolver->resolveFilterOptions([
+            DashboardFilter::make('translatable')->withOptions(NavResolverTranslatableStatus::class),
+            DashboardFilter::make('labelled')->withOptions(NavResolverTestStatus::class),
+        ]);
+
+        self::assertSame(['active' => 'Translated status.active', 'inactive' => 'Translated status.inactive'], $result['translatable']);
+        self::assertSame(['active' => 'Active', 'inactive' => 'Inactive'], $result['labelled']);
+    }
+
+    public function testResolveFilterOptionsKeepsLabelOfATranslatableEnumWithoutTranslator(): void
+    {
+        $result = $this->makeResolver()->resolveFilterOptions([
+            DashboardFilter::make('translatable')->withOptions(NavResolverTranslatableStatus::class),
+        ]);
+
+        self::assertSame(['active' => 'Actif', 'inactive' => 'Inactif'], $result['translatable']);
+    }
+
     public function testResolveFilterOptionsWithUnknownTypeReturnsEmpty(): void
     {
         $filter = DashboardFilter::make('misc');
@@ -493,5 +520,24 @@ enum NavResolverTestStatus: string
             self::Active => 'Active',
             self::Inactive => 'Inactive',
         };
+    }
+}
+
+enum NavResolverTranslatableStatus: string implements TranslatableInterface
+{
+    case Active = 'active';
+    case Inactive = 'inactive';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Active => 'Actif',
+            self::Inactive => 'Inactif',
+        };
+    }
+
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
+    {
+        return $translator->trans('status.' . $this->value, [], null, $locale);
     }
 }

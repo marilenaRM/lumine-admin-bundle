@@ -17,6 +17,8 @@ use LumineAdmin\Security\AdminPermission;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Lazy;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Lazy]
 final class NavigationResolver
@@ -30,6 +32,7 @@ final class NavigationResolver
         private readonly AdminPageRegistry $pageRegistry,
         private readonly Security $security,
         private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly ?TranslatorInterface $translator = null,
     ) {}
 
     /** @return list<array<string, mixed>> */
@@ -54,7 +57,11 @@ final class NavigationResolver
                 /** @var class-string<\BackedEnum> $options */
                 $map = [];
                 foreach ($options::cases() as $case) {
-                    $map[$case->value] = method_exists($case, 'label') ? $case->label() : $case->name;
+                    $map[$case->value] = match (true) {
+                        $this->translator !== null && $case instanceof TranslatableInterface => $case->trans($this->translator),
+                        method_exists($case, 'label') => $case->label(),
+                        default => $case->name,
+                    };
                 }
                 $resolved[$filter->getName()] = $map;
             } elseif ($options instanceof \Closure) {

@@ -2598,7 +2598,7 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $rows = $crawler->filter('tbody tr');
         $this->assertCount(1, $rows);
-        $this->assertStringContainsString('En attente', $rows->text());
+        $this->assertStringContainsString('Pending', $rows->text());
     }
 
     public function testOrderResourceListDisplaysStatusBadgeIcon(): void

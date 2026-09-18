@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace LumineAdmin\Tests\Application\Entity;
 
-enum OrderStatus: string
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+enum OrderStatus: string implements TranslatableInterface
 {
     case Pending = 'pending';
     case Confirmed = 'confirmed';
@@ -21,5 +24,10 @@ enum OrderStatus: string
             self::Delivered => 'Livrée',
             self::Cancelled => 'Annulée',
         };
+    }
+
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
+    {
+        return $translator->trans('order.status.' . $this->value, [], null, $locale);
     }
 }

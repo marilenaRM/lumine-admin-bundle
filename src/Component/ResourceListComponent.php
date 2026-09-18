@@ -21,6 +21,7 @@ use LumineAdmin\Field\AbstractField;
 use LumineAdmin\Field\AvatarField;
 use LumineAdmin\Field\BooleanField;
 use LumineAdmin\Field\ChoiceField;
+use LumineAdmin\Field\EnumField;
 use LumineAdmin\Field\RepeaterField;
 use LumineAdmin\Field\FieldInterface;
 use LumineAdmin\Field\MoneyField;
@@ -46,6 +47,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\Icons\IconRendererInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
@@ -265,6 +267,11 @@ final class ResourceListComponent
             return $this->getRows();
         }
 
+        // getGroupableFields() rebuilds the fields through configureFields(), so the instances getRows() wired are not these.
+        if ($field instanceof EnumField) {
+            $field->withTranslator($this->translator);
+        }
+
         $rows = $this->getRows();
         $entities = $this->getPageEntities();
         $entityMap = [];
@@ -479,7 +486,7 @@ final class ResourceListComponent
 
         $fields = $this->getFields();
         foreach ($fields as $field) {
-            if ($field instanceof BooleanField || $field instanceof ChoiceField || $field instanceof RepeaterField) {
+            if ($field instanceof BooleanField || $field instanceof ChoiceField || $field instanceof RepeaterField || $field instanceof EnumField) {
                 $field->withTranslator($this->translator);
             }
             if ($this->iconRenderer !== null && $field instanceof AbstractField) {
@@ -863,7 +870,11 @@ final class ResourceListComponent
         if (\is_string($raw) && \is_a($raw, \BackedEnum::class, true)) {
             $choices = [];
             foreach ($raw::cases() as $case) {
-                $choices[$case->value] = \method_exists($case, 'label') ? $case->label() : $case->name;
+                $choices[$case->value] = match (true) {
+                    $case instanceof TranslatableInterface => $case->trans($this->translator),
+                    \method_exists($case, 'label') => $case->label(),
+                    default => $case->name,
+                };
             }
 
             return $choices;
