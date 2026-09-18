@@ -594,6 +594,24 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseRedirects();
     }
 
+    // This pins that the modal CRUD create dialog passes 'modal_create', the value
+    // InlineCreateController shares with it (BKL-328).
+    public function testConfigureFormOptionsAppliedOnModalCrudCreateAsModalCreate(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product-form-options/inline-modal/create');
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Save')->form(['form[name]' => 'Modal Form Options Product']);
+        $this->client->submit($form);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertStringContainsString(
+            'configureFormOptions modal_create constraint triggered',
+            (string) $this->client->getResponse()->getContent(),
+        );
+    }
+
     // --- findDataCollection() override ---
 
     public function testFindDataCollectionOverrideFiltersResults(): void

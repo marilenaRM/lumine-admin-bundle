@@ -68,6 +68,30 @@ final class ReactiveFormControllerTest extends WebTestCase
         self::assertEqualsWithDelta(1500.0, $data['results']['totalAmount'], 0.001);
     }
 
+    // BKL-328: this endpoint builds no Symfony Form and validates nothing; it only evaluates
+    // computed fields over the raw submitted values, so AbstractResource::configureFormOptions()
+    // has no path into it. 'product-form-options' declares an always-failing form constraint for
+    // 'create' and 'modal_create', and the endpoint must still answer 200.
+    public function testComputeBuildsNoFormAndIgnoresResourceFormOptions(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            ],
+            json_encode(['resourceSlug' => 'product-form-options', 'formValues' => ['name' => 'Any name']], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame(['results' => []], json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR));
+    }
+
     public function testComputeEndpointRequiresAuthentication(): void
     {
         // Use a fresh client without logging in to verify authentication is required.

@@ -40,21 +40,22 @@ final class FormOptionsResource extends AbstractResource
     }
 
     /**
-     * On create: add a form-level constraint that always fails to prove the options are applied.
-     * On edit: no extra constraints.
+     * On create and modal_create: add a form-level constraint that always fails and names the
+     * operation, proving the options reach the form and which operation value the controller passed.
+     * On any other operation: no extra option.
      */
     public function configureFormOptions(string $operation): array
     {
-        if ($operation === 'create') {
-            return [
-                'constraints' => [
-                    new Callback(static function (mixed $data, ExecutionContextInterface $context): void {
-                        $context->buildViolation('configureFormOptions create constraint triggered')->addViolation();
-                    }),
-                ],
-            ];
+        if (!in_array($operation, ['create', 'modal_create'], true)) {
+            return [];
         }
 
-        return [];
+        return [
+            'constraints' => [
+                new Callback(static function (mixed $data, ExecutionContextInterface $context) use ($operation): void {
+                    $context->buildViolation(sprintf('configureFormOptions %s constraint triggered', $operation))->addViolation();
+                }),
+            ],
+        ];
     }
 }

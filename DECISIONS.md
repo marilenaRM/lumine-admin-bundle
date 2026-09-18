@@ -516,3 +516,25 @@ Consequences :
 - le correctif dépend de l'ordre des événements de Turbo Drive, lu dans le code embarqué et non garanti par sa documentation ; les tests Vitest ne font que rejouer ces événements, et la spec `order.spec.ts` de l'application de démo, qui passe par le vrai Turbo, sert de garde-fou lors d'une mise à jour de Turbo ;
 - la copie mise en cache lors d'un changement d'étape garde désormais marqueur et veto ; la clé du cache ignore le fragment de l'URL, donc la copie propre prise quand la page est réellement quittée la remplace, et un envoi en POST vide le cache ; seul un retour arrière entre deux étapes, qui est une vraie visite, peut la réafficher, et `connect()` recalcule alors les deux ;
 - `lumine-reactive-form` retire encore son marqueur d'hydratation à chaque `turbo:before-cache` ; il n'est pas modifié ici.
+
+## DEC-028 - La création inline reçoit les options de formulaire de `'modal_create'`
+
+Statut : accepted
+
+Contexte : `InlineCreateController` construisait son formulaire sans appeler `AbstractResource::configureFormOptions()`. La création inline ne validait donc que le groupe `Default`, et un groupe de validation qu'une resource active sous condition (le salaire de l'`EmployeeResource` de la démo, BKL-317) y était ignoré en silence (BKL-328). Pour appeler le hook, le contrôleur doit choisir une valeur de `$operation`. `AdminController` passe déjà `'create'` et `'edit'` pour les pages pleines, `'modal_create'` et `'modal_edit'` pour les dialogues du CRUD modal (`modalCrudForm()`, `modalCrudSubmit()`).
+
+Alternatives écartées :
+
+- une nouvelle valeur `'inline_create'` : une resource qui traite déjà `'modal_create'` dans un `match` tomberait sur son bras `default` en création inline, et le défaut corrigé ici réapparaîtrait resource par resource, jusqu'à ce que chaque auteur découvre la nouvelle valeur. Aucun besoin connu ne distingue les deux dialogues de création : ils créent la même entité à partir des mêmes champs (`configureFields()->getFormFields()`), chacun dans un `<dialog>` modal ;
+- la valeur `'create'` : elle désigne le formulaire pleine page, que le hook distingue déjà des dialogues ;
+- une méthode commune de construction des options, partagée avec `AdminController::buildEntityForm()` : la règle commune tient en un `array_merge`, alors que `buildEntityForm()` exécute aussi `FieldPermissionValidationGuard` et désactive les champs en lecture seule, ce que la création inline ne fait pas ;
+- appliquer aussi le hook dans `ReactiveFormController` : ce contrôleur ne construit aucun formulaire et ne valide rien, il évalue les champs calculés sur les valeurs brutes reçues.
+
+Decision : `InlineCreateController::buildInlineCreateForm()` fusionne `$resource->configureFormOptions('modal_create')` avant ses propres options (`attr`, `action`), qui l'emportent en cas de collision, dans le même ordre que `AdminController::buildEntityForm()`. La liste documentée des valeurs de `$operation` ne change pas, ni aucune signature.
+
+Consequences :
+
+- une resource qui renvoie des options pour `'modal_create'`, ou qui ignore `$operation`, les voit désormais appliquées à la création inline (note dans `CHANGELOG.md`) ;
+- une resource ne peut pas distinguer le dialogue de création inline de celui du CRUD modal. Introduire plus tard une valeur propre changerait le comportement de ces resources, et demanderait une nouvelle décision ;
+- la création inline n'exécute toujours pas `FieldPermissionValidationGuard` et ne désactive pas les champs en lecture seule (limite du garde décrite dans `docs/security.md`) ;
+- `ReactiveFormController` ne lit aucune option de formulaire : un test fonctionnel fige ce comportement, et un autre fige la valeur `'modal_create'` passée par le CRUD modal.
