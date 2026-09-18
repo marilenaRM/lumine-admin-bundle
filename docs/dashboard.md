@@ -265,7 +265,7 @@ public function configureFilters(): array
 | `DashboardFilter::make(string $name)` | Creates a new filter definition. |
 | `withLabel(string $label)` | Sets the visible label. Use translation keys if you want the filter bar localized. |
 | `withType(string $type)` | Sets the HTML input type. `select` renders a `<select>`, other values render a text-style input. |
-| `withOptions(array|\Closure|class-string<BackedEnum> $options)` | Supplies select options. Enum class strings are expanded into `value => label` pairs. |
+| `withOptions(array|\Closure|class-string<BackedEnum> $options)` | Supplies select options. Enum class strings are expanded into `value => label` pairs; the label is the translated case when the enum implements `TranslatableInterface`, otherwise `label()` when it exists, otherwise the case name. |
 | `withPlaceholder(string $placeholder)` | Sets the input placeholder for non-select filters. |
 
 The dashboard controller exposes the submitted values through `DashboardFilters`. Values are read from the `df[...]` query-string namespace and only declared filters are kept.

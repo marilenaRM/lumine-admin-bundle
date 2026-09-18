@@ -24,7 +24,7 @@
 | `LanguageField` | `ChoiceType` | Localized language name | `->withLocale(string)` |
 | `LocaleField` | `ChoiceType` | Localized locale name | `->withLocale(string)` |
 | `TimezoneField` | `TimezoneType` | Localized timezone name | Grouped by continent (native Symfony); `->withLocale(string)` |
-| `EnumField` | `EnumType` | `->label()` or `->value` | `forEnum(name, FQN)` — PHP 8.1+ BackedEnum |
+| `EnumField` | `EnumType` | Translated case if the enum implements `TranslatableInterface`, else `->label()`, else `->value` | `forEnum(name, FQN)` — PHP 8.1+ BackedEnum |
 | `RelationField` | `EntityType` | `__toString()` of related entity | ManyToOne, ManyToMany, OneToMany |
 | `CollectionField` | `CollectionType` | Comma-separated labels | `forType(name, EntryType::class)` — inline editing |
 | `FileField` | `FileUploadType` | Download link | `->setUploadDir()`, `->setAllowedMimeTypes()`, `->setMaxSize()` |
@@ -113,7 +113,7 @@ When a group field is active, rows are sorted by the group field first (the user
 | `null` | `''` (empty bucket, rendered as *"—"* by the template) |
 | scalar / `Stringable` | `(string) $value` |
 
-**Label rules** (applied by `getGroupLabelFor()`): `\DateTimeInterface` → `d/m/Y`; `\BackedEnum` → `$value->label()` if the method exists, else `->value`; others → `(string) $value`; `null` / empty → translated `group.empty` placeholder.
+**Label rules** (applied by `getGroupLabelFor()`): `\DateTimeInterface` → `d/m/Y`; `\BackedEnum` → `$value->label()` if the method exists, else `->value` (on an `EnumField`, a case implementing `TranslatableInterface` is translated first — see [EnumField](#enumfield)); others → `(string) $value`; `null` / empty → translated `group.empty` placeholder.
 
 Grouping interacts with other features as follows:
 
@@ -394,8 +394,15 @@ EnumField::forEnum('status', StatusEnum::class)
     ->groupable()   // opt-in: allows grouping rows by this enum value
 ```
 
-`StatusEnum` must be a PHP 8.1+ `BackedEnum`. On the index/detail view:
-- Calls `$value->label()` if the method exists, otherwise falls back to `$value->value`.
+`StatusEnum` must be a PHP 8.1+ `BackedEnum`. The bundle labels a case in this order:
+
+1. if the enum implements `Symfony\Contracts\Translation\TranslatableInterface`, `$case->trans($translator)` in the current locale;
+2. otherwise `$value->label()` if the method exists;
+3. otherwise `$value->value`.
+
+This order applies to index and detail values, CSV/XLSX exports, dashboard table widgets and group headers. The enum options of `SelectFilter` and `DashboardFilter` follow it too, with the case name instead of `->value` as the last step. A case that implements both `TranslatableInterface` and `label()` is shown translated; `label()` stays available to your own code, such as chart data. An enum with only `label()` renders as before. Relation-manager tables do not pass a translator to their fields, so a translatable enum falls back there to `label()`, or to `->value` when it has no `label()`.
+
+The edit form uses Symfony's `EnumType`, which labels a `TranslatableInterface` case with its translation and any other case with its name; `label()` is not used there.
 
 ```php
 enum StatusEnum: string
@@ -411,6 +418,30 @@ enum StatusEnum: string
         };
     }
 }
+```
+
+A translatable enum reads its labels from the application's `messages` catalogues:
+
+```php
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+enum StatusEnum: string implements TranslatableInterface
+{
+    case Active = 'active';
+    case Inactive = 'inactive';
+
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
+    {
+        return $translator->trans('status.' . $this->value, locale: $locale);
+    }
+}
+```
+
+```yaml
+# translations/messages.en.yaml
+status.active: Active
+status.inactive: Inactive
 ```
 
 ### BooleanField

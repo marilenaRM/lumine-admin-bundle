@@ -9,6 +9,7 @@ use Doctrine\ORM\QueryBuilder;
 use LumineAdmin\Dashboard\Filter\DashboardFilters;
 use LumineAdmin\Field\BooleanField;
 use LumineAdmin\Field\ChoiceField;
+use LumineAdmin\Field\EnumField;
 use LumineAdmin\Field\FieldInterface;
 use LumineAdmin\Registry\ResourceRegistry;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
@@ -73,7 +74,7 @@ abstract class AbstractTableWidget implements WidgetInterface
         $columns = $this->configureColumns();
         if ($translator !== null) {
             foreach ($columns as $column) {
-                if ($column instanceof BooleanField || $column instanceof ChoiceField) {
+                if ($column instanceof BooleanField || $column instanceof ChoiceField || $column instanceof EnumField) {
                     $column->withTranslator($translator);
                 }
             }

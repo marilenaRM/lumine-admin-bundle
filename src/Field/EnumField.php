@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace LumineAdmin\Field;
 
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class EnumField extends AbstractField implements GroupableFieldInterface
 {
@@ -13,6 +15,8 @@ final class EnumField extends AbstractField implements GroupableFieldInterface
     /** @var class-string<\BackedEnum> */
     private string $enumClass;
 
+    private ?TranslatorInterface $translator = null;
+
     /** @param class-string<\BackedEnum> $enumClass */
     public static function forEnum(string $name, string $enumClass): static
     {
@@ -20,6 +24,13 @@ final class EnumField extends AbstractField implements GroupableFieldInterface
         $field->enumClass = $enumClass;
 
         return $field;
+    }
+
+    public function withTranslator(TranslatorInterface $translator): static
+    {
+        $this->translator = $translator;
+
+        return $this;
     }
 
     public function getFormType(): string
@@ -42,12 +53,24 @@ final class EnumField extends AbstractField implements GroupableFieldInterface
             return '<span class="text-ink-400">—</span>';
         }
 
-        $label = $value instanceof \BackedEnum
-            ? (method_exists($value, 'label') ? $value->label() : $value->value)
-            : (string) $value;
+        $label = $value instanceof \BackedEnum ? $this->resolveLabel($value) : (string) $value;
 
-        $escaped = htmlspecialchars((string) $label, ENT_QUOTES);
+        $escaped = htmlspecialchars($label, ENT_QUOTES);
 
         return $this->isBadge() ? $this->wrapWithBadge($escaped, $value) : $escaped;
+    }
+
+    public function getGroupLabelFor(mixed $value): string
+    {
+        return $value instanceof \BackedEnum ? $this->resolveLabel($value) : parent::getGroupLabelFor($value);
+    }
+
+    private function resolveLabel(\BackedEnum $value): string
+    {
+        return match (true) {
+            $this->translator !== null && $value instanceof TranslatableInterface => $value->trans($this->translator),
+            method_exists($value, 'label') => (string) $value->label(),
+            default => (string) $value->value,
+        };
     }
 }

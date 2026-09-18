@@ -8,6 +8,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use LumineAdmin\Field\EnumField;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 enum EnumFieldTestStatus: string
 {
@@ -27,6 +29,25 @@ enum EnumFieldTestStatusWithLabel: string
             self::Active => 'Actif',
             self::Inactive => 'Inactif',
         };
+    }
+}
+
+enum EnumFieldTestTranslatableStatus: string implements TranslatableInterface
+{
+    case Active = 'active';
+    case Inactive = 'inactive';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Active => 'Actif',
+            self::Inactive => 'Inactif',
+        };
+    }
+
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
+    {
+        return $translator->trans('status.' . $this->value, [], null, $locale);
     }
 }
 
@@ -136,5 +157,72 @@ final class EnumFieldTest extends TestCase
             ->badge()
             ->renderValue(null);
         self::assertSame('<span class="text-ink-400">—</span>', $html);
+    }
+
+    #[DataProvider('renderValuePrecedenceProvider')]
+    public function testRenderValueLabelPrecedence(\BackedEnum $case, bool $withTranslator, string $expected): void
+    {
+        self::assertSame($expected, $this->enumField($case, $withTranslator)->renderValue($case));
+    }
+
+    public static function renderValuePrecedenceProvider(): array
+    {
+        return [
+            'translatable case with a translator is translated and escaped once' => [EnumFieldTestTranslatableStatus::Active, true, 'Active &amp; &lt;ready&gt;'],
+            'translatable case without a translator keeps label()' => [EnumFieldTestTranslatableStatus::Active, false, 'Actif'],
+            'label()-only case with a translator keeps label()' => [EnumFieldTestStatusWithLabel::Active, true, 'Actif'],
+            'plain case with a translator keeps its value' => [EnumFieldTestStatus::Active, true, 'active'],
+        ];
+    }
+
+    #[DataProvider('groupLabelPrecedenceProvider')]
+    public function testGroupLabelPrecedence(\BackedEnum $case, bool $withTranslator, string $expected): void
+    {
+        self::assertSame($expected, $this->enumField($case, $withTranslator)->getGroupLabelFor($case));
+    }
+
+    public static function groupLabelPrecedenceProvider(): array
+    {
+        return [
+            'translatable case with a translator is translated, unescaped' => [EnumFieldTestTranslatableStatus::Active, true, 'Active & <ready>'],
+            'translatable case without a translator keeps label()' => [EnumFieldTestTranslatableStatus::Active, false, 'Actif'],
+            'label()-only case with a translator keeps label()' => [EnumFieldTestStatusWithLabel::Active, true, 'Actif'],
+            'plain case with a translator keeps its value' => [EnumFieldTestStatus::Active, true, 'active'],
+        ];
+    }
+
+    public function testBadgeWrapsTheTranslatedCase(): void
+    {
+        $html = EnumField::forEnum('status', EnumFieldTestTranslatableStatus::class)
+            ->badge()
+            ->colors([EnumFieldTestTranslatableStatus::Active->value => 'green'])
+            ->withTranslator($this->translator())
+            ->renderValue(EnumFieldTestTranslatableStatus::Active);
+
+        self::assertSame(self::badgeHtml('green', 'Active &amp; &lt;ready&gt;'), $html);
+    }
+
+    public function testGroupLabelOfNullStaysEmptyWithATranslator(): void
+    {
+        $field = EnumField::forEnum('status', EnumFieldTestTranslatableStatus::class)->withTranslator($this->translator());
+
+        self::assertSame('', $field->getGroupLabelFor(null));
+    }
+
+    private function enumField(\BackedEnum $case, bool $withTranslator): EnumField
+    {
+        $field = EnumField::forEnum('status', $case::class);
+
+        return $withTranslator ? $field->withTranslator($this->translator()) : $field;
+    }
+
+    private function translator(): TranslatorInterface
+    {
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnCallback(
+            static fn (string $id): string => $id === 'status.active' ? 'Active & <ready>' : $id,
+        );
+
+        return $translator;
     }
 }

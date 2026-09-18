@@ -79,6 +79,11 @@ order.tab_scope.confirmed: Confirmed
 order.tab_scope.shipped: Shipped
 order.tab_scope.delivered: Delivered
 order.tab_scope.cancelled: Cancelled
+order.status.pending: Pending
+order.status.confirmed: Confirmed
+order.status.shipped: Shipped
+order.status.delivered: Delivered
+order.status.cancelled: Cancelled
 
 # Order item (relation manager)
 order_item.field.image: Image
@@ -124,6 +129,9 @@ article.filter.featured_yes: Featured
 article.filter.featured_no: Standard
 article.filter.status: Status
 article.filter.published_between: Published between
+article.status.draft: Draft
+article.status.published: Published
+article.status.archived: Archived
 article.action.publish: Publish
 article.action.view_symfony_blog: View Symfony Blog
 article.callout.content_guidelines_title: Content Guidelines

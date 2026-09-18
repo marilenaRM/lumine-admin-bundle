@@ -20,7 +20,7 @@ lists them all.
 | `BooleanField` | `CheckboxType` | `Oui` / `Non` badge | Handles null as Non |
 | `DateTimeField` | `DateTimeType` | `dd/mm/yyyy HH:mm` | Configurable format |
 | `ChoiceField` | `ChoiceType` | Label of selected value | `->setChoices()`, `->expanded()`, `->multiple()` |
-| `EnumField` | `EnumType` | `->label()` or `->value` | `forEnum(name, FQN)` — PHP 8.1+ BackedEnum |
+| `EnumField` | `EnumType` | Translated case if the enum implements `TranslatableInterface`, else `->label()`, else `->value` | `forEnum(name, FQN)` — PHP 8.1+ BackedEnum |
 | `RelationField` | `EntityType` | `__toString()` of related entity | ManyToOne, ManyToMany, OneToMany |
 | `CollectionField` | `CollectionType` | Comma-separated labels | `forType(name, EntryType::class)` — inline editing |
 | `FileField` | `FileUploadType` | Download link | `->setUploadDir()`, `->setAllowedMimeTypes()`, `->setMaxSize()` |
@@ -134,7 +134,7 @@ ChoiceField::make('status')
 
 ### EnumField
 
-`StatusEnum` must be a PHP 8.1+ `BackedEnum`. Calls `$value->label()` if the method exists, otherwise falls back to `$value->value`.
+`StatusEnum` must be a PHP 8.1+ `BackedEnum`. If the enum implements `Symfony\Contracts\Translation\TranslatableInterface`, the case is shown translated in the current locale; otherwise the field calls `$value->label()` if the method exists, and falls back to `$value->value`. A case implementing both is shown translated.
 
 ```php
 EnumField::forEnum('status', StatusEnum::class)

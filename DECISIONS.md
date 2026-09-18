@@ -448,3 +448,27 @@ Consequences :
 - une `ExportAction` qui n'est pas placée dans l'en-tête affiche désormais son libellé personnalisé sur le bouton CSV, au lieu de « Export CSV » ;
 - le bouton d'export Excel garde `action.export_xlsx`, que `withLabel()` soit appelé ou non ;
 - un template qui surcharge `@LumineAdmin/resource/list.html.twig` ou `@LumineAdmin/components/ResourceList.html.twig` doit faire le même choix de domaine via `hasLabelOverride()`.
+
+## DEC-027 - Un cas d'enum qui implémente `TranslatableInterface` est affiché traduit, avant `label()`
+
+Statut : accepted
+
+Contexte : le bundle affichait un cas d'enum par `label()` quand la méthode existe, sinon par sa valeur (`EnumField`, en-têtes de groupe) ou par son nom (options d'enum de `SelectFilter` et de `DashboardFilter`), sans jamais passer par le traducteur. Une application multilingue ne pouvait donc pas traduire ces libellés : l'interface anglaise de la démo affichait « En attente » (BKL-319).
+
+Alternatives écartées :
+
+- traduire la valeur renvoyée par `label()` comme une clé : `label()` renvoie aujourd'hui un texte déjà résolu, et toutes les applications existantes verraient leurs libellés passer par le catalogue, un changement de sens silencieux ;
+- une interface propre au bundle pour les enums traduisibles : elle doublerait le contrat `Symfony\Contracts\Translation\TranslatableInterface`, que `EnumType` honore déjà dans les formulaires, et une interface existante (`FieldInterface`, `GroupableFieldInterface`) ne peut pas recevoir de méthode (DEC-023) ;
+- traduire dans les templates : deux des quatre points de rendu produisent leur texte en PHP (le badge d'`EnumField`, imprimé `|raw`, et l'en-tête de groupe) ;
+- une classe utilitaire partagée portant la règle : la partie commune tient en une ligne, alors que les replis existants diffèrent (valeur d'un côté, nom du cas de l'autre) et doivent rester identiques ; comme pour DEC-026, la répétition d'une ligne à trois endroits a été préférée à une abstraction.
+
+Decision : un cas qui implémente `TranslatableInterface` est affiché par `$case->trans($translator)` dans la locale courante dès qu'un traducteur est disponible ; sinon le comportement existant s'applique tel quel (`label()`, puis valeur ou nom du cas). Un cas qui implémente les deux est affiché traduit. `EnumField` reçoit `withTranslator()`, comme `ChoiceField`, `BooleanField` et `RepeaterField`, et il est câblé aux mêmes endroits (`AdminController::wireFieldTranslator()`, `ResourceListComponent::getRows()`, `AbstractTableWidget::resolveRows()`) ainsi que dans `ResourceListComponent::getRowGroups()`, dont les champs sont reconstruits par `configureFields()`. `NavigationResolver` reçoit le traducteur en dernier argument, optionnel, de son constructeur. Aucune interface ni signature documentée ne change. Arbitrage utilisateur du 2026-09-17.
+
+Consequences :
+
+- une enum qui ne définit que `label()` s'affiche exactement comme avant ;
+- une enum qui implémentait déjà `TranslatableInterface` en plus de `label()` s'affiche désormais traduite (note dans `CHANGELOG.md`) ;
+- l'export CSV/XLSX suit sans changement d'`ExportService`, parce que `AdminController::export()` câble ses champs avant de les lui passer ;
+- les tableaux des relation managers (page de détail, page d'édition, page dédiée) ne câblent aucun traducteur de champ, comme pour `ChoiceField` et `BooleanField`, et se replient toujours sur `label()`, ou sur `->value` pour une enum qui n'en a pas ;
+- le formulaire d'édition reste celui d'`EnumType`, qui affiche déjà un cas `TranslatableInterface` traduit (et le nom du cas sinon) sur toute la plage Symfony supportée ;
+- les libellés que l'application calcule elle-même, comme les données d'un graphique, restent à sa charge.

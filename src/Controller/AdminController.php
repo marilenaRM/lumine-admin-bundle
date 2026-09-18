@@ -21,6 +21,7 @@ use LumineAdmin\Field\AbstractField;
 use LumineAdmin\Field\AvatarField;
 use LumineAdmin\Field\BooleanField;
 use LumineAdmin\Field\ChoiceField;
+use LumineAdmin\Field\EnumField;
 use LumineAdmin\Field\RepeaterField;
 use LumineAdmin\Field\FileField;
 use LumineAdmin\Field\FieldCollection;
@@ -592,7 +593,7 @@ final class AdminController extends AbstractController
     private function wireFieldTranslator(iterable $fields): void
     {
         foreach ($fields as $field) {
-            if ($field instanceof BooleanField || $field instanceof ChoiceField || $field instanceof RepeaterField) {
+            if ($field instanceof BooleanField || $field instanceof ChoiceField || $field instanceof RepeaterField || $field instanceof EnumField) {
                 $field->withTranslator($this->translator);
             }
             if ($this->iconRenderer !== null && $field instanceof AbstractField) {

@@ -419,7 +419,7 @@ EnumField::forEnum('status', ArticleStatus::class)->groupable(),
 DateField::make('publishedAt')->groupable(),
 ```
 
-`TableGroup::make(string $field)` accepts the same property path as `configureFields()`. The `setLabel()` value is used as the group-selector label. Row group labels are formatted by the field itself (e.g. `DateField` renders `dd/mm/yyyy`; `EnumField` renders `->label()`). Groups can be sorted ascending or descending; the default is ascending.
+`TableGroup::make(string $field)` accepts the same property path as `configureFields()`. The `setLabel()` value is used as the group-selector label. Row group labels are formatted by the field itself (e.g. `DateField` renders `dd/mm/yyyy`; `EnumField` renders the translated case or `->label()`, see [EnumField](fields.md#enumfield)). Groups can be sorted ascending or descending; the default is ascending.
 
 ### Column Summaries
 
