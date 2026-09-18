@@ -440,7 +440,7 @@ abstract class AbstractResource implements LoggerAwareInterface
         $sort = (string) ($criteria['sort'] ?? '');
         $dir = strtoupper((string) ($criteria['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
         if ($sort !== '') {
-            if ($this->isReorderable() && $sort === $this->getReorderField()) {
+            if ($this->isReorderSort($sort)) {
                 // BKL-331: the reorder field is honored whether or not configureFields() declares it (DEC-029).
                 $qb->orderBy($alias . '.' . $sort, $dir)
                     ->addOrderBy($alias . '.' . $idField, 'ASC');
@@ -522,7 +522,7 @@ abstract class AbstractResource implements LoggerAwareInterface
         $sort = (string) ($criteria['sort'] ?? '');
         $dir = strtoupper((string) ($criteria['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
         $applied = false;
-        if ($sort !== '' && $this->isReorderable() && $sort === $this->getReorderField()) {
+        if ($sort !== '' && $this->isReorderSort($sort)) {
             // BKL-331: same rule as buildFilteredQueryBuilder() (DEC-029).
             $query->addSort('e.' . $sort, $dir);
             $query->addSort('e.id', 'ASC');
@@ -639,6 +639,11 @@ abstract class AbstractResource implements LoggerAwareInterface
     public function getReorderField(): string
     {
         return $this->reorderField;
+    }
+
+    private function isReorderSort(string $sort): bool
+    {
+        return $this->isReorderable() && $sort === $this->getReorderField();
     }
 
     protected function setBadge(callable $callback): self

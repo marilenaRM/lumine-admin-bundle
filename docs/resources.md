@@ -497,7 +497,7 @@ Known limits:
 
 - The bundle assigns no position when a record is created. A new record keeps the entity's default value, so with a default of `0` it is listed first until it is moved.
 - A drag saves the ranks of the rows as displayed, so it gives the expected order only while the list is sorted by the reorder field, ascending. Under `dir=DESC` the saved order comes back reversed, and rows stay draggable while the list is sorted by another column, even though the handles are hidden.
-- The CSV/XLSX export follows the list's `sort` parameter; without one it keeps the `id DESC` default instead of the reorder field.
+- The CSV/XLSX export and the detail page's previous/next navigation follow the list's `sort` parameter; without one they keep the `id DESC` default instead of the reorder field.
 
 ### Bulk Actions
 
