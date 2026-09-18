@@ -538,3 +538,25 @@ Consequences :
 - le correctif dépend de l'ordre des événements de Turbo Drive, lu dans le code embarqué et non garanti par sa documentation ; les tests Vitest ne font que rejouer ces événements, et la spec `order.spec.ts` de l'application de démo, qui passe par le vrai Turbo, sert de garde-fou lors d'une mise à jour de Turbo ;
 - la copie mise en cache lors d'un changement d'étape garde désormais marqueur et veto ; la clé du cache ignore le fragment de l'URL, donc la copie propre prise quand la page est réellement quittée la remplace, et un envoi en POST vide le cache ; seul un retour arrière entre deux étapes, qui est une vraie visite, peut la réafficher, et `connect()` recalcule alors les deux ;
 - `lumine-reactive-form` retire encore son marqueur d'hydratation à chaque `turbo:before-cache` ; il n'est pas modifié ici.
+
+## DEC-030 - Le sélecteur de regroupement affiche le libellé de `TableGroup::withLabel()`, sinon celui du champ, traduit
+
+Statut : accepted
+
+Contexte : le sélecteur « Group by » d'`Admin:ResourceList` imprimait le libellé de chaque champ `->groupable()` sans `|trans` : une clé de traduction s'y affichait brute, et l'annonce `aria-live` « Grouped by » faisait de même. `ResourceListComponent::getTableGroups()` n'était lu par aucun template, si bien que le libellé passé à `TableGroup::withLabel()` ne s'affichait nulle part, alors que `docs/resources.md`, l'application de test du bundle et l'app de démo le configuraient comme libellé du sélecteur (BKL-332). `docs/public-api.md` range `Table\TableGroup` et `Table\TableGroupCollection` dans l'API stable.
+
+Alternatives écartées :
+
+- ramener `TableGroup` à ce qu'il fait, en dépréciant `withLabel()` et en le retirant de la documentation : on retirerait une API classée stable, que l'application de test et l'app de démo configurent, pour économiser une seule méthode de lecture, et le défaut de traduction du sélecteur resterait à corriger ;
+- garder le libellé du champ tant que `withLabel()` n'a pas été appelé : `TableGroup` n'expose pas cette information. Il faudrait soit une méthode publique de plus sur une classe stable, soit comparer `getLabel()` au nom humanisé par défaut, une heuristique qui ignorerait aussi un `withLabel()` explicite égal à ce nom. Aucune configuration connue ne déclare d'entrée sans `withLabel()` ;
+- écrire la règle « entrée, sinon champ » dans le template : elle y serait dupliquée entre l'option et l'annonce `aria-live`.
+
+Decision : `ResourceListComponent::getGroupSelectorLabels()` renvoie, pour chaque champ `->groupable()`, le libellé de l'entrée de `configureTableGroups()` qui porte son nom, sinon le `getLabel()` du champ. Le template traduit ce libellé avec `|trans` dans le domaine par défaut de l'application, comme les en-têtes de colonnes, dans l'option du sélecteur et dans l'annonce. `configureTableGroups()` reste une surcharge de libellé : il ne rend aucun champ groupable, et un champ `->groupable()` absent de la collection reste proposé. Aucune signature ne change.
+
+Consequences :
+
+- le libellé passé à `withLabel()` remplace désormais celui du champ dans le sélecteur (note dans `CHANGELOG.md`) ;
+- une entrée `TableGroup::make('createdAt')` sans `withLabel()` affiche le nom humanisé du champ (« Created At »), et non le libellé configuré du champ ; `docs/resources.md` recommande de ne déclarer une entrée que pour fixer un libellé ;
+- les libellés de valeur des en-têtes de groupe (`getGroupLabelFor()`) ne changent pas, et leur règle d'enum reste celle de DEC-027 ;
+- un template qui surcharge `@LumineAdmin/components/ResourceList.html.twig` garde l'ancien rendu tant qu'il ne reporte pas le changement ;
+- `getGroupSelectorLabels()` ne fait pas partie de l'API publique : `docs/public-api.md` classe les classes de `LumineAdmin\Component` comme internes.

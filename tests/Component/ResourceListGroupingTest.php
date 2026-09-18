@@ -162,6 +162,36 @@ final class ResourceListGroupingTest extends KernelTestCase
         $this->assertIsString($html);
     }
 
+    public function testGroupSelectorShowsTableGroupLabelElseFieldLabelTranslated(): void
+    {
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'order'],
+        )->actingAs($this->createAdminUser('GroupingTest Admin', 'grouping-test-admin@test.com'));
+
+        $select = $component->render()->crawler()->filter('#group-by-select-order');
+        $this->assertCount(1, $select);
+
+        // createdAt is labelled 'order.field.date' ("Date"), but configureTableGroups() sets 'order.group.order_date'.
+        $this->assertSame('Order date', trim($select->filter('option[value="createdAt"]')->text()));
+        // customer has no configureTableGroups() entry: the field's own label.
+        $this->assertSame('Customer', trim($select->filter('option[value="customer"]')->text()));
+    }
+
+    public function testGroupedByAnnouncementShowsTranslatedSelectorLabel(): void
+    {
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'order'],
+        )->actingAs($this->createAdminUser('GroupingTest Admin', 'grouping-test-admin@test.com'));
+
+        $component->set('groupBy', 'createdAt');
+        $announcement = $component->render()->crawler()->filter('div.sr-only[aria-live="polite"]');
+
+        $this->assertCount(1, $announcement);
+        $this->assertSame('Grouped by: Order date', trim($announcement->text()));
+    }
+
     private function createArticle(string $title, ArticleStatus $status): Article
     {
         $article = (new Article())->setTitle($title)->setStatus($status);

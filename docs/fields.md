@@ -207,7 +207,7 @@ TextField::make('name')
     ->groupable()   // opt-in: allows this field to be used as a table group
 ```
 
-`->groupable()` implements `GroupableFieldInterface` and enables the field as a target for `configureTableGroups()`. See [Table Grouping](resources.md#table-grouping).
+`->groupable()` adds the field to the list page's **Group by** selector; `configureTableGroups()` only overrides the label the selector shows for it. See [Table Grouping](resources.md#table-grouping).
 
 ### EmailField
 

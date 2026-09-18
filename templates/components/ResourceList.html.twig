@@ -224,16 +224,16 @@
                 {% endif %}
             </button>
         {% endif %}
-        {% set groupableFields = this.groupableFields %}
-        {% if groupableFields is not empty %}
+        {% set groupSelectorLabels = this.groupSelectorLabels %}
+        {% if groupSelectorLabels is not empty %}
             <div class="flex items-center gap-1">
                 <label for="group-by-select-{{ resourceSlug }}" class="sr-only">{{ 'group.label'|trans({}, 'LumineAdminBundle') }}</label>
                 <select id="group-by-select-{{ resourceSlug }}"
                         data-model="on(change)|groupBy"
                         class="rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-2 ps-3 pe-8 text-sm text-ink-700 dark:text-ink-300 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                     <option value="">{{ 'group.none'|trans({}, 'LumineAdminBundle') }}</option>
-                    {% for fieldName, field in groupableFields %}
-                        <option value="{{ fieldName }}" {% if fieldName == groupBy %}selected{% endif %}>{{ field.label }}</option>
+                    {% for fieldName, selectorLabel in groupSelectorLabels %}
+                        <option value="{{ fieldName }}" {% if fieldName == groupBy %}selected{% endif %}>{{ selectorLabel|trans }}</option>
                     {% endfor %}
                 </select>
                 {% if groupBy != '' %}
@@ -248,7 +248,7 @@
             </div>
             <div aria-live="polite" aria-atomic="false" class="sr-only">
                 {% if activeGroup is not null %}
-                    {{ 'group.grouped_by'|trans({'%field%': groupableFields[activeGroup].label}, 'LumineAdminBundle') }}
+                    {{ 'group.grouped_by'|trans({'%field%': groupSelectorLabels[activeGroup]|trans}, 'LumineAdminBundle') }}
                 {% endif %}
             </div>
         {% endif %}
