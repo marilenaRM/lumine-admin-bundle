@@ -48,3 +48,26 @@ export function clearVeto(form, attribute) {
         applyVetoes(btn)
     }
 }
+
+/**
+ * Track whether a Turbo visit is under way, so a controller can retract only when
+ * Turbo is actually replacing the page.
+ *
+ * Turbo also dispatches `turbo:before-cache` on a page that stays on screen: writing
+ * `location.hash`, as `lumine-wizard` does on every step change and `lumine-tabs` on
+ * every tab switch, makes it cache the current page without any visit. Retracting
+ * then left Save enabled on an untouched form, and nothing raised the veto again
+ * until a field changed (BKL-333). A page is replaced only by a Turbo visit, which
+ * dispatches `turbo:visit` before it caches the page and `turbo:load` once it is over.
+ *
+ * @returns {{onVisit: () => void, onLoad: () => void, isPending: () => boolean}}
+ */
+export function trackTurboVisit() {
+    let pending = false
+
+    return {
+        onVisit: () => { pending = true },
+        onLoad: () => { pending = false },
+        isPending: () => pending,
+    }
+}

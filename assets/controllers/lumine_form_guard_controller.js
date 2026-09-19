@@ -1,6 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus'
-import { setVeto, clearVeto } from '../submit_blocking.js'
+import { setVeto, clearVeto, trackTurboVisit } from '../submit_blocking.js'
 
 const BLOCK_ATTRIBUTE = 'data-lumine-block-invalid'
 const READY_ATTRIBUTE = 'data-lumine-form-guard-ready'
@@ -8,30 +8,19 @@ const READY_ATTRIBUTE = 'data-lumine-form-guard-ready'
 export default class extends Controller {
     static targets = ['submit']
 
-    #turboVisitPending = false
+    #turboVisit = trackTurboVisit()
     #onFormChange = () => this.#update()
-    #onTurboVisit = () => { this.#turboVisitPending = true }
-    #onTurboLoad = () => { this.#turboVisitPending = false }
 
-    /**
-     * Retract only when Turbo is actually replacing the page.
-     *
-     * Turbo also dispatches `turbo:before-cache` on a page that stays on screen: writing
-     * `location.hash`, as `lumine-wizard` does on every step change and `lumine-tabs` on
-     * every tab switch, makes it cache the current page without any visit. Retracting
-     * then left Save enabled on an untouched form, and nothing raised the veto again
-     * until a field changed (BKL-333). A page is replaced only by a Turbo visit, which
-     * dispatches `turbo:visit` before it caches the page and `turbo:load` once it is over.
-     */
+    // See trackTurboVisit() (BKL-333) for why this only retracts during a Turbo visit.
     #onBeforeCache = () => {
-        if (this.#turboVisitPending) this.#retract()
+        if (this.#turboVisit.isPending()) this.#retract()
     }
 
     connect() {
         this.element.addEventListener('input', this.#onFormChange)
         this.element.addEventListener('change', this.#onFormChange)
-        document.addEventListener('turbo:visit', this.#onTurboVisit)
-        document.addEventListener('turbo:load', this.#onTurboLoad)
+        document.addEventListener('turbo:visit', this.#turboVisit.onVisit)
+        document.addEventListener('turbo:load', this.#turboVisit.onLoad)
         document.addEventListener('turbo:before-cache', this.#onBeforeCache)
         this.#update()
         this.element.setAttribute(READY_ATTRIBUTE, '')
@@ -40,8 +29,8 @@ export default class extends Controller {
     disconnect() {
         this.element.removeEventListener('input', this.#onFormChange)
         this.element.removeEventListener('change', this.#onFormChange)
-        document.removeEventListener('turbo:visit', this.#onTurboVisit)
-        document.removeEventListener('turbo:load', this.#onTurboLoad)
+        document.removeEventListener('turbo:visit', this.#turboVisit.onVisit)
+        document.removeEventListener('turbo:load', this.#turboVisit.onLoad)
         document.removeEventListener('turbo:before-cache', this.#onBeforeCache)
         this.#retract()
     }
