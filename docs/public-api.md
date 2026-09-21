@@ -469,6 +469,7 @@ The following classes are internal implementation details unless another section
 - LiveComponent classes in `LumineAdmin\Component`
 - route loader implementation in `LumineAdmin\Routing`
 - form types in `LumineAdmin\Form\Type`
+- form event listeners in `LumineAdmin\Form\EventListener`
 - Twig extension classes in `LumineAdmin\Twig`
 - maker internals in `LumineAdmin\Maker`
 - service IDs, tags, and container parameters not documented in `docs/configuration.md`
