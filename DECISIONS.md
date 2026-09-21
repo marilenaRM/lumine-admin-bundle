@@ -582,3 +582,28 @@ Consequences :
 - l'en-tête de groupe d'un champ autre qu'`EnumField` ne traduit toujours pas un cas `TranslatableInterface` : aucun traducteur n'atteint ces champs, comme le décrit `docs/fields.md` ;
 - le bras des enums pures de `getGroupLabelFor()` reste hors de la classe et affiche toujours le nom du cas ;
 - DEC-027 reste en vigueur ; seule son alternative « une classe utilitaire partagée » est revue ici.
+
+## DEC-033 - Un champ calculé est recalculé à l'envoi par un écouteur `FormEvents::SUBMIT`, à partir des valeurs de l'objet
+
+Statut : accepted
+
+Contexte : `AbstractField::getFormOptions()` désactive un champ calculé, et `DataMapper::mapFormsToData()` de Symfony saute tout enfant désactivé. `computeValue()` n'avait qu'un appelant, l'endpoint d'aperçu (`ReactiveFormController::compute()`) : rien ne recalculait la valeur à l'envoi. Une création enregistrait `null` dans chaque champ calculé, et une édition lui laissait sa valeur précédente, alors que le formulaire affichait le résultat. BKL-105 annonçait pourtant des champs calculés recalculés côté serveur. Le mainteneur a tranché le 2026-09-21 pour un recalcul à l'envoi (BKL-352).
+
+Alternatives écartées :
+
+- documenter le champ calculé comme un simple aperçu, que l'application calcule et stocke elle-même : écartée par l'arbitrage du mainteneur, elle transformait une fonctionnalité annoncée en affichage ;
+- appeler un service après `isValid()` à chaque point d'enregistrement (création, édition, deux actions de relation, modale CRUD, création inline) : six à sept appels dont l'oubli d'un seul serait un défaut silencieux, et une validation qui lirait l'ancienne valeur du champ calculé ;
+- alimenter `computeValue()` avec les chaînes brutes de la requête, comme l'aperçu : la requête n'est pas filtrée par le formulaire, si bien qu'un utilisateur pourrait y forger la valeur d'un champ que `hideOnForm()` ou `setPermission()` lui retire, et le résultat calculé à partir d'elle serait enregistré.
+
+Decision : la classe interne `LumineAdmin\Form\EventListener\ComputedFieldListener` (`@internal`) est attachée par `AdminController::buildEntityForm()`, qui sert la création, l'édition, les actions de relation et la modale CRUD, et par `InlineCreateController::buildInlineCreateForm()`. Elle reçoit la liste des champs à partir de laquelle le formulaire a été construit. Sur `FormEvents::SUBMIT`, que `Form::submit()` émet après avoir copié les valeurs soumises dans l'objet et avant `FormEvents::POST_SUBMIT`, où tourne la validation, elle lit une seule fois sur l'objet les champs observés par chaque champ calculé, puis écrit dans l'objet le résultat de `computeValue()` pour chaque champ calculé de la liste. La classe est construite par `new` pour chaque formulaire ; son argument `array` n'étant fourni par aucun service, `src/Form/EventListener/` est exclu de l'enregistrement automatique dans `config/services.yaml`.
+
+Consequences :
+
+- une création et une édition enregistrent la valeur calculée, et les contraintes posées sur la propriété calculée valident cette nouvelle valeur ;
+- à l'envoi, la closure reçoit les valeurs typées de l'objet (`float`, `int`, `string`, cas d'enum, `DateTimeInterface`, ou, pour un `RelationField`, l'entité liée — une `Collection` d'entités avec `multiple()`), alors que l'aperçu lui passe les chaînes du formulaire, l'identifiant pour une relation simple et rien sous son propre nom pour une relation `multiple()`, dont le contrôleur d'aperçu ne normalise pas la clé à crochets : elle doit accepter les deux, en convertissant ses entrées ; une relation observée ne doit pas être castée vers un scalaire, il faut comparer sur l'identifiant de l'entité, ou ne pas l'observer ;
+- un champ observé absent du formulaire contribue la valeur déjà stockée sur l'objet ;
+- un champ calculé retiré du formulaire par `hideOnForm()` ou par un `setPermission()` refusé n'est ni prévisualisé ni écrit ;
+- une propriété calculée sans mutateur est ignorée et garde sa valeur ;
+- le calcul se fait en une passe : un champ calculé qui en observe un autre lit la valeur stockée de ce dernier avant l'envoi, ce que fige un test unitaire ;
+- les formulaires de `ModalAction` et `BulkAction`, qui ne sont pas liés à une entité par une `FieldCollection`, ne reçoivent pas l'écouteur ;
+- la décision repose sur l'ordre des événements de `Form::submit()`, identique sur Symfony 6.4 et 8.1, et un test unitaire vérifie que la valeur recalculée est déjà sur l'objet à `POST_SUBMIT`.

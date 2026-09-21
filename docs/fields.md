@@ -195,6 +195,30 @@ Help text only appears in **form context** (new/edit pages). It has no effect on
 
 ---
 
+### Computed fields (`->withComputedFrom()`)
+
+A computed field is disabled on the form and its value is calculated from other field values. The browser previews it through a POST request to `/admin/reactive/compute` as the user types. On form submission (create, edit, modal CRUD, relation-manager forms, and inline create), the bundle recomputes the field after submitted values have been mapped to the object and before validation runs, so validation constraints on the computed property see the new value. The result is persisted.
+
+The `withComputedFrom()` method takes watched field names and a closure that receives an array keyed by field name:
+
+```php
+MoneyField::make('amount')
+    ->withComputedFrom(['daysWorked', 'dailyRate'], fn (array $values): float => (float) ($values['daysWorked'] ?? 0) * (float) ($values['dailyRate'] ?? 0))
+```
+
+**Input values:** The closure receives the watched properties' current **typed model values** when run at submit: `float`, `int`, `string`, `DateTimeInterface`, an enum case, or — for a `RelationField` — the related entity (a `Collection` of entities when `multiple()`). For a watched field not on the form (removed by `hideOnForm()` or denied by `setPermission()`), the closure reads its stored value from the object. Conversely, the browser's preview sends raw form submission strings — the id for a single relation, and nothing at all under its own name for a `multiple()` relation, whose bracketed key the preview controller does not normalize — so write closures that handle both — cast to the expected type, as the example does. Do not watch a relation with a closure that casts to a scalar: compare on the entity's identifier instead, or do not watch a relation at all.
+
+**Restrictions:**
+
+- A computed field removed from the form by `hideOnForm()` or a denied `setPermission()` is neither previewed nor written to the object.
+- A computed property without a setter is skipped; validation still runs on the property, but it keeps its previous value.
+- Single pass: a computed field watching another computed field reads that field's pre-submit stored value, not a value computed earlier in the same submission.
+- Modal actions (`ModalAction`, `BulkAction`) form fields are never concerned; `ComputedFieldListener` is not attached to action forms.
+
+The test application's `QuoteResource` (`tests/Application/src/Admin/QuoteResource.php`) is a complete example: `amount` is computed from the billing type, the daily rate or monthly salary and the number of days, and `totalAmount` applies the tax rate to it.
+
+---
+
 ## Field Details
 
 ### TextField

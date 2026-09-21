@@ -6,6 +6,7 @@ namespace LumineAdmin\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Form\EventListener\ComputedFieldListener;
 use LumineAdmin\Registry\ResourceRegistry;
 use LumineAdmin\Security\AdminAuthorizationSubject;
 use LumineAdmin\Security\AdminPermission;
@@ -16,6 +17,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class InlineCreateController extends AbstractController
@@ -30,6 +32,7 @@ final class InlineCreateController extends AbstractController
         #[Autowire(param: 'lumine_admin.security')]
         private readonly array $securityConfig,
         private readonly TranslatorInterface $translator,
+        private readonly PropertyAccessorInterface $accessor,
     ) {}
 
     public function inlineCreateForm(string $resourceSlug, Request $request): Response
@@ -146,6 +149,8 @@ final class InlineCreateController extends AbstractController
         foreach ($formFields as $field) {
             $builder->add($field->getName(), $field->getFormType(), $field->getFormOptions());
         }
+
+        $builder->addEventSubscriber(new ComputedFieldListener($formFields, $this->accessor));
 
         return $builder->getForm();
     }

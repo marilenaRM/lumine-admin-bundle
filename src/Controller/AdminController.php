@@ -28,6 +28,7 @@ use LumineAdmin\Field\FieldCollection;
 use LumineAdmin\Field\FieldInterface;
 use LumineAdmin\Field\FieldPermissionValidationGuard;
 use LumineAdmin\Field\FormSectionBuilder;
+use LumineAdmin\Form\EventListener\ComputedFieldListener;
 use LumineAdmin\Infolist\InfolistRenderer;
 use LumineAdmin\Infolist\Infolist;
 use LumineAdmin\Navigation\NavigationResolver;
@@ -1699,13 +1700,16 @@ final class AdminController extends AbstractController
 
         $builder = $this->createFormBuilder($entity, $formOptions);
 
-        foreach ($collection->getFormFields($this->sfSecurity) as $field) {
+        $formFields = $collection->getFormFields($this->sfSecurity);
+        foreach ($formFields as $field) {
             $options = $field->getFormOptions();
             if ($field->isReadOnly($this->sfSecurity)) {
                 $options['disabled'] = true;
             }
             $builder->add($field->getName(), $field->getFormType(), $options);
         }
+
+        $builder->addEventSubscriber(new ComputedFieldListener($formFields, $this->accessor));
 
         return $builder->getForm();
     }

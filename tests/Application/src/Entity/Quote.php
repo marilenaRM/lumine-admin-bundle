@@ -58,4 +58,8 @@ class Quote
 
     public function getTotalAmount(): ?float { return $this->totalAmount; }
     public function setTotalAmount(?float $totalAmount): static { $this->totalAmount = $totalAmount; return $this; }
+
+    // Required by InlineCreateController::inlineCreateSubmit(), which casts the entity to
+    // build the JSON response label (BKL-352: inline create is one of the tested paths).
+    public function __toString(): string { return $this->billingType . ' #' . ($this->id ?? '?'); }
 }

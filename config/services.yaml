@@ -25,6 +25,10 @@ services:
             - '../src/Service/ImportService.php'
             - '../src/Component/GlobalSearchComponent.php'
             - '../src/Controller/AutocompleteController.php'
+            # ComputedFieldListener (BKL-352) is built with new() per form by
+            # AdminController/InlineCreateController; its constructor takes a plain
+            # array of fields that no service can supply, so autowiring fails.
+            - '../src/Form/EventListener/'
         autoconfigure: true
         autowire: true
 
