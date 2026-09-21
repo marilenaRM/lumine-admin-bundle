@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LumineAdmin\Tests\Functional;
 
+use LumineAdmin\Tests\Application\Entity\Product;
 use LumineAdmin\Tests\Application\Entity\Tag;
 use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -98,6 +99,28 @@ final class InlineCreateControllerTest extends WebTestCase
         $this->client->submit($form);
 
         $this->assertResponseStatusCodeSame(422);
+    }
+
+    // The inline-create form must receive the resource's configureFormOptions('modal_create') (BKL-328).
+    public function testSubmitAppliesResourceFormOptionsAsModalCreate(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/inline-create/product-form-options');
+
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->filter('form')->form();
+        $form['form[name]'] = 'Inline Form Options Product';
+        $this->client->submit($form);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertStringContainsString(
+            'configureFormOptions modal_create constraint triggered',
+            (string) $this->client->getResponse()->getContent(),
+        );
+
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(Product::class)->findOneBy(['name' => 'Inline Form Options Product']));
     }
 
     public function testReturns403WhenCanCreateIsFalse(): void

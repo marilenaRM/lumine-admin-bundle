@@ -136,10 +136,12 @@ final class InlineCreateController extends AbstractController
 
     private function buildInlineCreateForm(object $resource, object $entity, string $resourceSlug, array $formFields): FormInterface
     {
-        $builder = $this->createFormBuilder($entity, [
+        // Same options as the modal CRUD create dialog, with the precedence of
+        // AdminController::buildEntityForm(): the controller's own keys win (BKL-328).
+        $builder = $this->createFormBuilder($entity, array_merge($resource->configureFormOptions('modal_create'), [
             'attr' => ['novalidate' => 'novalidate'],
             'action' => $this->generateUrl('admin_inline_create_submit', ['resourceSlug' => $resourceSlug]),
-        ]);
+        ]));
 
         foreach ($formFields as $field) {
             $builder->add($field->getName(), $field->getFormType(), $field->getFormOptions());

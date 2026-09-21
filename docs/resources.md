@@ -276,7 +276,13 @@ When the `lumine_admin.showcase_features` flag is enabled, the returned descript
 
 ### Form options and validation groups
 
-Override `configureFormOptions(string $operation): array` to pass extra options to `createForm()` for every form built by the resource. The `$operation` value is one of `'create'`, `'edit'`, `'modal_create'`, or `'modal_edit'`.
+Override `configureFormOptions(string $operation): array` to pass extra options to the forms the bundle builds for the resource's own records. The `$operation` value names the form being built:
+
+- `'create'` and `'edit'`: the full-page create and edit forms;
+- `'modal_create'` and `'modal_edit'`: the create and edit dialogs of the inline modal CRUD routes (`/admin/{resourceSlug}/inline-modal/{action}/{id}`);
+- `'modal_create'` as well: the inline-create dialog opened from a `RelationField` declared with `withAllowCreate('<slug of this resource>')` (`/admin/inline-create/{resourceSlug}`). Both create dialogs therefore receive the same options.
+
+No other form reads these options: relation-manager forms are built from the relation manager's own `configureFields()`, and row modal action forms from the fields declared on the modal action. The computed-field endpoint (`POST /admin/reactive/compute`) builds no form and validates nothing: it only evaluates computed fields over the submitted values.
 
 The returned array is merged with the base form options before the form builder is created. This lets you set `validation_groups`, `attr`, `constraints`, or any other Symfony Form option per-operation:
 
@@ -306,7 +312,7 @@ class Product
 }
 ```
 
-The default implementation returns `[]`, which leaves the form options unchanged. Any key in the returned array is overridden by built-in options such as `attr` (to preserve `novalidate`), so avoid conflicts with those keys.
+The default implementation returns `[]`, which leaves the form options unchanged. Any key in the returned array is overridden by built-in options such as `attr` (to preserve `novalidate`) and, on the inline-create dialog, `action`, so avoid conflicts with those keys.
 
 ### Detail infolist
 

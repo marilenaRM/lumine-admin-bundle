@@ -371,7 +371,7 @@ Production behavior is unchanged: the guard is a no-op when `kernel.debug` is fa
 **Known limits:**
 
 - Constraints declared only within a custom validation group are not detected when the form does not activate that group.
-- The guard covers only forms built through `AdminController::buildEntityForm()` — `InlineCreateController` and `ReactiveFormController` build forms by other routes and are out of scope.
+- The guard covers only forms built through `AdminController::buildEntityForm()`. `InlineCreateController` builds its form by another route: it applies `AbstractResource::configureFormOptions('modal_create')` but does not run the guard. `ReactiveFormController` builds no form.
 
 ## Security Expressions
 
