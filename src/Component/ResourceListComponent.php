@@ -246,6 +246,24 @@ final class ResourceListComponent
     }
 
     /**
+     * Label shown for each groupable field in the group selector: the label of the
+     * configureTableGroups() entry for that field when there is one, else the field's own label.
+     * Untranslated; the template translates it.
+     *
+     * @return array<string, string>
+     */
+    public function getGroupSelectorLabels(): array
+    {
+        $tableGroups = $this->getTableGroups();
+        $labels = [];
+        foreach ($this->getGroupableFields() as $name => $field) {
+            $labels[$name] = $tableGroups->has($name) ? $tableGroups->get($name)->getLabel() : $field->getLabel();
+        }
+
+        return $labels;
+    }
+
+    /**
      * Returns rows annotated with group metadata.
      * Each row gains two extra keys:
      *   - groupKey: string sort/group key for this row

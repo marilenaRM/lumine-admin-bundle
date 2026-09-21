@@ -401,32 +401,6 @@ Dynamic values receive `EntityManagerInterface` and the current `ResourceListSta
 
 List widgets reuse the visual `StatsCard` builder, but they are configured on one resource and react to that list. Dashboard widgets are configured on `AbstractDashboard`, may combine unrelated resources and receive `DashboardFilters` instead.
 
-### Table Grouping
-
-Override `configureTableGroups()` to let users group list rows by a field value. The list component exposes `groupBy` and `groupDir` LiveProps; when a valid group is active, rows are sorted and separated by labelled header rows.
-
-```php
-use LumineAdmin\Table\TableGroup;
-use LumineAdmin\Table\TableGroupCollection;
-
-public function configureTableGroups(): TableGroupCollection
-{
-    return TableGroupCollection::make([
-        TableGroup::make('status')->setLabel('Status'),
-        TableGroup::make('publishedAt')->setLabel('Publication date'),
-    ]);
-}
-```
-
-A field can only be used as a group if it implements `GroupableFieldInterface` (currently `TextField`, `DateField`, `EnumField`) **and** has been made groupable via `->groupable()`:
-
-```php
-EnumField::forEnum('status', ArticleStatus::class)->groupable(),
-DateField::make('publishedAt')->groupable(),
-```
-
-`TableGroup::make(string $field)` accepts the same property path as `configureFields()`. The `setLabel()` value is used as the group-selector label. Row group labels are formatted by the field itself (e.g. `DateField` renders `dd/mm/yyyy`; `EnumField` renders the translated case or `->label()`, see [EnumField](fields.md#enumfield)). Groups can be sorted ascending or descending; the default is ascending.
-
 ### Column Summaries
 
 Call `summarize()` on an index-visible `NumberField` or `MoneyField` to add page and filtered-total aggregates to the table footer:
@@ -460,7 +434,9 @@ public function configureFields(): FieldCollection
 }
 ```
 
-To override the label shown for a group, use `configureTableGroups()` on the resource:
+When a group is active, rows are sorted by the group value and separated by labelled header rows. Groups are sorted ascending by default; the user can switch to descending. Header labels are derived from the value, for example a date renders as `d/m/Y` and an `EnumField` case is translated when it implements `TranslatableInterface`, else rendered through `label()` or its value; see [Groupable index columns](fields.md#groupable-index-columns--groupable) for the full key and label rules.
+
+The selector lists each groupable field under its own label. To show a different label, use `configureTableGroups()` on the resource:
 
 ```php
 use LumineAdmin\Table\TableGroup;
@@ -474,7 +450,7 @@ public function configureTableGroups(): TableGroupCollection
 }
 ```
 
-`configureTableGroups()` is label-override only — any field marked `->groupable()` is always available in the selector regardless of whether it is listed in the collection. The `withLabel()` entry is used only when the field name matches.
+`configureTableGroups()` is label-override only — any field marked `->groupable()` is always available in the selector regardless of whether it is listed in the collection, and listing a field that is not groupable does not add it. When an entry matches a groupable field's name, its label replaces the field's label in the selector and in the screen-reader "Grouped by" announcement. Whichever label applies is translated in the application's default domain, like column headers, so it can be a translation key. Declare an entry only to set a label: `TableGroup::make('createdAt')` without `withLabel()` shows the humanized field name (`Created At`), not the field's configured label.
 
 The active group and direction are persisted in the URL via `groupBy` and `groupDir` query params (writable `url: true` LiveProps). Switching groups resets pagination to page 1. Grouping is independent of tabs, sort, filters and soft-delete.
 
