@@ -51,7 +51,7 @@ final class ComputedFieldListener implements EventSubscriberInterface
         $values = [];
         foreach ($computedFields as $field) {
             foreach ($field->getComputedWatchFields() as $name) {
-                if (isset($values[$name]) || array_key_exists($name, $values)) {
+                if (array_key_exists($name, $values)) {
                     continue;
                 }
 
@@ -62,7 +62,8 @@ final class ComputedFieldListener implements EventSubscriberInterface
                 try {
                     $values[$name] = $this->accessor->getValue($data, $name);
                 } catch (AccessException) {
-                    // Covers UninitializedPropertyException: leave the key absent.
+                    // Defensive: the default accessor's isReadable() already rules this
+                    // out, but a custom PropertyAccessorInterface need not do the same.
                 }
             }
         }
