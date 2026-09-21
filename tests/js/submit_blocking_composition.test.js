@@ -112,6 +112,9 @@ describe('submit blocking composition (form-guard + dirty-form)', () => {
 
         // Turbo clones the body on turbo:before-cache, BEFORE Stimulus disconnects.
         // Whatever stands at that instant is what a back navigation restores.
+        // A page that is left goes through a Turbo visit, which dispatches
+        // turbo:visit before it caches the page.
+        document.dispatchEvent(new Event('turbo:visit'));
         document.dispatchEvent(new Event('turbo:before-cache'));
 
         expect(form.hasAttribute('data-lumine-dirty-form-ready')).toBe(false);
@@ -119,6 +122,45 @@ describe('submit blocking composition (form-guard + dirty-form)', () => {
         expect(submit.hasAttribute('data-lumine-block-clean')).toBe(false);
         expect(submit.hasAttribute('data-lumine-block-invalid')).toBe(false);
         expect(submit.disabled).toBe(false);
+        teardown();
+    });
+
+    it('keeps its markers and vetoes on a turbo:before-cache that no Turbo visit preceded', async () => {
+        // Pristine AND invalid, so that both controllers raise a veto.
+        const { form, submit, flush, teardown } = mountForm({ identifiers: BOTH_ORDERS[0], initialValue: '' });
+        await flush();
+        expect(form.hasAttribute('data-lumine-dirty-form-ready')).toBe(true);
+        expect(form.hasAttribute('data-lumine-form-guard-ready')).toBe(true);
+        expect(submit.hasAttribute('data-lumine-block-clean')).toBe(true);
+        expect(submit.hasAttribute('data-lumine-block-invalid')).toBe(true);
+
+        // What Turbo dispatches when lumine-wizard writes location.hash on a step
+        // change: a before-cache with no visit, while the page stays on screen (BKL-333).
+        document.dispatchEvent(new Event('turbo:before-cache'));
+
+        expect(form.hasAttribute('data-lumine-dirty-form-ready')).toBe(true);
+        expect(form.hasAttribute('data-lumine-form-guard-ready')).toBe(true);
+        expect(submit.hasAttribute('data-lumine-block-clean')).toBe(true);
+        expect(submit.hasAttribute('data-lumine-block-invalid')).toBe(true);
+        expect(submit.disabled).toBe(true);
+        teardown();
+    });
+
+    it('stops treating turbo:before-cache as a departure once the Turbo visit has loaded', async () => {
+        const { form, submit, flush, teardown } = mountForm({ identifiers: BOTH_ORDERS[0], initialValue: '' });
+        await flush();
+
+        // A Turbo visit that ended without replacing this form and without caching
+        // the page (a page refresh, the visit that follows a redirect), then a step change.
+        document.dispatchEvent(new Event('turbo:visit'));
+        document.dispatchEvent(new Event('turbo:load'));
+        document.dispatchEvent(new Event('turbo:before-cache'));
+
+        expect(form.hasAttribute('data-lumine-dirty-form-ready')).toBe(true);
+        expect(form.hasAttribute('data-lumine-form-guard-ready')).toBe(true);
+        expect(submit.hasAttribute('data-lumine-block-clean')).toBe(true);
+        expect(submit.hasAttribute('data-lumine-block-invalid')).toBe(true);
+        expect(submit.disabled).toBe(true);
         teardown();
     });
 

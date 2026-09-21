@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
-import { setVeto, clearVeto } from '../submit_blocking.js'
+import { setVeto, clearVeto, trackTurboVisit } from '../submit_blocking.js'
 import { awaitHydration } from '../hydration.js'
 
 const BLOCK_ATTRIBUTE = 'data-lumine-block-clean'
@@ -11,14 +11,21 @@ export default class extends Controller {
     #initialSnapshot = null
     #userEdited = false
     #cancelHydrationWait = null
+    #turboVisit = trackTurboVisit()
     #onFormChange = () => this.#recordEdit()
-    #onBeforeCache = () => this.#retract()
+
+    // See trackTurboVisit() (BKL-333) for why this only retracts during a Turbo visit.
+    #onBeforeCache = () => {
+        if (this.#turboVisit.isPending()) this.#retract()
+    }
 
     connect() {
         this.#userEdited = false
         this.#initialSnapshot = this.#buildSnapshot()
         this.element.addEventListener('input', this.#onFormChange)
         this.element.addEventListener('change', this.#onFormChange)
+        document.addEventListener('turbo:visit', this.#turboVisit.onVisit)
+        document.addEventListener('turbo:load', this.#turboVisit.onLoad)
         document.addEventListener('turbo:before-cache', this.#onBeforeCache)
         this.#update()
         this.element.setAttribute(READY_ATTRIBUTE, '')
@@ -30,6 +37,8 @@ export default class extends Controller {
         this.#cancelHydrationWait = null
         this.element.removeEventListener('input', this.#onFormChange)
         this.element.removeEventListener('change', this.#onFormChange)
+        document.removeEventListener('turbo:visit', this.#turboVisit.onVisit)
+        document.removeEventListener('turbo:load', this.#turboVisit.onLoad)
         document.removeEventListener('turbo:before-cache', this.#onBeforeCache)
         this.#retract()
     }
