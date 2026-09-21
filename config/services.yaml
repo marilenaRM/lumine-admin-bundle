@@ -25,6 +25,10 @@ services:
             - '../src/Service/ImportService.php'
             - '../src/Component/GlobalSearchComponent.php'
             - '../src/Controller/AutocompleteController.php'
+            # ComputedFieldListener (BKL-352) is instantiated with new() from
+            # AdminController/InlineCreateController; its non-autowirable $fields
+            # array argument makes the autowire glob fail to compile.
+            - '../src/Form/EventListener/'
         autoconfigure: true
         autowire: true
 

@@ -133,6 +133,88 @@ final class ReactiveFormControllerTest extends WebTestCase
         $this->em->flush();
     }
 
+    // BKL-352: withComputedFrom() fields are disabled, so Symfony's DataMapper never maps
+    // them; a ComputedFieldListener attached in buildEntityForm() must recompute and write
+    // them on submit, so the persisted record holds the values the form displayed.
+    public function testCreateFormPersistsComputedFields(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/quote/new');
+
+        $form = $crawler->selectButton('Create')->form([
+            'form[billingType]' => 'hourly',
+            'form[dailyRate]' => '250',
+            'form[daysRequested]' => '5',
+            'form[taxRate]' => '20',
+        ]);
+        $this->client->submit($form);
+
+        self::assertResponseRedirects();
+
+        $this->em->clear();
+        $quote = $this->em->getRepository(Quote::class)->findOneBy([]);
+        self::assertNotNull($quote);
+        self::assertEqualsWithDelta(1250.0, $quote->getAmount(), 0.001);
+        self::assertEqualsWithDelta(1500.0, $quote->getTotalAmount(), 0.001);
+    }
+
+    public function testEditFormRecomputesComputedFields(): void
+    {
+        $quote = new Quote();
+        $quote->setBillingType('hourly');
+        $quote->setDailyRate(250.0);
+        $quote->setDaysRequested(5);
+        $quote->setTaxRate(20.0);
+        $quote->setAmount(1.0);
+        $quote->setTotalAmount(1.0);
+        $this->em->persist($quote);
+        $this->em->flush();
+        $id = $quote->getId();
+        $this->em->clear();
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/quote/' . $id . '/edit');
+
+        $form = $crawler->selectButton('Save')->form([
+            'form[dailyRate]' => '300',
+        ]);
+        $this->client->submit($form);
+
+        self::assertResponseRedirects();
+
+        $this->em->clear();
+        $reloaded = $this->em->getRepository(Quote::class)->find($id);
+        self::assertNotNull($reloaded);
+        self::assertEqualsWithDelta(1500.0, $reloaded->getAmount(), 0.001);
+        self::assertEqualsWithDelta(1800.0, $reloaded->getTotalAmount(), 0.001);
+    }
+
+    public function testInlineCreatePersistsComputedFields(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/inline-create/quote');
+
+        self::assertResponseIsSuccessful();
+
+        $form = $crawler->filter('form')->form();
+        $form['form[billingType]'] = 'hourly';
+        $form['form[dailyRate]'] = '250';
+        $form['form[daysRequested]'] = '5';
+        $form['form[taxRate]'] = '20';
+        $this->client->submit($form);
+
+        self::assertResponseStatusCodeSame(201);
+
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        $id = $data['id'];
+
+        $this->em->clear();
+        $quote = $this->em->getRepository(Quote::class)->find($id);
+        self::assertNotNull($quote);
+        self::assertEqualsWithDelta(1250.0, $quote->getAmount(), 0.001);
+        self::assertEqualsWithDelta(1500.0, $quote->getTotalAmount(), 0.001);
+    }
+
     private function createAdminUser(
         string $name = 'Admin',
         string $email = 'admin@test.com',
