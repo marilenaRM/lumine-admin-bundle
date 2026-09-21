@@ -518,27 +518,6 @@ Consequences :
 - l'export CSV/XLSX et la navigation précédent/suivant de la page de détail suivent le paramètre `sort` de l'URL ; sans lui, ils gardent `id DESC` alors que la liste suit le champ de réordonnancement ;
 - un glisser-déposer enregistre le rang des lignes telles qu'affichées : sous `dir=DESC`, où les poignées restent affichées, l'ordre revient donc inversé au rechargement, et les lignes restent déplaçables quand la liste est triée sur une autre colonne. Ces défauts préexistaient mais restaient invisibles, puisque l'ordre enregistré n'était jamais relu ; ils relèvent de tickets distincts.
 
-## DEC-031 - `lumine-dirty-form` et `lumine-form-guard` ne se retirent sur `turbo:before-cache` que pendant une visite Turbo
-
-Statut : accepted
-
-Contexte : les deux contrôleurs retiraient leur veto sur les boutons d'envoi et leur marqueur `data-lumine-<identifiant>-ready` à chaque `turbo:before-cache`, pour que la copie de la page que Turbo met en cache avant de la quitter n'en garde aucune trace. Turbo émet aussi cet événement sur une page qu'il ne quitte pas : écrire `location.hash`, comme le fait `lumine-wizard` à chaque changement d'étape et `lumine-tabs` à chaque changement d'onglet, crée une entrée d'historique que Turbo n'a pas créée, et Turbo met alors en cache la page toujours affichée, sans aucune visite. Save redevenait actif sur un formulaire intact dès le premier clic sur Next, et rien ne reposait le veto tant qu'aucun champ ne changeait (BKL-333).
-
-Alternatives écartées :
-
-- changer d'étape sans écrire `location.hash`, par `history.pushState()` : les entrées ainsi créées ne portent pas l'état que Turbo attend, donc un retour arrière du navigateur entre deux étapes redéclenche le même cache sans visite, et `lumine-tabs` reste exposé ; `history.replaceState()` supprime en plus le retour à l'étape précédente par l'historique ;
-- retirer le veto comme avant, puis le reposer à la tâche suivante (`setTimeout(0)`) si le formulaire est toujours dans le document : Turbo ne clone la page qu'après son propre `setTimeout(0)`, programmé après celui du contrôleur, donc le veto reposé entre dans la copie mise en cache chaque fois que la nouvelle page met plus d'une tâche à s'afficher (rendu suspendu par un écouteur de `turbo:before-render`, transition de vue, feuille de style à charger) ; le marqueur restait retiré, et Save restait actif pendant une tâche ;
-- un module partagé qui retient le dernier `turbo:visit` et l'oublie au `turbo:before-cache` suivant : une visite qui ne met aucune page en cache, comme celle qui suit l'envoi réussi d'un formulaire en POST, le laisse armé, et le premier changement d'étape de la page d'arrivée (la page d'édition, après un enregistrement avec `_redirect=edit`) retire de nouveau le veto ; ce module aurait aussi été le premier d'`assets/` à enregistrer des écouteurs dès son import.
-
-Decision : chaque contrôleur note qu'une visite Turbo est en cours entre `turbo:visit` et `turbo:load`, et ne retire son veto et son marqueur sur `turbo:before-cache` que dans cet intervalle. Turbo émet `turbo:visit` au début de chaque visite, avant de mettre la page en cache, et `turbo:load` à la fin, qu'elle réussisse ou échoue ; le cache déclenché par une entrée d'historique inconnue ne passe par aucune visite. `disconnect()` retire toujours sans condition. L'état appartient à chaque instance de contrôleur : chacune crée le sien par `trackTurboVisit()` (`assets/submit_blocking.js`), et branche ses écouteurs dans `connect()` comme les autres.
-
-Consequences :
-
-- Save reste désactivé sur un formulaire intact après un changement d'étape ou d'onglet, et le veto de `lumine-form-guard` sur un formulaire invalide tient de même ;
-- le correctif dépend de l'ordre des événements de Turbo Drive, lu dans le code embarqué et non garanti par sa documentation ; les tests Vitest ne font que rejouer ces événements, et la spec `order.spec.ts` de l'application de démo, qui passe par le vrai Turbo, sert de garde-fou lors d'une mise à jour de Turbo ;
-- la copie mise en cache lors d'un changement d'étape garde désormais marqueur et veto ; la clé du cache ignore le fragment de l'URL, donc la copie propre prise quand la page est réellement quittée la remplace, et un envoi en POST vide le cache ; seul un retour arrière entre deux étapes, qui est une vraie visite, peut la réafficher, et `connect()` recalcule alors les deux ;
-- `lumine-reactive-form` retire encore son marqueur d'hydratation à chaque `turbo:before-cache` ; il n'est pas modifié ici.
-
 ## DEC-030 - Le sélecteur de regroupement affiche le libellé de `TableGroup::withLabel()`, sinon celui du champ, traduit
 
 Statut : accepted
@@ -560,3 +539,24 @@ Consequences :
 - les libellés de valeur des en-têtes de groupe (`getGroupLabelFor()`) ne changent pas, et leur règle d'enum reste celle de DEC-027 ;
 - un template qui surcharge `@LumineAdmin/components/ResourceList.html.twig` garde l'ancien rendu tant qu'il ne reporte pas le changement ;
 - `getGroupSelectorLabels()` ne fait pas partie de l'API publique : `docs/public-api.md` classe les classes de `LumineAdmin\Component` comme internes.
+
+## DEC-031 - `lumine-dirty-form` et `lumine-form-guard` ne se retirent sur `turbo:before-cache` que pendant une visite Turbo
+
+Statut : accepted
+
+Contexte : les deux contrôleurs retiraient leur veto sur les boutons d'envoi et leur marqueur `data-lumine-<identifiant>-ready` à chaque `turbo:before-cache`, pour que la copie de la page que Turbo met en cache avant de la quitter n'en garde aucune trace. Turbo émet aussi cet événement sur une page qu'il ne quitte pas : écrire `location.hash`, comme le fait `lumine-wizard` à chaque changement d'étape et `lumine-tabs` à chaque changement d'onglet, crée une entrée d'historique que Turbo n'a pas créée, et Turbo met alors en cache la page toujours affichée, sans aucune visite. Save redevenait actif sur un formulaire intact dès le premier clic sur Next, et rien ne reposait le veto tant qu'aucun champ ne changeait (BKL-333).
+
+Alternatives écartées :
+
+- changer d'étape sans écrire `location.hash`, par `history.pushState()` : les entrées ainsi créées ne portent pas l'état que Turbo attend, donc un retour arrière du navigateur entre deux étapes redéclenche le même cache sans visite, et `lumine-tabs` reste exposé ; `history.replaceState()` supprime en plus le retour à l'étape précédente par l'historique ;
+- retirer le veto comme avant, puis le reposer à la tâche suivante (`setTimeout(0)`) si le formulaire est toujours dans le document : Turbo ne clone la page qu'après son propre `setTimeout(0)`, programmé après celui du contrôleur, donc le veto reposé entre dans la copie mise en cache chaque fois que la nouvelle page met plus d'une tâche à s'afficher (rendu suspendu par un écouteur de `turbo:before-render`, transition de vue, feuille de style à charger) ; le marqueur restait retiré, et Save restait actif pendant une tâche ;
+- un module partagé qui retient le dernier `turbo:visit` et l'oublie au `turbo:before-cache` suivant : une visite qui ne met aucune page en cache, comme celle qui suit l'envoi réussi d'un formulaire en POST, le laisse armé, et le premier changement d'étape de la page d'arrivée (la page d'édition, après un enregistrement avec `_redirect=edit`) retire de nouveau le veto ; ce module aurait aussi été le premier d'`assets/` à enregistrer des écouteurs dès son import.
+
+Decision : chaque contrôleur note qu'une visite Turbo est en cours entre `turbo:visit` et `turbo:load`, et ne retire son veto et son marqueur sur `turbo:before-cache` que dans cet intervalle. Turbo émet `turbo:visit` au début de chaque visite, avant de mettre la page en cache, et `turbo:load` à la fin, qu'elle réussisse ou échoue ; le cache déclenché par une entrée d'historique inconnue ne passe par aucune visite. `disconnect()` retire toujours sans condition. L'état appartient à chaque instance de contrôleur : chacune crée le sien par `trackTurboVisit()` (`assets/submit_blocking.js`), et branche ses écouteurs dans `connect()` comme les autres.
+
+Consequences :
+
+- Save reste désactivé sur un formulaire intact après un changement d'étape ou d'onglet, et le veto de `lumine-form-guard` sur un formulaire invalide tient de même ;
+- le correctif dépend de l'ordre des événements de Turbo Drive, lu dans le code embarqué et non garanti par sa documentation ; les tests Vitest ne font que rejouer ces événements, et la spec `order.spec.ts` de l'application de démo, qui passe par le vrai Turbo, sert de garde-fou lors d'une mise à jour de Turbo ;
+- la copie mise en cache lors d'un changement d'étape garde désormais marqueur et veto ; la clé du cache ignore le fragment de l'URL, donc la copie propre prise quand la page est réellement quittée la remplace, et un envoi en POST vide le cache ; seul un retour arrière entre deux étapes, qui est une vraie visite, peut la réafficher, et `connect()` recalcule alors les deux ;
+- `lumine-reactive-form` retire encore son marqueur d'hydratation à chaque `turbo:before-cache` ; il n'est pas modifié ici.
