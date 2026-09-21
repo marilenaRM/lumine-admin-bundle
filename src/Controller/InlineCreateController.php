@@ -102,7 +102,7 @@ final class InlineCreateController extends AbstractController
             }
 
             $id = $resource->getEntityIdentifier($entity);
-            $label = (string) $entity;
+            $label = $resource->getEntityLabel($entity);
 
             return new JsonResponse(['id' => $id, 'label' => $label], Response::HTTP_CREATED);
         }
