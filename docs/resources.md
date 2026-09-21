@@ -179,7 +179,7 @@ The bundle uses this class for repositories, metadata, form binding, list counts
 
 ### `getEntityLabel()`
 
-The generated detail and edit pages display `getEntityLabel(object $entity)` in their page title and header. The default implementation uses the entity `__toString()` value when available and non-empty. If there is no useful string representation, it tries common business getters such as `getName()`, `getTitle()`, `getLabel()`, `getNumber()`, `getCode()`, `getReference()` and `getEmail()`, then falls back to `#` plus `getEntityIdentifier()`.
+The generated detail and edit pages display `getEntityLabel(object $entity)` in their page title and header. The same label names each autocomplete result and the option that an inline create adds to a relation select, so an entity without `__toString()` can be created inline. The default implementation uses the entity `__toString()` value when available and non-empty. If there is no useful string representation, it tries common business getters such as `getName()`, `getTitle()`, `getLabel()`, `getNumber()`, `getCode()`, `getReference()` and `getEmail()`, then falls back to `#` plus `getEntityIdentifier()`.
 
 Override it when the useful business label is not the entity string representation:
 

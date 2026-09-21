@@ -87,6 +87,25 @@ final class InlineCreateControllerTest extends WebTestCase
         $this->assertNotNull($tag);
     }
 
+    // Note has no __toString(): the label comes from AbstractResource::getEntityLabel() (BKL-353).
+    public function testSubmitLabelsAnEntityWithoutToString(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/inline-create/note');
+
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->filter('form')->form();
+        $form['form[title]'] = 'Inline note without toString';
+        $this->client->submit($form);
+
+        $this->assertResponseStatusCodeSame(201);
+
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        $this->assertNotNull($data['id']);
+        $this->assertSame('Inline note without toString', $data['label']);
+    }
+
     public function testSubmitInvalidFormReturns422(): void
     {
         $this->client->loginUser($this->createAdminUser());
