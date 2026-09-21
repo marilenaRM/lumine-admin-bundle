@@ -460,7 +460,7 @@ Alternatives écartées :
 - traduire la valeur renvoyée par `label()` comme une clé : `label()` renvoie aujourd'hui un texte déjà résolu, et toutes les applications existantes verraient leurs libellés passer par le catalogue, un changement de sens silencieux ;
 - une interface propre au bundle pour les enums traduisibles : elle doublerait le contrat `Symfony\Contracts\Translation\TranslatableInterface`, que `EnumType` honore déjà dans les formulaires, et une interface existante (`FieldInterface`, `GroupableFieldInterface`) ne peut pas recevoir de méthode (DEC-023) ;
 - traduire dans les templates : deux des quatre points de rendu produisent leur texte en PHP (le badge d'`EnumField`, imprimé `|raw`, et l'en-tête de groupe) ;
-- une classe utilitaire partagée portant la règle : la partie commune tient en une ligne, alors que les replis existants diffèrent (valeur d'un côté, nom du cas de l'autre) et doivent rester identiques ; comme pour DEC-026, la répétition d'une ligne à trois endroits a été préférée à une abstraction.
+- une classe utilitaire partagée portant la règle : la partie commune tient en une ligne, alors que les replis existants diffèrent (valeur d'un côté, nom du cas de l'autre) et doivent rester identiques ; comme pour DEC-026, la répétition d'une ligne à trois endroits a été préférée à une abstraction. DEC-032 revient sur ce choix (BKL-334).
 
 Decision : un cas qui implémente `TranslatableInterface` est affiché par `$case->trans($translator)` dans la locale courante dès qu'un traducteur est disponible ; sinon le comportement existant s'applique tel quel (`label()`, puis valeur ou nom du cas). Un cas qui implémente les deux est affiché traduit. `EnumField` reçoit `withTranslator()`, comme `ChoiceField`, `BooleanField` et `RepeaterField`, et il est câblé aux mêmes endroits (`AdminController::wireFieldTranslator()`, `ResourceListComponent::getRows()`, `AbstractTableWidget::resolveRows()`) ainsi que dans `ResourceListComponent::getRowGroups()`, dont les champs sont reconstruits par `configureFields()`. `NavigationResolver` reçoit le traducteur en dernier argument, optionnel, de son constructeur. Aucune interface ni signature documentée ne change. Arbitrage utilisateur du 2026-09-17.
 
@@ -560,3 +560,25 @@ Consequences :
 - le correctif dépend de l'ordre des événements de Turbo Drive, lu dans le code embarqué et non garanti par sa documentation ; les tests Vitest ne font que rejouer ces événements, et la spec `order.spec.ts` de l'application de démo, qui passe par le vrai Turbo, sert de garde-fou lors d'une mise à jour de Turbo ;
 - la copie mise en cache lors d'un changement d'étape garde désormais marqueur et veto ; la clé du cache ignore le fragment de l'URL, donc la copie propre prise quand la page est réellement quittée la remplace, et un envoi en POST vide le cache ; seul un retour arrière entre deux étapes, qui est une vraie visite, peut la réafficher, et `connect()` recalcule alors les deux ;
 - `lumine-reactive-form` retire encore son marqueur d'hydratation à chaque `turbo:before-cache` ; il n'est pas modifié ici.
+
+## DEC-032 - La règle qui choisit le libellé d'un cas d'enum vit dans `Field\EnumCaseLabel`, et chaque appelant garde son repli
+
+Statut : accepted
+
+Contexte : le libellé d'un cas d'enum se décide à quatre endroits : `EnumField::resolveLabel()` (valeurs de liste et de détail, badge, exports, en-têtes de groupe d'un `EnumField`), `GroupableFieldTrait::getGroupLabelFor()` (en-têtes de groupe des autres champs), `ResourceListComponent::resolveSelectChoices()` (options d'enum de `SelectFilter`) et `NavigationResolver::resolveFilterOptions()` (options d'enum de `DashboardFilter`). DEC-027 avait écarté une classe partagée : la partie commune tenait en une ligne, et les replis diffèrent. Depuis BKL-319, trois des quatre copies portent deux bras communs, `TranslatableInterface` puis `label()`, et les copies divergeaient déjà : seul `EnumField` convertissait le retour de `label()` en chaîne, la garde contre un traducteur absent n'existait que là où il est optionnel, et l'en-tête de groupe n'a pas de bras `TranslatableInterface`, faute de traducteur. Chaque évolution de la règle devait être reportée à la main aux quatre endroits (BKL-334).
+
+Alternatives écartées :
+
+- garder les quatre copies et le consigner en complément de DEC-027 : aucun code ne change, mais les copies ne sont déjà plus identiques, et la prochaine évolution de la règle devrait encore être reportée à quatre endroits ;
+- laisser la classe choisir le repli, par un booléen ou une enum « valeur ou nom du cas » : elle porterait une décision qui appartient à chaque point de rendu, pour épargner à l'appelant la lecture d'une propriété ;
+- faire passer aussi par la classe le bras des enums pures de `getGroupLabelFor()` : l'en-tête de groupe d'une enum pure qui définit `label()` afficherait ce libellé au lieu du nom du cas, un changement de rendu que ce ticket exclut.
+
+Decision : la classe interne `LumineAdmin\Field\EnumCaseLabel`, marquée `@internal` et absente de `docs/public-api.md`, expose `resolve(\UnitEnum $case, ?TranslatorInterface $translator, string $fallback): string`. Un cas qui implémente `TranslatableInterface` est traduit quand un traducteur est fourni ; sinon `label()` s'applique quand la méthode existe ; sinon le repli reçu. Chaque appelant passe son traducteur (`null` dans `GroupableFieldTrait`, qui n'en reçoit pas) et son repli : la valeur du cas pour `EnumField` et les en-têtes de groupe, le nom du cas pour les options de `SelectFilter` et de `DashboardFilter`. La précédence fixée par DEC-027 ne change pas, ni aucune signature publique.
+
+Consequences :
+
+- aucun libellé affiché ne change, pour aucune forme d'enum (traduisible, avec `label()`, adossée, pure), avec ou sans traducteur ; des tests fixent le repli de chaque appelant ;
+- le retour de `label()` est désormais converti en chaîne aux quatre endroits. Les templates impriment les options de filtre telles quelles, donc leur rendu ne change pas ; un `label()` qui ne renvoie pas une chaîne ne lève plus de `TypeError` dans l'en-tête de groupe d'un champ autre qu'`EnumField` ;
+- l'en-tête de groupe d'un champ autre qu'`EnumField` ne traduit toujours pas un cas `TranslatableInterface` : aucun traducteur n'atteint ces champs, comme le décrit `docs/fields.md` ;
+- le bras des enums pures de `getGroupLabelFor()` reste hors de la classe et affiche toujours le nom du cas ;
+- DEC-027 reste en vigueur ; seule son alternative « une classe utilitaire partagée » est revue ici.

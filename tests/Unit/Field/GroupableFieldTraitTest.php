@@ -15,6 +15,26 @@ enum TestStatus: string
     case Inactive = 'inactive';
 }
 
+enum GroupableFieldTraitTestLabelledStatus: string
+{
+    case Active = 'active';
+
+    public function label(): string
+    {
+        return 'Actif';
+    }
+}
+
+enum GroupableFieldTraitTestPureStatus
+{
+    case Draft;
+
+    public function label(): string
+    {
+        return 'Brouillon';
+    }
+}
+
 final class GroupableFieldTraitTest extends TestCase
 {
     public function testDefaultIsNotGroupable(): void
@@ -73,5 +93,20 @@ final class GroupableFieldTraitTest extends TestCase
     {
         $field = TextField::make('name');
         self::assertSame('', $field->getGroupLabelFor(null));
+    }
+
+    public function testGroupLabelOfABackedEnumOnANonEnumFieldFallsBackToItsValue(): void
+    {
+        self::assertSame('active', TextField::make('status')->getGroupLabelFor(TestStatus::Active));
+    }
+
+    public function testGroupLabelOfABackedEnumOnANonEnumFieldUsesItsLabel(): void
+    {
+        self::assertSame('Actif', TextField::make('status')->getGroupLabelFor(GroupableFieldTraitTestLabelledStatus::Active));
+    }
+
+    public function testGroupLabelOfAPureEnumKeepsItsNameEvenWithALabel(): void
+    {
+        self::assertSame('Draft', TextField::make('status')->getGroupLabelFor(GroupableFieldTraitTestPureStatus::Draft));
     }
 }
