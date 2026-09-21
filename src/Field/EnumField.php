@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace LumineAdmin\Field;
 
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
-use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class EnumField extends AbstractField implements GroupableFieldInterface
@@ -67,10 +66,6 @@ final class EnumField extends AbstractField implements GroupableFieldInterface
 
     private function resolveLabel(\BackedEnum $value): string
     {
-        return match (true) {
-            $this->translator !== null && $value instanceof TranslatableInterface => $value->trans($this->translator),
-            method_exists($value, 'label') => (string) $value->label(),
-            default => (string) $value->value,
-        };
+        return EnumCaseLabel::resolve($value, $this->translator, fallback: (string) $value->value);
     }
 }

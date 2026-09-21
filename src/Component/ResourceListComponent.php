@@ -21,6 +21,7 @@ use LumineAdmin\Field\AbstractField;
 use LumineAdmin\Field\AvatarField;
 use LumineAdmin\Field\BooleanField;
 use LumineAdmin\Field\ChoiceField;
+use LumineAdmin\Field\EnumCaseLabel;
 use LumineAdmin\Field\EnumField;
 use LumineAdmin\Field\RepeaterField;
 use LumineAdmin\Field\FieldInterface;
@@ -47,7 +48,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
-use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\Icons\IconRendererInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
@@ -888,11 +888,7 @@ final class ResourceListComponent
         if (\is_string($raw) && \is_a($raw, \BackedEnum::class, true)) {
             $choices = [];
             foreach ($raw::cases() as $case) {
-                $choices[$case->value] = match (true) {
-                    $case instanceof TranslatableInterface => $case->trans($this->translator),
-                    \method_exists($case, 'label') => $case->label(),
-                    default => $case->name,
-                };
+                $choices[$case->value] = EnumCaseLabel::resolve($case, $this->translator, fallback: $case->name);
             }
 
             return $choices;

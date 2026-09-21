@@ -437,6 +437,18 @@ final class NavigationResolverTest extends TestCase
         self::assertSame(['active' => 'Actif', 'inactive' => 'Inactif'], $result['translatable']);
     }
 
+    public function testResolveFilterOptionsFallsBackToTheCaseNameOfAPlainEnum(): void
+    {
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnCallback(static fn (string $id): string => 'Translated ' . $id);
+
+        $result = $this->makeResolver(translator: $translator)->resolveFilterOptions([
+            DashboardFilter::make('plain')->withOptions(NavResolverPlainStatus::class),
+        ]);
+
+        self::assertSame(['active' => 'Active', 'on_hold' => 'OnHold'], $result['plain']);
+    }
+
     public function testResolveFilterOptionsWithUnknownTypeReturnsEmpty(): void
     {
         $filter = DashboardFilter::make('misc');
@@ -540,4 +552,10 @@ enum NavResolverTranslatableStatus: string implements TranslatableInterface
     {
         return $translator->trans('status.' . $this->value, [], null, $locale);
     }
+}
+
+enum NavResolverPlainStatus: string
+{
+    case Active = 'active';
+    case OnHold = 'on_hold';
 }

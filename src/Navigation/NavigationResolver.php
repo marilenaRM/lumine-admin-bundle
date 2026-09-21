@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use LumineAdmin\Dashboard\AbstractDashboard;
 use LumineAdmin\Dashboard\DashboardRegistry;
 use LumineAdmin\Dashboard\Filter\DashboardFilter;
+use LumineAdmin\Field\EnumCaseLabel;
 use LumineAdmin\Page\AbstractAdminPage;
 use LumineAdmin\Page\AdminPageRegistry;
 use LumineAdmin\Registry\ResourceRegistry;
@@ -17,7 +18,6 @@ use LumineAdmin\Security\AdminPermission;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Lazy;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Lazy]
@@ -57,11 +57,7 @@ final class NavigationResolver
                 /** @var class-string<\BackedEnum> $options */
                 $map = [];
                 foreach ($options::cases() as $case) {
-                    $map[$case->value] = match (true) {
-                        $this->translator !== null && $case instanceof TranslatableInterface => $case->trans($this->translator),
-                        method_exists($case, 'label') => $case->label(),
-                        default => $case->name,
-                    };
+                    $map[$case->value] = EnumCaseLabel::resolve($case, $this->translator, fallback: $case->name);
                 }
                 $resolved[$filter->getName()] = $map;
             } elseif ($options instanceof \Closure) {
