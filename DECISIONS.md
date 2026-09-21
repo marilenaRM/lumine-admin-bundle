@@ -495,6 +495,7 @@ Consequences :
 - sur une entité Doctrine, le champ de réordonnancement doit être mappé : sinon la requête de liste échoue, là où seule la requête de réordonnancement échouait auparavant ;
 - l'export CSV/XLSX et la navigation précédent/suivant de la page de détail suivent le paramètre `sort` de l'URL ; sans lui, ils gardent `id DESC` alors que la liste suit le champ de réordonnancement ;
 - un glisser-déposer enregistre le rang des lignes telles qu'affichées : sous `dir=DESC`, où les poignées restent affichées, l'ordre revient donc inversé au rechargement, et les lignes restent déplaçables quand la liste est triée sur une autre colonne. Ces défauts préexistaient mais restaient invisibles, puisque l'ordre enregistré n'était jamais relu ; ils relèvent de tickets distincts.
+
 ## DEC-031 - `lumine-dirty-form` et `lumine-form-guard` ne se retirent sur `turbo:before-cache` que pendant une visite Turbo
 
 Statut : accepted
