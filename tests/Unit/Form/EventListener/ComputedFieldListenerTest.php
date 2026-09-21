@@ -97,6 +97,37 @@ final class ComputedFieldListenerTest extends TestCase
         self::assertNull($form->getData()->getTotal());
     }
 
+    public function testComputedFieldWatchingAnotherComputedFieldSeesItsPreSubmitStoredValue(): void
+    {
+        $accessor = new PropertyAccessor();
+        $fixture = new ComputedFieldListenerFixture();
+        $fixture->setAmount(5.0);
+
+        $dailyRateField = NumberField::make('dailyRate');
+        $amountField = NumberField::make('amount')->withComputedFrom(
+            ['dailyRate'],
+            static fn (array $v): float => (float) ($v['dailyRate'] ?? 0) * 2,
+        );
+        $totalField = NumberField::make('total')->withComputedFrom(
+            ['amount'],
+            static fn (array $v): float => (float) ($v['amount'] ?? 0) * 10,
+        );
+
+        $builder = Forms::createFormFactory()->createBuilder(FormType::class, $fixture, [
+            'data_class' => ComputedFieldListenerFixture::class,
+        ]);
+        $builder->add($dailyRateField->getName(), $dailyRateField->getFormType(), $dailyRateField->getFormOptions());
+        $builder->add($amountField->getName(), $amountField->getFormType(), $amountField->getFormOptions());
+        $builder->add($totalField->getName(), $totalField->getFormType(), $totalField->getFormOptions());
+        $builder->addEventSubscriber(new ComputedFieldListener([$dailyRateField, $amountField, $totalField], $accessor));
+
+        $form = $builder->getForm();
+        $form->submit(['dailyRate' => '10', 'amount' => '', 'total' => '']);
+
+        self::assertSame(20.0, $form->getData()->getAmount());
+        self::assertSame(50.0, $form->getData()->getTotal(), 'total must be computed from amount\'s pre-submit stored value (5.0), not the 20.0 just recomputed for amount in this same pass.');
+    }
+
     public function testComputedFieldWithoutSetterIsSkippedWithoutException(): void
     {
         $accessor = new PropertyAccessor();
