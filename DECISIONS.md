@@ -600,7 +600,7 @@ Decision : la classe interne `LumineAdmin\Form\EventListener\ComputedFieldListen
 Consequences :
 
 - une création et une édition enregistrent la valeur calculée, et les contraintes posées sur la propriété calculée valident cette nouvelle valeur ;
-- à l'envoi, la closure reçoit les valeurs typées de l'objet (`float`, `int`, `string`, cas d'enum, `DateTimeInterface`, ou, pour un `RelationField`, l'entité liée — une `Collection` d'entités avec `multiple()`), alors que l'aperçu lui passe les chaînes du formulaire, l'identifiant (ou les identifiants) pour une relation : elle doit accepter les deux, en convertissant ses entrées ; une relation observée ne doit pas être castée vers un scalaire, il faut comparer sur l'identifiant de l'entité, ou ne pas l'observer ;
+- à l'envoi, la closure reçoit les valeurs typées de l'objet (`float`, `int`, `string`, cas d'enum, `DateTimeInterface`, ou, pour un `RelationField`, l'entité liée — une `Collection` d'entités avec `multiple()`), alors que l'aperçu lui passe les chaînes du formulaire, l'identifiant pour une relation simple et rien sous son propre nom pour une relation `multiple()`, dont le contrôleur d'aperçu ne normalise pas la clé à crochets : elle doit accepter les deux, en convertissant ses entrées ; une relation observée ne doit pas être castée vers un scalaire, il faut comparer sur l'identifiant de l'entité, ou ne pas l'observer ;
 - un champ observé absent du formulaire contribue la valeur déjà stockée sur l'objet ;
 - un champ calculé retiré du formulaire par `hideOnForm()` ou par un `setPermission()` refusé n'est ni prévisualisé ni écrit ;
 - une propriété calculée sans mutateur est ignorée et garde sa valeur ;

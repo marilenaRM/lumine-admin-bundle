@@ -44,7 +44,7 @@ TextField::make('name')
 
 ### Computed fields
 
-A computed field renders disabled in the form; the browser previews its calculated value as the user types. On submit, the bundle recomputes it from other field values and persists the result. Write your closure to accept both typed values (at submit) and raw strings (in the preview), typically by casting. A watched `RelationField` is the exception: at submit the closure receives the related entity (a `Collection` when `multiple()`), but the preview sends the id string(s) — compare on the entity's identifier, or do not watch a relation.
+A computed field renders disabled in the form; the browser previews its calculated value as the user types. On submit, the bundle recomputes it from other field values and persists the result. Write your closure to accept both typed values (at submit) and raw strings (in the preview), typically by casting. A watched `RelationField` is the exception: at submit the closure receives the related entity (a `Collection` when `multiple()`), while the preview sends the id string for a single relation and nothing under its own name for a `multiple()` one — compare on the entity's identifier, or do not watch a relation.
 
 ```php
 MoneyField::make('totalAmount')
