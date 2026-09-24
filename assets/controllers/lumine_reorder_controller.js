@@ -13,12 +13,20 @@ export default class extends Controller {
     #pendingRequest = false;
 
     rowTargetConnected(row) {
-        if (this.disabledValue) return;
-        if (row.dataset.dragBound) return;
-        row.dataset.dragBound = '1';
-        row.draggable = true;
+        if (!row.dataset.dragBound) {
+            row.dataset.dragBound = '1';
+            this.#bindRow(row);
+        }
+        row.setAttribute('draggable', this.disabledValue ? 'false' : 'true');
+    }
 
+    disabledValueChanged() {
+        this.rowTargets.forEach((row) => row.setAttribute('draggable', this.disabledValue ? 'false' : 'true'));
+    }
+
+    #bindRow(row) {
         row.addEventListener('dragstart', (e) => {
+            if (this.disabledValue) return;
             this.#dragSrcEl = row;
             e.dataTransfer.effectAllowed = 'move';
             if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -34,9 +42,10 @@ export default class extends Controller {
         });
 
         row.addEventListener('dragover', (e) => {
+            if (this.disabledValue || !this.#dragSrcEl) return;
             e.preventDefault();
             e.dataTransfer.dropEffect = 'move';
-            if (this.#dragSrcEl && this.#dragSrcEl !== row && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            if (this.#dragSrcEl !== row && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 row.classList.add('ring-2', 'ring-indigo-400');
             }
         });
@@ -48,10 +57,11 @@ export default class extends Controller {
         });
 
         row.addEventListener('drop', (e) => {
-            e.preventDefault();
             row.classList.remove('ring-2', 'ring-indigo-400');
             const src = this.#dragSrcEl;
-            if (!src || src === row) return;
+            if (this.disabledValue || !src) return;
+            e.preventDefault();
+            if (src === row) return;
 
             const rows = this.rowTargets;
             const srcIdx = rows.indexOf(src);

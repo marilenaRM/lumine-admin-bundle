@@ -726,6 +726,28 @@ final class ResourceListComponent
         return $this->getResource()->isReorderable();
     }
 
+    /** Whether the displayed order equals the stored order; shared by the drag handles and the lumine-reorder disabled value (BKL-343). */
+    public function isReorderEnabled(): bool
+    {
+        if (!$this->isReorderable() || $this->getCurrentPage() !== 1 || $this->q !== '' || $this->getActiveFiltersCount() > 0) {
+            return false;
+        }
+
+        $sortIsStoredOrder = $this->sort === '' || ($this->sort === $this->getResource()->getReorderField() && strtoupper($this->dir) !== 'DESC');
+        if (!$sortIsStoredOrder || $this->getActiveGroup() !== null) {
+            return false;
+        }
+
+        if ($this->tab !== '') {
+            $tabs = $this->getTableTabs();
+            if ($tabs->has($this->tab) && $tabs->get($this->tab)->getQueryCallback() !== null) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public function getPollInterval(): ?int
     {
         return $this->getResource()->getPollInterval();

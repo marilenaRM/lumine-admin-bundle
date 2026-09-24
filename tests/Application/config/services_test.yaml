@@ -80,6 +80,10 @@ services:
         autowire: true
         autoconfigure: true
 
+    LumineAdmin\Tests\Fixtures\Admin\Reorder\ReorderableArticleResource:
+        autowire: true
+        autoconfigure: true
+
     LumineAdmin\Tests\Fixtures\Admin\FormOptions\:
         resource: '../../Fixtures/Admin/FormOptions/'
         autowire: true

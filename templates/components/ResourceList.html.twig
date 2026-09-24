@@ -23,7 +23,7 @@
 {% set isInlineModal = this.inlineModal is defined ? this.inlineModal : false %}
 {% set activeGroup  = this.activeGroup %}
 {% set rowGroups    = this.rowGroups %}
-{% set reorderDisabled = (page > 1) or (q != '') or (this.activeFiltersCount > 0) %}
+{% set reorderEnabled = this.reorderEnabled %}
 {% set rootControllers = [] %}
 {% set rootDefaults = {} %}
 {% if isReorderable %}
@@ -31,7 +31,7 @@
     {% set rootDefaults = rootDefaults|merge({
         'data-lumine-reorder-reorder-url-value': path('admin_resource_reorder', {resourceSlug: resourceSlug}),
         'data-lumine-reorder-csrf-token-value': csrf_token('reorder.' ~ resourceSlug),
-        'data-lumine-reorder-disabled-value': reorderDisabled ? 'true' : 'false',
+        'data-lumine-reorder-disabled-value': reorderEnabled ? 'false' : 'true',
     }) %}
 {% endif %}
 {% if toggleableFields is not empty %}
@@ -588,6 +588,7 @@
             :modalActions="modalActions"
             :actionGroups="actionGroups"
             :isReorderable="isReorderable"
+            :reorderEnabled="reorderEnabled"
             :summaries="summaries"
             :isInlineModal="isInlineModal"
             :rowGroups="rowGroups"

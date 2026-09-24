@@ -143,7 +143,7 @@ Enregistrez avec **Save** (ou *Save and continue / create another / view*).
 
 ## 11. Réordonner par glisser-déposer
 
-**Comment faire** : dans **CATALOG → Tags**, saisissez la poignée de déplacement d'une ligne et **glissez-la** à la position voulue. Le nouvel ordre est enregistré automatiquement. *(Le réordonnancement est désactivé tant qu'un filtre, une recherche ou une page > 1 sont actifs.)*
+**Comment faire** : dans **CATALOG → Tags**, saisissez la poignée de déplacement d'une ligne et **glissez-la** à la position voulue. Le nouvel ordre est enregistré automatiquement. *(Le réordonnancement n'est possible que dans l'ordre enregistré : sans tri sur une autre colonne ni tri décroissant, en page 1, sans recherche, filtre, regroupement ni onglet filtrant.)*
 
 ![Réordonnancement des tags](images/guide/13-reorder-tag.png)
 

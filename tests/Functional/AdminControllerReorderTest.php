@@ -265,6 +265,55 @@ final class AdminControllerReorderTest extends WebTestCase
         $this->assertSelectorNotExists('a[aria-label="Next"]');
     }
 
+    public function testListSortedByReorderFieldDescendingHidesHandlesAndDisablesReorder(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $tag1 = (new Tag())->setName('Tag 1')->setPosition(1);
+        $tag2 = (new Tag())->setName('Tag 2')->setPosition(2);
+        $this->em->persist($tag1);
+        $this->em->persist($tag2);
+        $this->em->flush();
+
+        $crawler = $this->client->request('GET', '/admin/tag?sort=position&dir=DESC');
+        $this->assertResponseIsSuccessful();
+        $this->assertCount(0, $crawler->filter('[data-lumine-reorder-target="handle"]'));
+        $this->assertCount(1, $crawler->filter('[data-lumine-reorder-disabled-value="true"]'));
+    }
+
+    public function testListSortedByAnotherColumnHidesHandlesAndDisablesReorder(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $tag1 = (new Tag())->setName('Tag 1')->setPosition(1);
+        $tag2 = (new Tag())->setName('Tag 2')->setPosition(2);
+        $this->em->persist($tag1);
+        $this->em->persist($tag2);
+        $this->em->flush();
+
+        $crawler = $this->client->request('GET', '/admin/tag?sort=name');
+        $this->assertResponseIsSuccessful();
+        $this->assertCount(0, $crawler->filter('[data-lumine-reorder-target="handle"]'));
+        $this->assertCount(1, $crawler->filter('[data-lumine-reorder-disabled-value="true"]'));
+    }
+
+    // Guard: green before BKL-343 too.
+    public function testPlainListShowsHandlesAndEnablesReorder(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $tag1 = (new Tag())->setName('Tag 1')->setPosition(1);
+        $tag2 = (new Tag())->setName('Tag 2')->setPosition(2);
+        $this->em->persist($tag1);
+        $this->em->persist($tag2);
+        $this->em->flush();
+
+        $crawler = $this->client->request('GET', '/admin/tag');
+        $this->assertResponseIsSuccessful();
+        $this->assertGreaterThan(0, $crawler->filter('[data-lumine-reorder-target="handle"]')->count());
+        $this->assertCount(1, $crawler->filter('[data-lumine-reorder-disabled-value="false"]'));
+    }
+
     public function testReorderRequiresAuthentication(): void
     {
         $this->client->request(
