@@ -1049,19 +1049,10 @@ final class ResourceListComponent
     {
         $resource = $this->getResource();
 
-        // Reorderable default, resolved here (not in the extracted method) to
-        // mirror buildQueryBuilder()'s handling of the Doctrine path.
-        $sort = $this->sort;
-        $dir = $this->dir;
-        if ($resource->isReorderable() && $sort === '') {
-            $sort = $resource->getReorderField();
-            $dir = 'ASC';
-        }
-
         return $resource->buildGenericDataQuery($resource->configureFields(), [
             'q' => $this->q,
-            'sort' => $sort,
-            'dir' => $dir,
+            'sort' => $this->sort,
+            'dir' => $this->dir,
             'filters' => $this->filters,
             'showDeleted' => $this->showDeleted,
         ]);
@@ -1076,17 +1067,10 @@ final class ResourceListComponent
 
         $resource = $this->getResource();
 
-        $sort = $this->sort;
-        $dir = $this->dir;
-        if ($resource->isReorderable() && $sort === '') {
-            $sort = $resource->getReorderField();
-            $dir = 'ASC';
-        }
-
         return $resource->buildFilteredQueryBuilder($this->em, $resource->configureFields(), [
             'q' => $this->q,
-            'sort' => $sort,
-            'dir' => $dir,
+            'sort' => $this->sort,
+            'dir' => $this->dir,
             'filters' => $this->filters,
             'showDeleted' => $this->showDeleted,
             'tab' => $this->tab,

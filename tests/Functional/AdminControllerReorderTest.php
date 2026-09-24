@@ -120,11 +120,13 @@ final class AdminControllerReorderTest extends WebTestCase
         $this->assertSame(['Tag 3', 'Tag 1', 'Tag 2'], $this->displayedNames($crawler, ['Tag 1', 'Tag 2', 'Tag 3']));
     }
 
-    public function testUndeclaredReorderFieldSortsTheListWithIdTieBreak(): void
+    /**
+     * setUp() truncates with RESTART IDENTITY, so ids are 1, 2, 3 in this
+     * order. Shared by the tests below that need the same Tag A (position
+     * 2), Tag B (position 1), Tag C (position 2) fixture.
+     */
+    private function persistTagsAbc(): void
     {
-        $this->client->loginUser($this->createAdminUser());
-
-        // setUp() truncates with RESTART IDENTITY, so ids are 1, 2, 3 in this order.
         $tagA = (new Tag())->setName('Tag A')->setPosition(2);
         $tagB = (new Tag())->setName('Tag B')->setPosition(1);
         $tagC = (new Tag())->setName('Tag C')->setPosition(2);
@@ -132,6 +134,39 @@ final class AdminControllerReorderTest extends WebTestCase
         $this->em->persist($tagB);
         $this->em->persist($tagC);
         $this->em->flush();
+    }
+
+    /**
+     * Requests $url, reads the CSV response body and returns the first-column
+     * cells matching one of Tag A/B/C's names, in row order.
+     *
+     * @return list<string>
+     */
+    private function exportedTagNames(string $url): array
+    {
+        $this->client->request('GET', $url);
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getInternalResponse()->getContent();
+
+        $names = [];
+        foreach (preg_split('/\R/u', ltrim($content, "\xEF\xBB\xBF")) as $line) {
+            if ($line === '') {
+                continue;
+            }
+            $cell = str_getcsv($line)[0] ?? null;
+            if (\in_array($cell, ['Tag A', 'Tag B', 'Tag C'], true)) {
+                $names[] = $cell;
+            }
+        }
+
+        return $names;
+    }
+
+    public function testUndeclaredReorderFieldSortsTheListWithIdTieBreak(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->persistTagsAbc();
 
         $crawler = $this->client->request('GET', '/admin/tag');
         $this->assertResponseIsSuccessful();
@@ -163,6 +198,71 @@ final class AdminControllerReorderTest extends WebTestCase
         $crawler = $this->client->request('GET', '/admin/category?sort=position');
         $this->assertResponseIsSuccessful();
         $this->assertSame(['Category B', 'Category A'], $this->displayedNames($crawler, ['Category A', 'Category B']));
+    }
+
+    /**
+     * BKL-344: with no `sort` in the URL, the export link rendered on the
+     * list follows the reorder field ascending, then id ascending — the same
+     * order as the list itself — instead of falling back to `id DESC`.
+     */
+    public function testExportWithoutSortFollowsReorderField(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->persistTagsAbc();
+
+        $crawler = $this->client->request('GET', '/admin/tag');
+        $this->assertResponseIsSuccessful();
+        $exportHref = $crawler->filter('a[href^="/admin/tag/export"]')->attr('href');
+        $this->assertNotNull($exportHref);
+
+        // Before BKL-344 (id DESC), this returned ['Tag C', 'Tag B', 'Tag A'].
+        $this->assertSame(['Tag B', 'Tag A', 'Tag C'], $this->exportedTagNames($exportHref));
+    }
+
+    /**
+     * Guard: an explicit `sort` still wins. Passes before BKL-344 too.
+     */
+    public function testExportWithExplicitSortIsUnaffected(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->persistTagsAbc();
+
+        $this->assertSame(
+            ['Tag A', 'Tag C', 'Tag B'],
+            $this->exportedTagNames('/admin/tag/export?sort=position&dir=DESC'),
+        );
+    }
+
+    /**
+     * BKL-344: with no `sort` in the URL, previous/next navigation on the
+     * edit page follows the same order as the list.
+     */
+    public function testEditPrevNextWithoutSortFollowsReorderField(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->persistTagsAbc();
+
+        // Order is Tag B, Tag A, Tag C. Before BKL-344 (id DESC: C, B, A),
+        // Tag B's links would go to 3 and 1, and Tag C would have no
+        // Previous and a Next to 2.
+        $crawler = $this->client->request('GET', '/admin/tag/2/edit');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('a[aria-label="Previous"]');
+        $this->assertSame(
+            '/admin/tag/1/edit',
+            $crawler->filter('a[aria-label="Next"]')->attr('href'),
+        );
+
+        $crawler = $this->client->request('GET', '/admin/tag/3/edit');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(
+            '/admin/tag/1/edit',
+            $crawler->filter('a[aria-label="Previous"]')->attr('href'),
+        );
+        $this->assertSelectorNotExists('a[aria-label="Next"]');
     }
 
     public function testReorderRequiresAuthentication(): void

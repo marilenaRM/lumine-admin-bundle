@@ -360,11 +360,11 @@ abstract class AbstractResource implements LoggerAwareInterface
     }
 
     /**
-     * The reorderable default (an empty `sort`) is resolved by the caller
-     * (ResourceListComponent). A `sort` equal to getReorderField() on a
-     * reorderable() resource is honored here even when configureFields() does
-     * not declare that field, with the identifier ascending as tie-break
-     * (BKL-331, DEC-029).
+     * On a reorderable() resource, an empty `sort` resolves to the reorder
+     * field ascending, then identifier ascending (BKL-344, DEC-034). A
+     * `sort` equal to getReorderField() is honored here even when
+     * configureFields() does not declare that field, with the identifier
+     * ascending as tie-break (BKL-331, DEC-029).
      *
      * @param array{q?: string, sort?: string, dir?: string, filters?: array<string, mixed>, showDeleted?: bool, tab?: string} $criteria
      */
@@ -437,8 +437,7 @@ abstract class AbstractResource implements LoggerAwareInterface
             }
         }
 
-        $sort = (string) ($criteria['sort'] ?? '');
-        $dir = strtoupper((string) ($criteria['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+        [$sort, $dir] = $this->resolveSort($criteria);
         if ($sort !== '') {
             if ($this->isReorderSort($sort)) {
                 // BKL-331: the reorder field is honored whether or not configureFields() declares it (DEC-029).
@@ -479,14 +478,12 @@ abstract class AbstractResource implements LoggerAwareInterface
      * free-text search, filter loop, and sort resolution, expressed as a
      * neutral {@see GenericDataQuery} instead of a Doctrine QueryBuilder.
      *
-     * Like buildFilteredQueryBuilder(), this method does not apply the
-     * reorderable default (an empty `sort`): callers that need it
-     * (ResourceListComponent) must resolve `sort`/`dir` before building
-     * $criteria, exactly as buildQueryBuilder() does for the Doctrine path.
-     * Both methods do recognize the reorder field itself: on a reorderable()
-     * resource, a `sort` equal to getReorderField() orders by that field, then
-     * by identifier ascending, even when configureFields() does not declare it
-     * (BKL-331, DEC-029).
+     * Like buildFilteredQueryBuilder(), on a reorderable() resource an empty
+     * `sort` resolves to the reorder field ascending, then identifier
+     * ascending (BKL-344, DEC-034). Both methods also recognize the reorder
+     * field itself: a `sort` equal to getReorderField() orders by that field,
+     * then by identifier ascending, even when configureFields() does not
+     * declare it (BKL-331, DEC-029).
      * Table tabs and relation filters/sorts (field containing '.') require a
      * Doctrine join and are unsupported on this path — same degradation as
      * before extraction.
@@ -519,8 +516,7 @@ abstract class AbstractResource implements LoggerAwareInterface
             }
         }
 
-        $sort = (string) ($criteria['sort'] ?? '');
-        $dir = strtoupper((string) ($criteria['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+        [$sort, $dir] = $this->resolveSort($criteria);
         $applied = false;
         if ($sort !== '' && $this->isReorderSort($sort)) {
             // BKL-331: same rule as buildFilteredQueryBuilder() (DEC-029).
@@ -644,6 +640,28 @@ abstract class AbstractResource implements LoggerAwareInterface
     private function isReorderSort(string $sort): bool
     {
         return $this->isReorderable() && $sort === $this->getReorderField();
+    }
+
+    /**
+     * Resolves `sort`/`dir` from $criteria, applying the reorderable default:
+     * an empty `sort` on a reorderable() resource resolves to the reorder
+     * field ascending, whatever `dir` says (BKL-344, DEC-034, amends
+     * DEC-029). Any other `sort` value is returned as-is, normalized.
+     *
+     * @param array{sort?: string, dir?: string} $criteria
+     *
+     * @return array{0: string, 1: 'ASC'|'DESC'}
+     */
+    private function resolveSort(array $criteria): array
+    {
+        $sort = (string) ($criteria['sort'] ?? '');
+        if ($sort === '' && $this->isReorderable()) {
+            return [$this->getReorderField(), 'ASC'];
+        }
+
+        $dir = strtoupper((string) ($criteria['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+
+        return [$sort, $dir];
     }
 
     protected function setBadge(callable $callback): self

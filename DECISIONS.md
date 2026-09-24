@@ -516,6 +516,7 @@ Consequences :
 - le bundle n'attribue aucune position à la création : un nouvel enregistrement garde la valeur par défaut de l'entité et, avec un défaut à `0`, s'affiche en tête jusqu'à ce qu'on le déplace ;
 - sur une entité Doctrine, le champ de réordonnancement doit être mappé : sinon la requête de liste échoue, là où seule la requête de réordonnancement échouait auparavant ;
 - l'export CSV/XLSX et la navigation précédent/suivant de la page de détail suivent le paramètre `sort` de l'URL ; sans lui, ils gardent `id DESC` alors que la liste suit le champ de réordonnancement ;
+- conséquence levée par DEC-034 (BKL-344) : l'export et la navigation précédent/suivant suivent désormais le champ de réordonnancement sans `sort` ;
 - un glisser-déposer enregistre le rang des lignes telles qu'affichées : sous `dir=DESC`, où les poignées restent affichées, l'ordre revient donc inversé au rechargement, et les lignes restent déplaçables quand la liste est triée sur une autre colonne. Ces défauts préexistaient mais restaient invisibles, puisque l'ordre enregistré n'était jamais relu ; ils relèvent de tickets distincts.
 
 ## DEC-030 - Le sélecteur de regroupement affiche le libellé de `TableGroup::withLabel()`, sinon celui du champ, traduit
@@ -607,3 +608,24 @@ Consequences :
 - le calcul se fait en une passe : un champ calculé qui en observe un autre lit la valeur stockée de ce dernier avant l'envoi, ce que fige un test unitaire ;
 - les formulaires de `ModalAction` et `BulkAction`, qui ne sont pas liés à une entité par une `FieldCollection`, ne reçoivent pas l'écouteur ;
 - la décision repose sur l'ordre des événements de `Form::submit()`, identique sur Symfony 6.4 et 8.1, et un test unitaire vérifie que la valeur recalculée est déjà sur l'objet à `POST_SUBMIT`.
+
+## DEC-034 - Le tri par défaut d'une resource `reorderable()` est résolu dans `AbstractResource`, pour la liste, l'export et la navigation précédent/suivant
+
+Statut : accepted
+
+Contexte : DEC-029 laissait la résolution du `sort` vide dans `ResourceListComponent` (deux copies : `buildQueryBuilder()` et `buildGenericDataQuery()`). `AdminController::export()` et `findAdjacentRecords()` appellent directement `AbstractResource::buildFilteredQueryBuilder()`/`buildGenericDataQuery()` sans passer par le composant, et restaient donc en `id DESC` sur une resource `reorderable()` sans `sort` dans l'URL, alors que la liste affichait l'ordre du champ de réordonnancement (BKL-344).
+
+Alternatives écartées :
+
+- une nouvelle méthode publique appelée aux quatre sites : nouvelle API sur un point d'extension stable, et une sous-classe qui définirait une méthode de même nom avec une autre signature serait une erreur fatale PHP ; chaque nouvel appelant devrait en outre se souvenir de l'appeler ;
+- un assistant privé dans `AdminController` : la règle vivrait alors dans deux classes ;
+- un service résolveur dédié : une interface et un câblage DI pour une règle de trois lignes.
+
+Decision : une méthode privée d'`AbstractResource`, `resolveSort(array $criteria): array`, appelée par `buildFilteredQueryBuilder()` et `buildGenericDataQuery()`, transforme un `sort` vide sur une resource `reorderable()` en le champ de réordonnancement ascendant, quel que soit `dir`. `ResourceListComponent` ne résout plus rien : il passe directement `$this->sort`/`$this->dir`. Ceci amende la phrase de DEC-029 « La résolution du tri par défaut (un `sort` vide) reste dans `ResourceListComponent` ». Aucune signature ne change.
+
+Consequences :
+
+- l'export et la navigation précédent/suivant suivent désormais le champ de réordonnancement sans `sort`, comme la liste ;
+- tout appelant des deux méthodes sans `sort` sur une resource réordonnable obtient désormais cet ordre au lieu d'`id DESC` (changement de comportement, `CHANGELOG.md`) ;
+- le champ de réordonnancement doit être mappé pour ces requêtes aussi ;
+- la navigation précédent/suivant ignore toujours un tri choisi sur la liste, car les liens de ligne ne transportent aucun état de liste (BKL-354).

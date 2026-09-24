@@ -470,7 +470,7 @@ public function __construct()
 
 The entity needs an integer property with that name. On a Doctrine entity it must be a mapped column, because the list query orders by it. The reorder request writes it through the PropertyAccess component, so it needs a setter or must be public. The field does not have to be declared in `configureFields()`.
 
-- With no `sort` parameter, the list is ordered by the reorder field, ascending. Rows that share a value are ordered by identifier, ascending.
+- With no `sort` parameter, the list, the CSV/XLSX export and the detail/edit page's previous/next navigation are all ordered by the reorder field, ascending. Rows that share a value are ordered by identifier, ascending (BKL-344).
 - `?sort=position` (the reorder field's name) is honored in the requested `dir`, whether or not `configureFields()` declares the field or makes it sortable. Any other `sort` value follows the usual rules.
 - Drag handles are shown while the list is sorted by the reorder field (no `sort`, or `sort` equal to it), on the rows the user may edit. Reordering is disabled on pages after the first and while a search or a filter is active.
 - Dropping a row sends the order of the page's rows to `admin_resource_reorder` (`POST /admin/{resourceSlug}/reorder`), which sets each row's reorder field to its rank on the page, starting at `1`, and skips the rows the user may not edit.
@@ -479,7 +479,7 @@ Known limits:
 
 - The bundle assigns no position when a record is created. A new record keeps the entity's default value, so with a default of `0` it is listed first until it is moved.
 - A drag saves the ranks of the rows as displayed, so it gives the expected order only while the list is sorted by the reorder field, ascending. Under `dir=DESC` the saved order comes back reversed, and rows stay draggable while the list is sorted by another column, even though the handles are hidden.
-- The CSV/XLSX export and the detail page's previous/next navigation follow the list's `sort` parameter; without one they keep the `id DESC` default instead of the reorder field.
+- The detail/edit page's previous/next navigation ignores a sort chosen on the list: row links carry no list state, so it follows the list's default order (the reorder field on a reorderable resource) (BKL-354, open).
 
 ### Bulk Actions
 
