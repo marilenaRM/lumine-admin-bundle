@@ -458,6 +458,31 @@ final class NavigationResolverTest extends TestCase
 
         self::assertSame([], $result['misc']);
     }
+
+    public function testResolveFilterOptionsRejectsAPureEnum(): void
+    {
+        try {
+            $this->makeResolver()->resolveFilterOptions([
+                DashboardFilter::make('period')->withOptions(NavResolverPureStatus::class),
+            ]);
+            self::fail('Expected an InvalidArgumentException.');
+        } catch (\InvalidArgumentException $e) {
+            self::assertStringContainsString(NavResolverPureStatus::class, $e->getMessage());
+            self::assertStringContainsString('period', $e->getMessage());
+            self::assertStringContainsString('backed enum', $e->getMessage());
+            self::assertStringContainsString('array', $e->getMessage());
+        }
+    }
+
+    public function testResolveFilterOptionsWithANonEnumStringReturnsEmpty(): void
+    {
+        $filter = DashboardFilter::make('misc')->withOptions('LumineAdmin\\Tests\\DoesNotExist');
+        $resolver = $this->makeResolver();
+
+        $result = $resolver->resolveFilterOptions([$filter]);
+
+        self::assertSame(['misc' => []], $result);
+    }
 }
 
 // --- Support classes ---
@@ -558,4 +583,11 @@ enum NavResolverPlainStatus: string
 {
     case Active = 'active';
     case OnHold = 'on_hold';
+}
+
+enum NavResolverPureStatus
+{
+    case Day;
+    case Dusk;
+    case Night;
 }
