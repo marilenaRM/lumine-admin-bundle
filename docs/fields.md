@@ -259,7 +259,11 @@ The `withComputedFrom()` method takes watched field names and a closure that rec
 
 ```php
 MoneyField::make('amount')
-    ->withComputedFrom(['daysWorked', 'dailyRate'], fn (array $values): float => (float) ($values['daysWorked'] ?? 0) * (float) ($values['dailyRate'] ?? 0))
+    ->withComputedFrom(['daysWorked', 'dailyRate'], function (array $values): string {
+        $amount = (float) ($values['daysWorked'] ?? 0) * (float) ($values['dailyRate'] ?? 0);
+
+        return number_format($amount, 2, '.', '');
+    })
 ```
 
 **Input values:** The closure receives the watched properties' current **typed model values** when run at submit: `float`, `int`, `string`, `DateTimeInterface`, an enum case, or — for a `RelationField` — the related entity (a `Collection` of entities when `multiple()`). For a watched field not on the form (removed by `hideOnForm()` or denied by `setPermission()`), the closure reads its stored value from the object. Conversely, the browser's preview sends raw form submission strings — the id for a single relation, and nothing at all under its own name for a `multiple()` relation, whose bracketed key the preview controller does not normalize — so write closures that handle both — cast to the expected type, as the example does. Do not watch a relation with a closure that casts to a scalar: compare on the entity's identifier instead, or do not watch a relation at all.
@@ -271,7 +275,7 @@ MoneyField::make('amount')
 - Single pass: a computed field watching another computed field reads that field's pre-submit stored value, not a value computed earlier in the same submission.
 - Modal actions (`ModalAction`, `BulkAction`) form fields are never concerned; `ComputedFieldListener` is not attached to action forms.
 
-The test application's `QuoteResource` (`tests/Application/src/Admin/QuoteResource.php`) is a complete example: `amount` is computed from the billing type, the daily rate or monthly salary and the number of days, and `totalAmount` applies the tax rate to it.
+The example above rounds a float result to two decimals with `number_format()`, which is enough for a single multiplication. The test application's `QuoteResource` (`tests/Application/src/Admin/QuoteResource.php`) — which computes a quote's `amount` and `totalAmount` from its billing type, daily rate or monthly salary, number of days and tax rate — goes further: it computes in integer cents, and the tax rate in integer basis points, to avoid float drift across chained divisions and multiplications. See that file for the pattern.
 
 ---
 

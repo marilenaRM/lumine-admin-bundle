@@ -64,8 +64,188 @@ final class ReactiveFormControllerTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(200);
         $data = json_decode((string) $this->client->getResponse()->getContent(), true);
-        self::assertEqualsWithDelta(1250.0, $data['results']['amount'], 0.001);
-        self::assertEqualsWithDelta(1500.0, $data['results']['totalAmount'], 0.001);
+        self::assertSame('1250.00', $data['results']['amount']);
+        self::assertSame('1500.00', $data['results']['totalAmount']);
+    }
+
+    // BKL-351: monthlySalary=2999.99 over 3 days must round to the nearest cent
+    // (450.00), not drift to 449.99 through unrounded float division/multiplication
+    // (2999.99 / 20 * 3 === 449.9984999999999 in float).
+    public function testComputeEndpointRoundsToNearestCentWithoutFloatDrift(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            ],
+            json_encode([
+                'resourceSlug' => 'quote',
+                'formValues' => [
+                    'billingType' => 'salary',
+                    'monthlySalary' => '2999.99',
+                    'daysRequested' => '3',
+                    'taxRate' => '20',
+                ],
+            ])
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertSame('450.00', $data['results']['amount']);
+    }
+
+    // BKL-351: totalAmount applied the tax rate as a float percentage
+    // (amountCents * (1 + tax / 100)), which drifts on PHP 8.4 for some rates:
+    // 1.00 at 2.5% rounded to 1.02 instead of 1.03, and 19.00 at 5.5% rounded to
+    // 20.04 instead of 20.05. The tax must be converted to integer basis points
+    // and applied with integer arithmetic.
+    public function testComputeEndpointAppliesTaxWithoutFloatDriftOnBasisPoints(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            ],
+            json_encode([
+                'resourceSlug' => 'quote',
+                'formValues' => [
+                    'billingType' => 'hourly',
+                    'dailyRate' => '1.00',
+                    'daysRequested' => '1',
+                    'taxRate' => '2.5',
+                ],
+            ])
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertSame('1.03', $data['results']['totalAmount']);
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            ],
+            json_encode([
+                'resourceSlug' => 'quote',
+                'formValues' => [
+                    'billingType' => 'hourly',
+                    'dailyRate' => '19.00',
+                    'daysRequested' => '1',
+                    'taxRate' => '5.5',
+                ],
+            ])
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertSame('20.05', $data['results']['totalAmount']);
+    }
+
+    // BKL-351: taxRate is a NumberField with no scale restriction, so it can carry
+    // more than one decimal (e.g. 8.875%). Converting it to integer basis points
+    // (hundredths of a percent) truncates a third decimal: 1000.00 at 8.875%
+    // rounded to 1088.80 instead of 1088.75. The tax must be converted to a finer
+    // unit (ten-thousandths of a percent) to keep up to 4 decimals.
+    public function testComputeEndpointAppliesTaxWithThreeDecimalsWithoutTruncation(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            ],
+            json_encode([
+                'resourceSlug' => 'quote',
+                'formValues' => [
+                    'billingType' => 'hourly',
+                    'dailyRate' => '1000.00',
+                    'daysRequested' => '1',
+                    'taxRate' => '8.875',
+                ],
+            ])
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertSame('1088.75', $data['results']['totalAmount']);
+    }
+
+    // BKL-351: centsToString() dropped the minus sign for cents strictly between
+    // -99 and 0 (intdiv(-50, 100) === 0), so a negative amount under one euro
+    // rendered as positive. Amounts/rounding must stay sign-symmetric.
+    public function testComputeEndpointKeepsNegativeSignAndRoundsSymmetrically(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            ],
+            json_encode([
+                'resourceSlug' => 'quote',
+                'formValues' => [
+                    'billingType' => 'hourly',
+                    'dailyRate' => '-0.40',
+                    'daysRequested' => '1',
+                    'taxRate' => '20',
+                ],
+            ])
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertSame('-0.40', $data['results']['amount']);
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            ],
+            json_encode([
+                'resourceSlug' => 'quote',
+                'formValues' => [
+                    'billingType' => 'salary',
+                    'monthlySalary' => '10.00',
+                    'daysRequested' => '-1',
+                    'taxRate' => '20',
+                ],
+            ])
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertSame('-0.50', $data['results']['amount']);
     }
 
     // BKL-328: this endpoint builds no Symfony Form and validates nothing; it only evaluates
@@ -118,7 +298,7 @@ final class ReactiveFormControllerTest extends WebTestCase
 
         $quote = new Quote();
         $quote->setBillingType('hourly');
-        $quote->setDailyRate(250.0);
+        $quote->setDailyRate('250.00');
         $quote->setDaysRequested(5);
         $quote->setTaxRate(20.0);
         $this->em->persist($quote);
@@ -154,19 +334,46 @@ final class ReactiveFormControllerTest extends WebTestCase
         $this->em->clear();
         $quote = $this->em->getRepository(Quote::class)->findOneBy([]);
         self::assertNotNull($quote);
-        self::assertEqualsWithDelta(1250.0, $quote->getAmount(), 0.001);
-        self::assertEqualsWithDelta(1500.0, $quote->getTotalAmount(), 0.001);
+        self::assertSame('1250.00', $quote->getAmount());
+        self::assertSame('1500.00', $quote->getTotalAmount());
+    }
+
+    // BKL-351: a quote created through the form must persist, to the cent, what the
+    // form previewed. monthlySalary=2999.99 over 3 days gives amount=450.00 (see
+    // testComputeEndpointRoundsToNearestCentWithoutFloatDrift); applying a 20% tax
+    // rate on 45000 cents gives 45000 + round(45000 * 2000 / 10000) = 54000, i.e.
+    // totalAmount=540.00.
+    public function testCreateFormPersistsComputedFieldsWithoutFloatDrift(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/quote/new');
+
+        $form = $crawler->selectButton('Create')->form([
+            'form[billingType]' => 'salary',
+            'form[monthlySalary]' => '2999.99',
+            'form[daysRequested]' => '3',
+            'form[taxRate]' => '20',
+        ]);
+        $this->client->submit($form);
+
+        self::assertResponseRedirects();
+
+        $this->em->clear();
+        $quote = $this->em->getRepository(Quote::class)->findOneBy([]);
+        self::assertNotNull($quote);
+        self::assertSame('450.00', $quote->getAmount());
+        self::assertSame('540.00', $quote->getTotalAmount());
     }
 
     public function testEditFormRecomputesComputedFields(): void
     {
         $quote = new Quote();
         $quote->setBillingType('hourly');
-        $quote->setDailyRate(250.0);
+        $quote->setDailyRate('250.00');
         $quote->setDaysRequested(5);
         $quote->setTaxRate(20.0);
-        $quote->setAmount(1.0);
-        $quote->setTotalAmount(1.0);
+        $quote->setAmount('1.00');
+        $quote->setTotalAmount('1.00');
         $this->em->persist($quote);
         $this->em->flush();
         $id = $quote->getId();
@@ -185,8 +392,8 @@ final class ReactiveFormControllerTest extends WebTestCase
         $this->em->clear();
         $reloaded = $this->em->getRepository(Quote::class)->find($id);
         self::assertNotNull($reloaded);
-        self::assertEqualsWithDelta(1500.0, $reloaded->getAmount(), 0.001);
-        self::assertEqualsWithDelta(1800.0, $reloaded->getTotalAmount(), 0.001);
+        self::assertSame('1500.00', $reloaded->getAmount());
+        self::assertSame('1800.00', $reloaded->getTotalAmount());
     }
 
     public function testInlineCreatePersistsComputedFields(): void
@@ -211,8 +418,8 @@ final class ReactiveFormControllerTest extends WebTestCase
         $this->em->clear();
         $quote = $this->em->getRepository(Quote::class)->find($id);
         self::assertNotNull($quote);
-        self::assertEqualsWithDelta(1250.0, $quote->getAmount(), 0.001);
-        self::assertEqualsWithDelta(1500.0, $quote->getTotalAmount(), 0.001);
+        self::assertSame('1250.00', $quote->getAmount());
+        self::assertSame('1500.00', $quote->getTotalAmount());
     }
 
     private function createAdminUser(
