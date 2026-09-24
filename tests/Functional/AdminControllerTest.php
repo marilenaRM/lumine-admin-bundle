@@ -1789,7 +1789,7 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('body', 'Article overview');
         $this->assertSelectorTextContains('body', 'Comparer les options');
-        $this->assertSelectorTextContains('body', 'published');
+        $this->assertSelectorTextContains('body', 'Published');
         $this->assertSelectorTextContains('body', 'Safe article');
         $this->assertSelectorTextContains('body', 'Review Bot');
         $this->assertSelectorTextContains('body', 'Ready to publish');

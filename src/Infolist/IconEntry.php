@@ -53,10 +53,13 @@ final class IconEntry extends AbstractEntry
     public function buildRenderedData(object $record, \Symfony\Component\PropertyAccess\PropertyAccessorInterface $accessor): array
     {
         $state = $this->resolveState($record, $accessor);
+        $display = $this->resolveDisplayState($state, $record);
 
         return [
             'entry' => $this,
-            'state' => InfolistRenderer::normalizeState($state),
+            'state' => InfolistRenderer::normalizeState($display),
+            '_display_state' => $display,
+            '_display_from_callback' => $this->hasDisplayCallback(),
             'empty' => null === $state || '' === $state || [] === $state,
             'type' => 'icon',
             'icon' => $this->resolveIcon($state),

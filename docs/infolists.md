@@ -73,6 +73,21 @@ Labels are generated from the entry name when `label()` is omitted. Labels, sect
 
 `placeholder()` defines the value shown for `null` or an empty string. The default placeholder is an em dash. It does not replace `false`, `0`, non-empty collections or other valid values.
 
+A state (after `formatStateUsing()`) that is an enum case implementing `Symfony\Contracts\Translation\TranslatableInterface` is displayed translated by `TextEntry`, `BadgeEntry` and `IconEntry`, nested entries included (a `TableEntry` column, a `RepeatableEntry` schema entry). The order is the same as `EnumField`: `$case->trans($translator)` in the current locale, then `$case->label()` when the method exists, then the case value for a backed enum or the case name for a pure enum. Without a translator (a hand-built `InfolistRenderer`), the translation step is skipped and the order continues from `label()`. Any other raw state is never looked up in the translation catalogue: a plain string or scalar equal to a catalogue key is shown verbatim, and a non-enum object implementing `TranslatableInterface` (a value object, for instance) is shown through `normalizeState()` like any other state, not translated — return it from `displayStateUsing()` instead to opt into translation.
+
+Use `displayStateUsing()` to change only the displayed text, independently from the state used for colours and icons:
+
+```php
+IconEntry::make('featured')
+    ->icon(static fn (bool $featured): string => $featured ? 'star' : 'document')
+    ->color(static fn (bool $featured): string => $featured ? 'yellow' : 'gray')
+    ->displayStateUsing(static fn (bool $featured): TranslatableMessage => new TranslatableMessage(
+        $featured ? 'article.detail.featured' : 'article.detail.standard',
+    ))
+```
+
+`displayStateUsing()` receives the state after `formatStateUsing()` and the record. Its return value replaces the displayed text; a `Symfony\Contracts\Translation\TranslatableInterface` return value (such as a `TranslatableMessage`) is translated. It only changes what is shown: `resolveState()`, the `empty`/placeholder decision, colours and icons are unaffected. It is honored by `TextEntry`, `BadgeEntry` and `IconEntry` only.
+
 ## Sections and columns
 
 `Section` groups related entries into a read-only card:
@@ -133,6 +148,8 @@ BadgeEntry::make('priority')
 
 Use either `colors()` or `color()` on one entry, not both.
 
+`colors()` and the `color()` callback receive the state before display translation: an enum case is keyed by its value (or its name for a pure enum), regardless of locale, so a badge's colour does not depend on the current language. Avoid translating inside `formatStateUsing()` — it would shift this key and make the colour locale-dependent, and on Symfony 8 a `TranslatableMessage` returned from `formatStateUsing()` is not `Stringable` at all.
+
 ### `IconEntry`
 
 `IconEntry` renders an icon and may derive its icon or color from the current state:
@@ -145,6 +162,8 @@ IconEntry::make('inStock')
 ```
 
 Use `icons()` for a state-to-icon map when a callback is unnecessary. Supported names are `check`, `x-mark`, `information-circle`, `exclamation-triangle`, `star`, `eye`, `document`, `photo` and `link`. Unsupported names render no icon. An icon is decorative unless the adjacent label or formatted state communicates the same meaning.
+
+`icons()` and the `icon()`/`color()` callbacks receive the state before display translation, for the same reason as `BadgeEntry`'s `colors()`.
 
 ### `ImageEntry`
 

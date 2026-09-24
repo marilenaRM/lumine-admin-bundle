@@ -106,6 +106,8 @@ article_builder.help.content: "Construisez le corps de l'article à partir d'un 
 article.detail.cover_download: Télécharger la couverture
 article.detail.item: Élément
 article.detail.comments: Commentaires
+article.detail.featured: En vedette
+article.detail.standard: Standard
 article.field.title: Titre
 article.field.content: Contenu
 article.field.key_points: Points clés
