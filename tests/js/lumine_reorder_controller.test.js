@@ -68,7 +68,7 @@ describe('lumine_reorder_controller', () => {
         app.stop();
     });
 
-    it('disabled value blocks drag setup', async () => {
+    it('disabled value leaves rows non-draggable', async () => {
         const app = Application.start();
         app.register('lumine-reorder', ReorderController);
 
@@ -132,8 +132,7 @@ describe('lumine_reorder_controller', () => {
         app.stop();
     });
 
-    it('flipping disabled to true after connect blocks a drop already in flight and unsets draggable', async () => {
-        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
+    it('flipping disabled to true after connect unsets draggable on already-bound rows', async () => {
         vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
 
         const app = Application.start();
@@ -159,12 +158,48 @@ describe('lumine_reorder_controller', () => {
 
         await new Promise((resolve) => setTimeout(resolve, 0));
 
-        let rows = document.querySelectorAll('[data-lumine-reorder-target="row"]');
+        const rows = document.querySelectorAll('[data-lumine-reorder-target="row"]');
         rows.forEach((row) => {
             expect(row.getAttribute('draggable')).toBe('false');
         });
 
+        app.stop();
+    });
+
+    // BKL-343: a Live re-render can flip `disabled` to true between a
+    // dragstart (recorded while still enabled) and the drop on another row;
+    // the drop handler must re-check the value itself instead of trusting
+    // the drag source it captured earlier.
+    it('drop guard blocks a drag started before disabled flipped true', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
+        vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+
+        const app = Application.start();
+        app.register('lumine-reorder', ReorderController);
+
+        document.body.innerHTML = `
+            <div
+                data-controller="lumine-reorder"
+                data-lumine-reorder-reorder-url-value="/admin/tag/reorder"
+                data-lumine-reorder-csrf-token-value="test-csrf-token"
+                data-lumine-reorder-disabled-value="false">
+                <table><tbody>
+                    <tr data-lumine-reorder-target="row" data-id="1">Row 1</tr>
+                    <tr data-lumine-reorder-target="row" data-id="2">Row 2</tr>
+                    <tr data-lumine-reorder-target="row" data-id="3">Row 3</tr>
+                </tbody></table>
+            </div>`;
+
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        const root = document.querySelector('[data-controller="lumine-reorder"]');
+        let rows = document.querySelectorAll('[data-lumine-reorder-target="row"]');
+
         rows[0].dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: new DataTransfer() }));
+
+        root.setAttribute('data-lumine-reorder-disabled-value', 'true');
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
         rows[2].dispatchEvent(new DragEvent('drop', { bubbles: true, dataTransfer: new DataTransfer() }));
 
         await new Promise((resolve) => setTimeout(resolve, 0));

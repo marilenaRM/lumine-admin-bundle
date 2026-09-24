@@ -1,6 +1,5 @@
 {% props rows, fields, columnLayout, actions, resource, resourceSlug, q, sort, dir, filters, showDeleted, groupBy, groupDir, tab, toggleableFieldNames, bulkActions, rowActions, modalActions, actionGroups, isReorderable, reorderEnabled = false, summaries, isInlineModal, rowGroups, activeGroup = null, page, perPage, total %}
 {% set actionGroups = actionGroups ?? [] %}
-{% set showReorderHandles = reorderEnabled %}
 {% set columnLayout = columnLayout ?? fields %}
 {% set hasActionColumn = actions.has('show') or actions.has('edit') or actions.has('delete') or actions.has('force_delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
 <div {{ attributes.defaults({class: 'overflow-hidden rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)]'}) }}>
@@ -26,7 +25,7 @@
                                        class="h-4 w-4 rounded border-ink-300 dark:border-ink-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
                             </th>
                         {% endif %}
-                        {% if showReorderHandles %}
+                        {% if reorderEnabled %}
                             <th scope="col" class="w-8 px-2 py-3"><span class="sr-only">Drag handle</span></th>
                         {% endif %}
                         {% for slot in columnLayout %}
@@ -68,7 +67,7 @@
                             {% if _prevGroupKey is null or _prevGroupKey != row.groupKey %}
                                 {% set _colCount = columnLayout|length %}
                                 {% if bulkActions is defined and not bulkActions.isEmpty %}{% set _colCount = _colCount + 1 %}{% endif %}
-                                {% if showReorderHandles %}{% set _colCount = _colCount + 1 %}{% endif %}
+                                {% if reorderEnabled %}{% set _colCount = _colCount + 1 %}{% endif %}
                                 {% if hasActionColumn %}{% set _colCount = _colCount + 1 %}{% endif %}
                                 <tr class="group-header lumine-group-header bg-ink-50 dark:bg-ink-900/40" data-lumine-group-key="{{ row.groupKey }}">
                                     <td colspan="{{ _colCount }}" class="px-4 py-2 text-xs font-semibold uppercase tracking-[var(--tracking-label)] text-ink-600 dark:text-ink-400">
@@ -99,7 +98,7 @@
                                            class="h-4 w-4 rounded border-ink-300 dark:border-ink-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
                                 </td>
                             {% endif %}
-                            {% if showReorderHandles %}
+                            {% if reorderEnabled %}
                                 {% if row.canEdit %}
                                     <td class="w-8 px-2 py-3 cursor-grab" data-lumine-reorder-target="handle">
                                         <svg class="h-4 w-4 text-ink-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -453,7 +452,7 @@
                                 {% if bulkActions is defined and not bulkActions.isEmpty %}
                                     <td class="px-4 py-2"></td>
                                 {% endif %}
-                                {% if showReorderHandles %}
+                                {% if reorderEnabled %}
                                     <td class="px-4 py-2"></td>
                                 {% endif %}
                                 {% for slot in columnLayout %}

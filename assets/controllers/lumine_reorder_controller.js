@@ -26,10 +26,7 @@ export default class extends Controller {
 
     #bindRow(row) {
         row.addEventListener('dragstart', (e) => {
-            if (this.disabledValue) {
-                e.preventDefault();
-                return;
-            }
+            if (this.disabledValue) return;
             this.#dragSrcEl = row;
             e.dataTransfer.effectAllowed = 'move';
             if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {

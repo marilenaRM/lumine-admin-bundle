@@ -40,6 +40,7 @@ final class ResourceListReorderTest extends KernelTestCase
         $this->em->clear();
     }
 
+    // Guard: green before BKL-343 too.
     public function testTagDefaultListIsEnabled(): void
     {
         $this->createTag('Tag 1', 1);
@@ -58,6 +59,7 @@ final class ResourceListReorderTest extends KernelTestCase
         $this->assertStringContainsString('data-lumine-reorder-disabled-value="false"', $html);
     }
 
+    // Guard: green before BKL-343 too.
     public function testTagSortedByReorderFieldAscendingIsEnabled(): void
     {
         $this->createTag('Tag 1', 1);
@@ -78,6 +80,7 @@ final class ResourceListReorderTest extends KernelTestCase
         $this->assertStringContainsString('data-lumine-reorder-disabled-value="false"', $html);
     }
 
+    // Guard: green before BKL-343 too.
     public function testTagEmptySortWithDirDescIsEnabledBecauseEmptySortForcesAscending(): void
     {
         $this->createTag('Tag 1', 1);
@@ -193,6 +196,7 @@ final class ResourceListReorderTest extends KernelTestCase
         $this->assertStringContainsString('data-lumine-reorder-disabled-value="true"', $html);
     }
 
+    // Guard: green before BKL-343 too.
     public function testArticleReorderInAllTabIsEnabledBecauseTheTabHasNoQuery(): void
     {
         $this->createArticle('Article One', ArticleStatus::Draft, 1);
@@ -209,6 +213,43 @@ final class ResourceListReorderTest extends KernelTestCase
         $html = $component->render()->toString();
         $this->assertSame(2, substr_count($html, 'data-lumine-reorder-target="handle"'));
         $this->assertStringContainsString('data-lumine-reorder-disabled-value="false"', $html);
+    }
+
+    public function testTagOnSecondPageIsDisabled(): void
+    {
+        for ($i = 1; $i <= 16; ++$i) {
+            $this->createTag('Tag ' . $i, $i);
+        }
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'tag'],
+        )->actingAs($this->createAdminUser());
+        $component->set('page', 2);
+
+        $this->assertFalse($component->component()->isReorderEnabled());
+
+        $html = $component->render()->toString();
+        $this->assertSame(0, substr_count($html, 'data-lumine-reorder-target="handle"'));
+        $this->assertStringContainsString('data-lumine-reorder-disabled-value="true"', $html);
+    }
+
+    public function testArticleReorderWithActiveFilterIsDisabled(): void
+    {
+        $this->createArticle('Article One', ArticleStatus::Draft, 1);
+        $this->createArticle('Article Two', ArticleStatus::Published, 2);
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article-reorder'],
+        )->actingAs($this->createAdminUser());
+        $component->set('filters', ['status' => ArticleStatus::Draft->value]);
+
+        $this->assertFalse($component->component()->isReorderEnabled());
+
+        $html = $component->render()->toString();
+        $this->assertSame(0, substr_count($html, 'data-lumine-reorder-target="handle"'));
+        $this->assertStringContainsString('data-lumine-reorder-disabled-value="true"', $html);
     }
 
     private function createTag(string $name, int $position): Tag

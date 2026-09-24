@@ -14,6 +14,8 @@ use LumineAdmin\Attribute\AsAdminResource;
 use LumineAdmin\Field\EnumField;
 use LumineAdmin\Field\FieldCollection;
 use LumineAdmin\Field\TextField;
+use LumineAdmin\Filter\FilterCollection;
+use LumineAdmin\Filter\SelectFilter;
 use LumineAdmin\Resource\AbstractResource;
 use LumineAdmin\Table\TableGroup;
 use LumineAdmin\Table\TableGroupCollection;
@@ -74,6 +76,15 @@ final class ReorderableArticleResource extends AbstractResource
     {
         return TableGroupCollection::make([
             TableGroup::make('status')->withLabel('Status'),
+        ]);
+    }
+
+    public function configureFilters(): FilterCollection
+    {
+        return FilterCollection::make([
+            SelectFilter::make('status')
+                ->setLabel('Status')
+                ->options(ArticleStatus::class),
         ]);
     }
 }
