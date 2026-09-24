@@ -6,6 +6,8 @@ namespace LumineAdmin\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\FieldPermissionValidationGuard;
 use LumineAdmin\Form\EventListener\ComputedFieldListener;
 use LumineAdmin\Registry\ResourceRegistry;
 use LumineAdmin\Security\AdminAuthorizationSubject;
@@ -33,6 +35,7 @@ final class InlineCreateController extends AbstractController
         private readonly array $securityConfig,
         private readonly TranslatorInterface $translator,
         private readonly PropertyAccessorInterface $accessor,
+        private readonly FieldPermissionValidationGuard $fieldPermissionValidationGuard,
     ) {}
 
     public function inlineCreateForm(string $resourceSlug, Request $request): Response
@@ -49,8 +52,9 @@ final class InlineCreateController extends AbstractController
 
         $entity = $resource->instantiateEntity();
 
-        $formFields = $resource->configureFields()->getFormFields($this->sfSecurity);
-        $form = $this->buildInlineCreateForm($resource, $entity, $resourceSlug, $formFields);
+        $collection = $resource->configureFields();
+        $formFields = $collection->getFormFields($this->sfSecurity);
+        $form = $this->buildInlineCreateForm($resource, $collection, $entity, $resourceSlug);
 
         return $this->render('@LumineAdmin/resource/inline_create_form.html.twig', [
             'form' => $form,
@@ -73,8 +77,9 @@ final class InlineCreateController extends AbstractController
 
         $entity = $resource->instantiateEntity();
 
-        $formFields = $resource->configureFields()->getFormFields($this->sfSecurity);
-        $form = $this->buildInlineCreateForm($resource, $entity, $resourceSlug, $formFields);
+        $collection = $resource->configureFields();
+        $formFields = $collection->getFormFields($this->sfSecurity);
+        $form = $this->buildInlineCreateForm($resource, $collection, $entity, $resourceSlug);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -137,17 +142,26 @@ final class InlineCreateController extends AbstractController
         }
     }
 
-    private function buildInlineCreateForm(object $resource, object $entity, string $resourceSlug, array $formFields): FormInterface
+    private function buildInlineCreateForm(object $resource, FieldCollection $collection, object $entity, string $resourceSlug): FormInterface
     {
         // Same options as the modal CRUD create dialog, with the precedence of
         // AdminController::buildEntityForm(): the controller's own keys win (BKL-328).
-        $builder = $this->createFormBuilder($entity, array_merge($resource->configureFormOptions('modal_create'), [
+        $options = array_merge($resource->configureFormOptions('modal_create'), [
             'attr' => ['novalidate' => 'novalidate'],
             'action' => $this->generateUrl('admin_inline_create_submit', ['resourceSlug' => $resourceSlug]),
-        ]));
+        ]);
 
+        $this->fieldPermissionValidationGuard->assertNoUnfixableViolation($collection, $entity, $options);
+
+        $builder = $this->createFormBuilder($entity, $options);
+
+        $formFields = $collection->getFormFields($this->sfSecurity);
         foreach ($formFields as $field) {
-            $builder->add($field->getName(), $field->getFormType(), $field->getFormOptions());
+            $fieldOptions = $field->getFormOptions();
+            if ($field->isReadOnly($this->sfSecurity)) {
+                $fieldOptions['disabled'] = true;
+            }
+            $builder->add($field->getName(), $field->getFormType(), $fieldOptions);
         }
 
         $builder->addEventSubscriber(new ComputedFieldListener($formFields, $this->accessor));

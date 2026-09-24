@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace LumineAdmin\Tests\Functional;
 
+use LumineAdmin\Field\FieldPermissionValidationConflictException;
 use LumineAdmin\Tests\Application\Entity\Product;
 use LumineAdmin\Tests\Application\Entity\Tag;
 use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -147,6 +149,100 @@ final class InlineCreateControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', '/admin/inline-create/no-create-tag');
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    // BKL-341 AC1: a readOnlyWhen() field renders disabled, as on the full-page create form.
+    public function testFormRendersReadOnlyFieldDisabled(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/inline-create/inline-create-guarded-product');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('input[name="form[description]"][disabled]');
+    }
+
+    // BKL-341 AC2: a value forged for a disabled read-only field is not stored.
+    public function testSubmitIgnoresAValueForgedForAReadOnlyField(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/inline-create/inline-create-guarded-product');
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->filter('form')->form();
+        $form['form[name]'] = 'Inline Guarded Product';
+        $values = $form->getPhpValues();
+        // DomCrawler drops disabled fields from getPhpValues(); forge the POST by hand,
+        // exactly what an attacker bypassing the disabled attribute would send.
+        $values['form']['description'] = 'Forged description';
+        $this->client->request('POST', $form->getUri(), $values);
+
+        $this->assertResponseStatusCodeSame(201);
+
+        $this->em->clear();
+        $product = $this->em->getRepository(Product::class)->findOneBy(['name' => 'Inline Guarded Product']);
+        $this->assertNotNull($product);
+        $this->assertNull($product->getDescription());
+    }
+
+    // BKL-341 AC4 (pinning): a value forged for a setPermission()-denied field is already
+    // rejected on origin/main; this passes on both states.
+    public function testSubmitRejectsAValueForgedForAPermissionDeniedField(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/inline-create/inline-create-guarded-product');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('input[name="form[coverImage]"]');
+
+        $form = $crawler->filter('form')->form();
+        $form['form[name]'] = 'Inline Permission Denied Product';
+        $values = $form->getPhpValues();
+        $values['form']['coverImage'] = 'forged.png';
+        $this->client->request('POST', $form->getUri(), $values);
+
+        $this->assertResponseStatusCodeSame(422);
+
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(Product::class)->findOneBy(['name' => 'Inline Permission Denied Product']));
+    }
+
+    /**
+     * BKL-341 AC3: under kernel.debug, inline create now runs FieldPermissionValidationGuard
+     * with the merged 'modal_create' options, like AdminController::buildEntityForm() does for
+     * /admin/employee/new (see FieldPermissionsFunctionalTest::testCreateFormFailsLoudlyWhenARestrictedFieldCannotSatisfyItsConstraints).
+     */
+    #[DataProvider('provideHttpMethods')]
+    public function testInlineCreateFailsLoudlyWhenARestrictedFieldCannotSatisfyItsConstraints(string $method): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->catchExceptions(false);
+
+        $this->expectException(FieldPermissionValidationConflictException::class);
+        $this->expectExceptionMessageMatches('/salary/');
+
+        $this->client->request($method, '/admin/inline-create/employee');
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function provideHttpMethods(): iterable
+    {
+        yield 'GET' => ['GET'];
+        yield 'POST' => ['POST'];
+    }
+
+    // BKL-341 AC5 (control): a user granted the restricted field still gets the inline-create
+    // form, with the field present — guards against a guard that always throws.
+    public function testInlineCreateBuildsWhenTheRestrictedFieldIsGranted(): void
+    {
+        $this->client->loginUser($this->createAdminUser(
+            name: 'Admin HR',
+            email: 'admin-hr@test.com',
+            roles: ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_HR'],
+        ));
+
+        $this->client->request('GET', '/admin/inline-create/employee');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('input[name="form[salary]"]');
     }
 
     // --- Helpers ---
