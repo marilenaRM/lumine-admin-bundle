@@ -1,4 +1,4 @@
-{% props rows, fields, columnLayout, actions, resource, resourceSlug, q, sort, dir, filters, showDeleted, groupBy, groupDir, tab, toggleableFieldNames, bulkActions, rowActions, modalActions, actionGroups, isReorderable, reorderEnabled = false, summaries, isInlineModal, rowGroups, activeGroup = null, page, perPage, total %}
+{% props rows, fields, columnLayout, actions, resource, resourceSlug, q, sort, dir, filters, showDeleted, groupBy, groupDir, tab, toggleableFieldNames, bulkActions, rowActions, modalActions, actionGroups, isReorderable, reorderEnabled = false, summaries, isInlineModal, rowGroups, activeGroup = null, page, perPage, total, listQuery = {} %}
 {% set actionGroups = actionGroups ?? [] %}
 {% set columnLayout = columnLayout ?? fields %}
 {% set hasActionColumn = actions.has('show') or actions.has('edit') or actions.has('delete') or actions.has('force_delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
@@ -83,7 +83,7 @@
                             class="group hover:bg-ink-50 dark:hover:bg-ink-700/50 transition-colors {{ row.isDeleted is defined and row.isDeleted ? 'opacity-60' : '' }}{{ isRowClickable ? ' cursor-pointer' : '' }}"
                             {% if isRowClickable %}
                                 data-controller="lumine-row-link"
-                                data-lumine-row-link-url-value="{{ path('admin_resource_show', {resourceSlug: resourceSlug, id: row.id}) }}"
+                                data-lumine-row-link-url-value="{{ path('admin_resource_show', listQuery|merge({resourceSlug: resourceSlug, id: row.id})) }}"
                                 data-action="click->lumine-row-link#navigate keydown->lumine-row-link#handleKeydown"
                                 tabindex="0"
                                 role="link"
@@ -378,7 +378,7 @@
                                             {% endfor %}
                                         {% endif %}
                                         {% if isRowClickable %}
-                                            <a href="{{ path('admin_resource_show', {resourceSlug: resourceSlug, id: row.id}) }}"
+                                            <a href="{{ path('admin_resource_show', listQuery|merge({resourceSlug: resourceSlug, id: row.id})) }}"
                                                class="rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white transition">
                                                 {{ 'action.show'|trans({}, 'LumineAdminBundle') }}
                                             </a>
@@ -393,7 +393,7 @@
                                                     {{ 'action.edit'|trans({}, 'LumineAdminBundle') }}
                                                 </button>
                                             {% else %}
-                                                <a href="{{ path('admin_resource_edit', {resourceSlug: resourceSlug, id: row.id, _redirect: app.request.requestUri}) }}"
+                                                <a href="{{ path('admin_resource_edit', listQuery|merge({resourceSlug: resourceSlug, id: row.id, _redirect: path('admin_resource_list', listQuery|merge({resourceSlug: resourceSlug}))})) }}"
                                                    class="rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white transition">
                                                     {{ 'action.edit'|trans({}, 'LumineAdminBundle') }}
                                                 </a>

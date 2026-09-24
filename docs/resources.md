@@ -456,6 +456,16 @@ The active group and direction are persisted in the URL via `groupBy` and `group
 
 > **Summaries per group** are not yet implemented — the column-summary footer shows page-wide totals only. Export always produces a flat file.
 
+### Record navigation
+
+List row links (the row click, the Show link and the Edit link) carry the list's URL state — `q`, `sort`, `dir`, `page`, `filters`, `showDeleted`, `tab`, `groupBy` and `groupDir` — into the detail and edit pages. There, Previous/Next walk the same search, sort, direction, filters, soft-delete toggle and tab as the list (the first 1000 matching records, as before), and the breadcrumb, Back arrow and edit Cancel link (when there is no `_redirect`) return to that same list view.
+
+The whitelisted keys, `sort`, `dir`, `tab`, `page`, `showDeleted`, `groupBy` and `groupDir`, are validated before being carried or used: a `sort` is kept only when it is the reorder field of a `reorderable()` resource or the name of a field declared in `configureFields()` that is sortable, not hidden and not denied by `setPermission()` — an undeclared relation path such as `customer.name` is dropped. Unknown tabs, and any other query parameter, are dropped as well, so a stray `id` or `foo` in the URL can never redirect Previous/Next to the wrong record. Filter keys follow their own rule: the keys of an undeclared or empty filter are dropped, but for an active, declared filter its own key and every `<name>_*` key are carried unchanged — needed for a custom filter reading non-standard keys such as `distance_lat`/`distance_lng`. `q` and the carried filter values themselves go through unchanged — they follow the same path as the list's own search and filters, with no extra validation here.
+
+Known limit: Previous/Next ignore grouping and the page number — grouping only reorders rows within a page, it never changes the query — though both are still carried into the back-to-list links so the list view itself is restored.
+
+An application overriding `@LumineAdmin/components/ResourceList.html.twig` must pass `:listQuery="this.listUrlQuery"` to `LumineAdmin:Table`, otherwise its row links carry no state.
+
 ### Reorderable Lists
 
 Call `reorderable()` from the resource constructor to let users reorder the list by drag and drop:
@@ -478,7 +488,6 @@ The entity needs an integer property with that name. On a Doctrine entity it mus
 Known limits:
 
 - The bundle assigns no position when a record is created. A new record keeps the entity's default value, so with a default of `0` it is listed first until it is moved.
-- The detail/edit page's previous/next navigation ignores a sort chosen on the list: row links carry no list state, so it follows the list's default order (the reorder field on a reorderable resource) (BKL-354, open).
 
 ### Bulk Actions
 

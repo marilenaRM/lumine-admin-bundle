@@ -49,6 +49,7 @@ use LumineAdmin\DataProvider\Doctrine\DoctrineResourceMetadata;
 use LumineAdmin\Registry\ResourceRegistry;
 use LumineAdmin\Relation\AbstractRelationManager;
 use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\Resource\ResourceListUrlState;
 use LumineAdmin\Security\AdminAuthorizationSubject;
 use LumineAdmin\Security\AdminPermission;
 use LumineAdmin\Service\ExportService;
@@ -312,7 +313,8 @@ final class AdminController extends AbstractController
 
         $entity = $this->findEntityOrThrow($resource, $id);
         $entityId = $resource->getEntityIdentifier($entity);
-        ['prev' => $prevId, 'next' => $nextId] = $this->findAdjacentRecords($resource, $entity, $request);
+        $listState = ResourceListUrlState::fromQuery($request->query->all(), $resource, $this->sfSecurity);
+        ['prev' => $prevId, 'next' => $nextId] = $this->findAdjacentRecords($resource, $entity, $listState);
         $this->denyConditionalAction($resource->configureActions()->get('show'), $entity);
         $this->denyResourcePermission(AdminPermission::View, $resource, $entity);
 
@@ -415,6 +417,7 @@ final class AdminController extends AbstractController
             'actionBadges' => $actionBadges,
             'prevId' => $prevId,
             'nextId' => $nextId,
+            'listQuery' => $listState->toQuery(),
         ]);
     }
 
@@ -436,7 +439,8 @@ final class AdminController extends AbstractController
         $hasShowAction = $resource->configureActions()->has('show');
 
         $entityId = $resource->getEntityIdentifier($entity);
-        ['prev' => $prevId, 'next' => $nextId] = $this->findAdjacentRecords($resource, $entity, $request);
+        $listState = ResourceListUrlState::fromQuery($request->query->all(), $resource, $this->sfSecurity);
+        ['prev' => $prevId, 'next' => $nextId] = $this->findAdjacentRecords($resource, $entity, $listState);
         $editActions = $resource->configureActions();
         $canDelete = $editActions->has('delete')
             && (null === $editActions->get('delete')->getRequiredRole() || $this->isGranted($editActions->get('delete')->getRequiredRole()))
@@ -494,6 +498,7 @@ final class AdminController extends AbstractController
                         'actionBadges' => $actionBadges,
                         'prevId' => $prevId,
                         'nextId' => $nextId,
+                        'listQuery' => $listState->toQuery(),
                     ]);
                 }
             }
@@ -527,6 +532,7 @@ final class AdminController extends AbstractController
             'actionBadges' => $actionBadges,
             'prevId' => $prevId,
             'nextId' => $nextId,
+            'listQuery' => $listState->toQuery(),
         ]);
     }
 
@@ -1157,7 +1163,7 @@ final class AdminController extends AbstractController
      *
      * @return array{prev: int|string|null, next: int|string|null}
      */
-    private function findAdjacentRecords(AbstractResource $resource, object $entity, Request $request): array
+    private function findAdjacentRecords(AbstractResource $resource, object $entity, ResourceListUrlState $listState): array
     {
         // BKL-264: adjacent-record navigation walks a Doctrine query; disabled without doctrine/orm.
         // BKL-275: also disabled for a transient resource (buildFilteredQueryBuilder()
@@ -1169,14 +1175,7 @@ final class AdminController extends AbstractController
         $currentId = $resource->getEntityIdentifier($entity);
         $fields = $resource->configureFields();
 
-        $qb = $resource->buildFilteredQueryBuilder($this->em, $fields, [
-            'q' => $request->query->getString('q'),
-            'sort' => $request->query->getString('sort'),
-            'dir' => $request->query->getString('dir', 'ASC'),
-            'filters' => $request->query->all('filters'),
-            'showDeleted' => $request->query->getBoolean('showDeleted'),
-            'tab' => $request->query->getString('tab'),
-        ]);
+        $qb = $resource->buildFilteredQueryBuilder($this->em, $fields, $listState->toCriteria());
 
         // Non-Doctrine resources return an empty QB (no root entities) — no adjacent navigation.
         if ([] === $qb->getRootAliases()) {
