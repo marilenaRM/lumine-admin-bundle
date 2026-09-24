@@ -14,9 +14,10 @@ use PHPUnit\Framework\TestCase;
  * Two invariants carry that behaviour, and both regressed at least once while
  * the fix was being written:
  *
- * 1. No `docker compose exec` may run before the preflight — the script's first
- *    statement used to be one, so a down stack aborted it under `set -eu` with
- *    only Docker's raw message.
+ * 1. No statement that reaches the container (a top-level `docker compose exec`,
+ *    or a `run ...` call using the script's helper) may run before the preflight
+ *    — the script's first statement used to be one, so a down stack aborted it
+ *    under `set -eu` with only Docker's raw message.
  * 2. The service probe must not discard Compose's stderr — doing so reported an
  *    unreachable daemon as a stopped service, and sent the operator to a command
  *    that failed identically.
@@ -50,21 +51,23 @@ final class AgentCheckPreflightTest extends TestCase
         $lines = self::scriptLines();
 
         $preflightLine = self::firstLineMatching($lines, '/docker compose ps\b.*--services/');
-        // Only top-level calls: an indented `docker compose exec` sits inside the
-        // run() helper, whose body executes when it is called further down, so
-        // hoisting that definition is behaviour-neutral and must not fail here.
-        $firstExecLine = self::firstLineMatching($lines, '/^docker compose exec\b/');
+        // Only top-level statements: an indented `docker compose exec` sits
+        // inside the run() helper, whose body executes when it is called
+        // further down, so hoisting that definition is behaviour-neutral and
+        // must not match here. `run(` (the definition, no whitespace after
+        // `run`) must not match either — only a call, `run ...`, counts.
+        $firstStatementLine = self::firstLineMatching($lines, '/^(?:docker compose exec\b|run\s)/');
 
         self::assertNotNull($preflightLine, 'bin/agent-check no longer probes the running services before its checks.');
-        self::assertNotNull($firstExecLine, 'bin/agent-check no longer runs any `docker compose exec` — this test is stale.');
+        self::assertNotNull($firstStatementLine, 'bin/agent-check no longer runs any statement that reaches the container — this test is stale.');
 
         self::assertGreaterThan(
             $preflightLine,
-            $firstExecLine,
+            $firstStatementLine,
             \sprintf(
-                'The first `docker compose exec` (line %d) must come after the service preflight (line %d), '
-                .'otherwise a down stack aborts the script under `set -eu` before it can say why (BKL-295).',
-                (int) $firstExecLine,
+                'The first statement that reaches the container (line %d) must come after the service preflight '
+                .'(line %d), otherwise a down stack aborts the script under `set -eu` before it can say why (BKL-295).',
+                (int) $firstStatementLine,
                 (int) $preflightLine,
             ),
         );

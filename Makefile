@@ -8,6 +8,11 @@ CONSOLE = php tests/Application/bin/console
 DAGGER  = DAGGER_NO_NAG=1 dagger
 TEST_DB = postgresql://app:app@db:5432/app_test?serverVersion=16\&charset=utf8
 
+# Le service php tourne sous l'UID/GID de l'hôte (BKL-325) : ces exports
+# doivent être visibles de toutes les recettes (compose up/build/exec).
+export HOST_UID ?= $(shell id -u)
+export HOST_GID ?= $(shell id -g)
+
 ##
 ## Setup
 ##

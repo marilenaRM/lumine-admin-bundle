@@ -245,6 +245,9 @@ Looking for the running showcase — dashboards, CRUD screens and demo data at
 `http://localhost:8081`? That lives in the companion **demo application**
 repository, which consumes this bundle through a Composer path repository.
 
+The container runs under your host UID, see CONTRIBUTING.md for migrating an
+older checkout.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor workflow.
 
 ---

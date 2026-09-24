@@ -706,3 +706,23 @@ Consequences :
 - une propriété `string` (colonne Doctrine `decimal`) continue de fonctionner par la conversion implicite `float → string` de PHP, avec la précision d'un `float` (environ 15 chiffres significatifs), pas celle de la colonne ;
 - à reconsidérer quand le plancher de compatibilité du bundle atteindra Symfony 7.3 ;
 - les montants `string` de BKL-351 n'ont pas besoin d'`input: 'string'` pour fonctionner.
+
+## DEC-038 - Le service `php` de Docker Compose tourne sous l'UID de l'hôte, pas en root
+
+Statut : accepted
+
+Contexte : le service `php` de `docker-compose.yml` tournait en root, donc chaque `composer install`, `importmap:install`, `cache:clear` et exécution de PHPUnit écrivait des fichiers appartenant à root dans le checkout monté en bind (`/srv`). `git worktree remove` s'est arrêté à mi-chemin sur le premier fichier root, détruisant des fichiers suivis. Le `chmod -R 0777` de la commande du service inversait aussi le bit d'exécution du `.gitkeep` suivi de `tests/Application/public/uploads/images`, salissant `git status` à chaque démarrage de la stack (BKL-325).
+
+Alternatives écartées :
+
+- garder l'image root et passer `-u "$(id -u):$(id -g)"` à chaque `exec` en réalignant l'UID de `www-data` par argument de build : tout appelant qui oublie `-u` recrée des fichiers root.
+
+Decision : le service `php` déclare `user: "${HOST_UID:-1000}:${HOST_GID:-1000}"`, le Makefile exporte `HOST_UID`/`HOST_GID` depuis `id -u`/`id -g` pour toutes ses recettes, `HOME` vaut `/tmp` (l'UID n'a pas d'entrée `passwd`, `HOME` vaudrait `/` sinon, non inscriptible), le `chmod -R 0777` disparaît de la commande du service (l'image utilise son `CMD` par défaut `php-fpm`), et l'image pré-crée `/composer` en mode `1777` pour qu'un volume `composer_cache` neuf soit inscriptible par n'importe quel UID.
+
+Consequences :
+
+- les fichiers écrits dans la worktree appartiennent à l'hôte, plus à root ;
+- repli `1000:1000` pour qui démarre la stack sans le Makefile (`docker compose up`) ;
+- les volumes `composer_cache` existants doivent être recréés (migration documentée dans CONTRIBUTING.md) ;
+- Dagger et la CI ne sont pas concernés : ils ne lisent ni `docker/php/Dockerfile` ni `docker-compose.yml` ;
+- php-fpm ignore la directive `user = www-data` de son pool (NOTICE) quand il ne tourne pas en root ; ses workers tournent sous l'UID de l'hôte, sans changement de configuration du pool.

@@ -31,10 +31,9 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/app.ini
 
-ENV COMPOSER_ALLOW_SUPERUSER=1
-
-# The bundle checkout is bind-mounted and owned by the host user, while the
-# container runs as root — tell Git to trust it so Composer/Flex git calls work.
-RUN git config --global --add safe.directory '*'
+# The php service runs under the host UID (see docker-compose.yml's `user:`),
+# and Docker initialises a fresh composer_cache volume from this directory's
+# content, owner and mode, so make it writable by any UID.
+RUN mkdir -p /composer && chmod 1777 /composer
 
 WORKDIR /srv

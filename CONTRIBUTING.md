@@ -21,6 +21,37 @@ downloads the importmap assets for the **self-contained test application** under
 for the running showcase (dashboards, CRUD, demo data)? It lives in the companion
 [demo application](https://github.com/marilenaRM/lumine-admin-app).
 
+The `php` container runs under your own UID/GID, exported by the Makefile as
+`HOST_UID`/`HOST_GID`, so every file it writes in the checkout (`vendor/`,
+caches, test artifacts) belongs to you, not root. If you start the stack
+without `make` (e.g. `docker compose up`), export `HOST_UID` and `HOST_GID`
+yourself first — otherwise the fallback `1000:1000` applies.
+
+### Migrating a checkout created before BKL-325
+
+A checkout or worktree whose `php` container previously ran as root needs a
+one-off cleanup:
+
+1. `docker compose down -v` — removes the root-owned `composer_cache` volume
+   (it also drops the test database volume, which `make install` / `make
+   test` recreate). This step only removes it: step 4's `make install`
+   rebuilds the image and is what recreates it, writable, from the image's
+   new `/composer` directory. Starting the stack afterwards with a plain
+   `docker compose up` instead of `make install`/`make up` would reuse the
+   old image and its stale root-owned `composer_cache` content.
+2. Hand root-owned files back to yourself without `sudo`:
+   `docker run --rm -v "$PWD":/w alpine:3 chown -R "$(id -u):$(id -g)" /w`.
+   This covers every root-owned path a checkout can have accumulated —
+   `vendor/`, `var/`, build caches, uploaded files under
+   `tests/Application/public/uploads/images/`, even a tracked file re-saved
+   by a tool that ran as root — not just the few directories a hand-picked
+   `rm -rf` would name.
+3. Restore the mode the old `chmod -R 0777` changed on the tracked file:
+   `chmod 644 tests/Application/public/uploads/images/.gitkeep`.
+4. `make install`.
+
+Every existing git worktree of this repository needs steps 2-3 too.
+
 ## Running validation
 
 ```bash
