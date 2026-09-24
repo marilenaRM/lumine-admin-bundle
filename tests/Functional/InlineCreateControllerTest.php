@@ -10,6 +10,7 @@ use LumineAdmin\Tests\Application\Entity\Tag;
 use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -208,9 +209,8 @@ final class InlineCreateControllerTest extends WebTestCase
      * BKL-341 AC3: under kernel.debug, inline create now runs FieldPermissionValidationGuard
      * with the merged 'modal_create' options, like AdminController::buildEntityForm() does for
      * /admin/employee/new (see FieldPermissionsFunctionalTest::testCreateFormFailsLoudlyWhenARestrictedFieldCannotSatisfyItsConstraints).
-     *
-     * @dataProvider provideHttpMethods
      */
+    #[DataProvider('provideHttpMethods')]
     public function testInlineCreateFailsLoudlyWhenARestrictedFieldCannotSatisfyItsConstraints(string $method): void
     {
         $this->client->loginUser($this->createAdminUser());

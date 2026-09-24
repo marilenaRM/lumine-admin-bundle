@@ -54,7 +54,7 @@ final class InlineCreateController extends AbstractController
 
         $collection = $resource->configureFields();
         $formFields = $collection->getFormFields($this->sfSecurity);
-        $form = $this->buildInlineCreateForm($resource, $collection, $entity, $resourceSlug, $formFields);
+        $form = $this->buildInlineCreateForm($resource, $collection, $entity, $resourceSlug);
 
         return $this->render('@LumineAdmin/resource/inline_create_form.html.twig', [
             'form' => $form,
@@ -79,7 +79,7 @@ final class InlineCreateController extends AbstractController
 
         $collection = $resource->configureFields();
         $formFields = $collection->getFormFields($this->sfSecurity);
-        $form = $this->buildInlineCreateForm($resource, $collection, $entity, $resourceSlug, $formFields);
+        $form = $this->buildInlineCreateForm($resource, $collection, $entity, $resourceSlug);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -142,7 +142,7 @@ final class InlineCreateController extends AbstractController
         }
     }
 
-    private function buildInlineCreateForm(object $resource, FieldCollection $collection, object $entity, string $resourceSlug, array $formFields): FormInterface
+    private function buildInlineCreateForm(object $resource, FieldCollection $collection, object $entity, string $resourceSlug): FormInterface
     {
         // Same options as the modal CRUD create dialog, with the precedence of
         // AdminController::buildEntityForm(): the controller's own keys win (BKL-328).
@@ -155,6 +155,7 @@ final class InlineCreateController extends AbstractController
 
         $builder = $this->createFormBuilder($entity, $options);
 
+        $formFields = $collection->getFormFields($this->sfSecurity);
         foreach ($formFields as $field) {
             $fieldOptions = $field->getFormOptions();
             if ($field->isReadOnly($this->sfSecurity)) {
