@@ -246,8 +246,8 @@ final class ResourceListComponent
     }
 
     /**
-     * Label shown for each groupable field in the group selector: the label of the
-     * configureTableGroups() entry for that field when there is one, else the field's own label.
+     * Label shown for each groupable field in the group selector: the label set by withLabel()
+     * on the configureTableGroups() entry for that field, else the field's own label.
      * Untranslated; the template translates it.
      *
      * @return array<string, string>
@@ -257,7 +257,8 @@ final class ResourceListComponent
         $tableGroups = $this->getTableGroups();
         $labels = [];
         foreach ($this->getGroupableFields() as $name => $field) {
-            $labels[$name] = $tableGroups->has($name) ? $tableGroups->get($name)->getLabel() : $field->getLabel();
+            $group = $tableGroups->has($name) ? $tableGroups->get($name) : null;
+            $labels[$name] = $group !== null && $group->hasLabelOverride() ? $group->getLabel() : $field->getLabel();
         }
 
         return $labels;

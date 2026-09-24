@@ -450,7 +450,7 @@ public function configureTableGroups(): TableGroupCollection
 }
 ```
 
-`configureTableGroups()` is label-override only — any field marked `->groupable()` is always available in the selector regardless of whether it is listed in the collection, and listing a field that is not groupable does not add it. When an entry matches a groupable field's name, its label replaces the field's label in the selector and in the screen-reader "Grouped by" announcement. Whichever label applies is translated in the application's default domain, like column headers, so it can be a translation key. Declare an entry only to set a label: `TableGroup::make('createdAt')` without `withLabel()` shows the humanized field name (`Created At`), not the field's configured label.
+`configureTableGroups()` is label-override only — any field marked `->groupable()` is always available in the selector regardless of whether it is listed in the collection, and listing a field that is not groupable does not add it. When an entry matches a groupable field's name, its label replaces the field's label in the selector and in the screen-reader "Grouped by" announcement. Whichever label applies is translated in the application's default domain, like column headers, so it can be a translation key. An entry without `withLabel()` leaves the field's own label in place. `TableGroup::hasLabelOverride()` returns `true` once `withLabel()` has been called on the instance (`getLabel()` still returns the humanized field name when it has not).
 
 The active group and direction are persisted in the URL via `groupBy` and `groupDir` query params (writable `url: true` LiveProps). Switching groups resets pagination to page 1. Grouping is independent of tabs, sort, filters and soft-delete.
 
