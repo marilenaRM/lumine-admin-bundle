@@ -103,6 +103,79 @@ final class BuilderFieldFunctionalTest extends WebTestCase
         self::assertSame('Hello World', $data[0]['body']);
     }
 
+    public function testEditFormTranslatesBlockLabels(): void
+    {
+        $user = $this->createAdminUser();
+        $article = $this->createArticle('Test', '[{"_type":"text","body":"Hello World"}]');
+        $id = $article->getId();
+        $this->em->clear();
+
+        $this->client->loginUser($user);
+        $crawler = $this->client->request('GET', "/admin/article-builder/{$id}/edit");
+
+        $this->assertResponseIsSuccessful();
+        self::assertStringContainsString(
+            'Text block',
+            trim($crawler->filter('[data-lumine-builder-target="item"] span')->text()),
+        );
+        self::assertStringContainsString(
+            'Text block',
+            trim($crawler->filter('[data-action="click->lumine-builder#addBlock"]')->text()),
+        );
+
+        $meta = json_decode(
+            (string) $crawler->filter('[data-controller="lumine-builder"]')->attr('data-lumine-builder-block-definitions-value'),
+            true,
+        );
+        self::assertIsArray($meta);
+        self::assertSame('Text block', $meta[0]['label']);
+
+        self::assertStringNotContainsString('article_builder.block.text', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testEditFormTranslatesHelpText(): void
+    {
+        $user = $this->createAdminUser();
+        $article = $this->createArticle('Test Article');
+        $id = $article->getId();
+        $this->em->clear();
+
+        $this->client->loginUser($user);
+        $this->client->request('GET', "/admin/article-builder/{$id}/edit");
+
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Shown as the page title.', $content);
+        self::assertStringContainsString('Build the article body from one or more blocks.', $content);
+        self::assertStringNotContainsString('article_builder.help.title', $content);
+        self::assertStringNotContainsString('article_builder.help.content', $content);
+    }
+
+    public function testListAndDetailTranslateBlockSummary(): void
+    {
+        $user = $this->createAdminUser();
+        $article = $this->createArticle(
+            'Two Blocks',
+            '[{"_type":"text","body":"Hello"},{"_type":"text","body":"World"}]',
+        );
+        $id = $article->getId();
+        $this->em->clear();
+
+        $this->client->loginUser($user);
+
+        $this->client->request('GET', "/admin/article-builder/{$id}");
+        $this->assertResponseIsSuccessful();
+        $detailContent = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('2× Text block', $detailContent);
+        self::assertStringNotContainsString('article_builder.block.text', $detailContent);
+
+        $this->client->request('GET', '/admin/article-builder');
+        $this->assertResponseIsSuccessful();
+        $listContent = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('2× Text block', $listContent);
+        self::assertStringNotContainsString('article_builder.block.text', $listContent);
+    }
+
     private function createAdminUser(string $email = 'admin@example.com'): User
     {
         $user = (new User())

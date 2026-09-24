@@ -9,6 +9,7 @@ use LumineAdmin\Field\BuilderBlockDefinition;
 use LumineAdmin\Field\BuilderField;
 use LumineAdmin\Form\Type\BuilderType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class BuilderFieldTest extends TestCase
 {
@@ -99,5 +100,45 @@ final class BuilderFieldTest extends TestCase
 
         self::assertStringNotContainsString('<script>', $html);
         self::assertStringContainsString('&lt;script&gt;', $html);
+    }
+
+    public function testRenderValueTranslatesBlockLabelWithTranslator(): void
+    {
+        $field = BuilderField::make('content')
+            ->addBlock(BuilderBlockDefinition::make('text', 'article_builder.block.text', TextType::class))
+            ->withTranslator($this->translator());
+
+        $json = json_encode([['_type' => 'text', 'body' => 'Hello']]);
+        $html = $field->renderValue($json);
+
+        self::assertStringContainsString('Text block', $html);
+        self::assertStringNotContainsString('article_builder.block.text', $html);
+    }
+
+    public function testRenderValueEscapesTranslatedLabel(): void
+    {
+        $field = BuilderField::make('content')
+            ->addBlock(BuilderBlockDefinition::make('xss', 'block.xss', TextType::class))
+            ->withTranslator($this->translator());
+
+        $json = json_encode([['_type' => 'xss', 'body' => 'test']]);
+        $html = $field->renderValue($json);
+
+        self::assertStringNotContainsString('<b>x</b>', $html);
+        self::assertStringContainsString('&lt;b&gt;x&lt;/b&gt;', $html);
+    }
+
+    private function translator(): TranslatorInterface
+    {
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnCallback(static function (string $id): string {
+            return match ($id) {
+                'article_builder.block.text' => 'Text block',
+                'block.xss' => '<b>x</b>',
+                default => $id,
+            };
+        });
+
+        return $translator;
     }
 }

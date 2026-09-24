@@ -20,6 +20,7 @@ use LumineAdmin\Field\GroupableFieldInterface;
 use LumineAdmin\Field\AbstractField;
 use LumineAdmin\Field\AvatarField;
 use LumineAdmin\Field\BooleanField;
+use LumineAdmin\Field\BuilderField;
 use LumineAdmin\Field\ChoiceField;
 use LumineAdmin\Field\EnumCaseLabel;
 use LumineAdmin\Field\EnumField;
@@ -505,7 +506,7 @@ final class ResourceListComponent
 
         $fields = $this->getFields();
         foreach ($fields as $field) {
-            if ($field instanceof BooleanField || $field instanceof ChoiceField || $field instanceof RepeaterField || $field instanceof EnumField) {
+            if ($field instanceof BooleanField || $field instanceof ChoiceField || $field instanceof RepeaterField || $field instanceof EnumField || $field instanceof BuilderField) {
                 $field->withTranslator($this->translator);
             }
             if ($this->iconRenderer !== null && $field instanceof AbstractField) {

@@ -100,6 +100,9 @@ article.detail.overview_description: Contenu en lecture seule configuré indépe
 article.detail.structured_data: Données structurées
 article.detail.no_cover: Aucune image de couverture
 article.detail.no_content: Aucun contenu
+article_builder.block.text: 'Bloc de texte'
+article_builder.help.title: 'Affiché comme titre de la page.'
+article_builder.help.content: "Construisez le corps de l'article à partir d'un ou plusieurs blocs."
 article.detail.cover_download: Télécharger la couverture
 article.detail.item: Élément
 article.detail.comments: Commentaires
