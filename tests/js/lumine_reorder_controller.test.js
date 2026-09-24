@@ -131,4 +131,94 @@ describe('lumine_reorder_controller', () => {
 
         app.stop();
     });
+
+    it('flipping disabled to true after connect blocks a drop already in flight and unsets draggable', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
+        vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+
+        const app = Application.start();
+        app.register('lumine-reorder', ReorderController);
+
+        document.body.innerHTML = `
+            <div
+                data-controller="lumine-reorder"
+                data-lumine-reorder-reorder-url-value="/admin/tag/reorder"
+                data-lumine-reorder-csrf-token-value="test-csrf-token"
+                data-lumine-reorder-disabled-value="false">
+                <table><tbody>
+                    <tr data-lumine-reorder-target="row" data-id="1">Row 1</tr>
+                    <tr data-lumine-reorder-target="row" data-id="2">Row 2</tr>
+                    <tr data-lumine-reorder-target="row" data-id="3">Row 3</tr>
+                </tbody></table>
+            </div>`;
+
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        const root = document.querySelector('[data-controller="lumine-reorder"]');
+        root.setAttribute('data-lumine-reorder-disabled-value', 'true');
+
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        let rows = document.querySelectorAll('[data-lumine-reorder-target="row"]');
+        rows.forEach((row) => {
+            expect(row.getAttribute('draggable')).toBe('false');
+        });
+
+        rows[0].dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: new DataTransfer() }));
+        rows[2].dispatchEvent(new DragEvent('drop', { bubbles: true, dataTransfer: new DataTransfer() }));
+
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(fetch).not.toHaveBeenCalled();
+        rows = document.querySelectorAll('[data-lumine-reorder-target="row"]');
+        expect(Array.from(rows).map((row) => row.dataset.id)).toEqual(['1', '2', '3']);
+
+        app.stop();
+    });
+
+    it('flipping disabled to false after connect re-enables dragging', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
+        vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+
+        const app = Application.start();
+        app.register('lumine-reorder', ReorderController);
+
+        document.body.innerHTML = `
+            <div
+                data-controller="lumine-reorder"
+                data-lumine-reorder-reorder-url-value="/admin/tag/reorder"
+                data-lumine-reorder-csrf-token-value="test-csrf-token"
+                data-lumine-reorder-disabled-value="true">
+                <table><tbody>
+                    <tr data-lumine-reorder-target="row" data-id="1">Row 1</tr>
+                    <tr data-lumine-reorder-target="row" data-id="2">Row 2</tr>
+                    <tr data-lumine-reorder-target="row" data-id="3">Row 3</tr>
+                </tbody></table>
+            </div>`;
+
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        const root = document.querySelector('[data-controller="lumine-reorder"]');
+        root.setAttribute('data-lumine-reorder-disabled-value', 'false');
+
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        const rows = document.querySelectorAll('[data-lumine-reorder-target="row"]');
+        rows.forEach((row) => {
+            expect(row.getAttribute('draggable')).toBe('true');
+        });
+
+        rows[0].dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: new DataTransfer() }));
+        rows[2].dispatchEvent(new DragEvent('drop', { bubbles: true, dataTransfer: new DataTransfer() }));
+
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(fetch).toHaveBeenCalledOnce();
+
+        const [, options] = fetch.mock.calls[0];
+        const body = JSON.parse(options.body);
+        expect(body.ids).toEqual(['2', '3', '1']);
+
+        app.stop();
+    });
 });
