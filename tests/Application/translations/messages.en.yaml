@@ -100,6 +100,9 @@ article.detail.overview_description: Read-only content configured independently 
 article.detail.structured_data: Structured data
 article.detail.no_cover: No cover image
 article.detail.no_content: No content
+article_builder.block.text: 'Text block'
+article_builder.help.title: 'Shown as the page title.'
+article_builder.help.content: 'Build the article body from one or more blocks.'
 article.detail.cover_download: Cover download
 article.detail.item: Item
 article.detail.comments: Comments

@@ -191,6 +191,18 @@ NumberField::make('securityStock')
 
 Help text only appears in **form context** (new/edit pages). It has no effect on index columns or detail view entries.
 
+The text is passed through the translator, in the form's `translation_domain` when the resource sets one via `configureFormOptions()` (like `form_label()`), otherwise in the application's default domain (`messages`); a translation key or a plain literal string both work:
+
+```yaml
+# translations/messages.en.yaml
+product.help.security_stock: 'Orders below this threshold trigger a low-stock alert.'
+```
+
+```php
+NumberField::make('securityStock')
+    ->withHelp('product.help.security_stock')
+```
+
 > **Distinction from `Section::withDescription()`:** `Section::withDescription()` sets a subtitle under the section card title — it is always visible on the form and applies to the whole section. `withHelp()` is per-field and only appears directly below that specific field's widget.
 
 ---
@@ -592,7 +604,7 @@ The UI is handled by the bundled `lumine-builder` Stimulus controller: a dropdow
 | `BuilderField::make(string $name)` | Named constructor |
 | `->addBlock(BuilderBlockDefinition $def)` | Register a block type |
 | `->allowReorder(bool $allow = true)` | Enable up/down reorder buttons |
-| `BuilderBlockDefinition::make(string $name, string $label, string $formType)` | Immutable factory |
+| `BuilderBlockDefinition::make(string $name, string $label, string $formType)` | Immutable factory — `$label` is a translation key or literal text |
 | `->withFormOptions(array $options)` | Pass options to the block's form type (clone-based) |
 | `->withIcon(string $icon)` | Icon slug for the block type picker (clone-based) |
 
@@ -601,6 +613,7 @@ The UI is handled by the bundled `lumine-builder` Stimulus controller: a dropdow
 - `getFormOptions()` throws `\LogicException` if no block has been added with `addBlock()`.
 - The entity property must be a `text` column — Doctrine `json` type is incompatible with `DISTINCT` on PostgreSQL.
 - `renderValue()` shows a summary like `2× Text block, 1× Image block` on the index page.
+- The block label is translated the same way as help text (the form's `translation_domain`, otherwise the application's default domain) in the form's block headers, the add button, the type menu, and blocks added in the browser (through the JSON block-definitions map); the index, detail and export summary translate it through `BuilderField::withTranslator()` in the application's default domain. Relation-manager tables pass no translator to their fields, and dashboard table widgets do not wire `BuilderField`, so a `BuilderField` shown there renders its block labels untranslated.
 
 ### FileField
 

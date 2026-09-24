@@ -5,12 +5,21 @@ declare(strict_types=1);
 namespace LumineAdmin\Field;
 
 use LumineAdmin\Form\Type\BuilderType;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class BuilderField extends AbstractField
 {
     /** @var array<string, BuilderBlockDefinition> indexed by block name */
     private array $blockDefinitions = [];
     private bool $allowReorder = false;
+    private ?TranslatorInterface $translator = null;
+
+    public function withTranslator(TranslatorInterface $translator): static
+    {
+        $this->translator = $translator;
+
+        return $this;
+    }
 
     public function addBlock(BuilderBlockDefinition $definition): static
     {
@@ -59,9 +68,8 @@ final class BuilderField extends AbstractField
         $counts = [];
         foreach ($blocks as $block) {
             $type = $block['_type'] ?? 'unknown';
-            $label = isset($this->blockDefinitions[$type])
-                ? $this->blockDefinitions[$type]->getLabel()
-                : $type;
+            $def = $this->blockDefinitions[$type] ?? null;
+            $label = $def === null ? $type : ($this->translator?->trans($def->getLabel()) ?? $def->getLabel());
             $counts[$label] = ($counts[$label] ?? 0) + 1;
         }
 

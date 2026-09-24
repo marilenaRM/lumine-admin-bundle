@@ -1,5 +1,7 @@
 {% props formField %}
 {% if not formField.rendered %}
+    {% set _translationDomain = formField.vars.translation_domain ?? null %}
+    {% set _help = formField.vars.help is defined and formField.vars.help ? (_translationDomain is same as(false) ? formField.vars.help : formField.vars.help|trans({}, _translationDomain)) : null %}
     {% if 'hidden' in formField.vars.block_prefixes %}
         {# hidden: no root element, attributes not applicable #}
         {{- form_widget(formField) -}}
@@ -32,8 +34,8 @@
             <div>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-ink-700 dark:text-ink-300 cursor-pointer'}}) }}
                 {{ form_errors(formField) }}
-                {% if formField.vars.help is defined and formField.vars.help %}
-                    <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ formField.vars.help }}</p>
+                {% if _help %}
+                    <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ _help }}</p>
                 {% endif %}
             </div>
         </div>
@@ -59,8 +61,8 @@
             {{ form_widget(formField['file'], {attr: {class: 'block w-full text-sm text-ink-700 dark:text-ink-300 file:me-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 dark:file:bg-primary-900/30 dark:file:text-primary-300 cursor-pointer'}}) }}
             {{ form_widget(formField['current_filename']) }}
             {{ form_errors(formField) }}
-            {% if formField.vars.help is defined and formField.vars.help %}
-                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ formField.vars.help }}</p>
+            {% if _help %}
+                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ _help }}</p>
             {% endif %}
         </div>
     {% elseif 'lumine_rich_text' in formField.vars.block_prefixes %}
@@ -83,8 +85,8 @@
                 {{ form_widget(formField, {attr: {class: 'sr-only'}}) }}
             </div>
             {{ form_errors(formField) }}
-            {% if formField.vars.help is defined and formField.vars.help %}
-                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ formField.vars.help }}</p>
+            {% if _help %}
+                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ _help }}</p>
             {% endif %}
         </div>
     {% elseif 'lumine_code_editor' in formField.vars.block_prefixes %}
@@ -97,8 +99,8 @@
                 {{ form_widget(formField) }}
             </div>
             {{ form_errors(formField) }}
-            {% if formField.vars.help is defined and formField.vars.help %}
-                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ formField.vars.help }}</p>
+            {% if _help %}
+                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ _help }}</p>
             {% endif %}
         </div>
     {% elseif 'lumine_repeater' in formField.vars.block_prefixes %}
@@ -187,15 +189,18 @@
                 {% endif %}
             </div>
             {{ form_errors(formField) }}
-            {% if formField.vars.help is defined and formField.vars.help %}
-                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ formField.vars.help }}</p>
+            {% if _help %}
+                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ _help }}</p>
             {% endif %}
         </div>
     {% elseif 'lumine_builder' in formField.vars.block_prefixes %}
         {# Same empty-collection caveat as the repeater: flag it rendered so an empty
            builder is not dumped again by form_end()/form_rest(). #}
         {% do formField.setRendered() %}
-        {% set _builderMeta = formField.vars.block_definitions_meta %}
+        {% set _builderMeta = [] %}
+        {% for def in formField.vars.block_definitions_meta %}
+            {% set _builderMeta = _builderMeta|merge([def|merge({label: _translationDomain is same as(false) ? def.label : def.label|trans({}, _translationDomain)})]) %}
+        {% endfor %}
         {% set _blockLabelMap = {} %}
         {% for def in _builderMeta %}
             {% set _blockLabelMap = _blockLabelMap|merge({(def.name): def.label}) %}
@@ -315,8 +320,8 @@
                 </div>
             </div>
             {{ form_errors(formField) }}
-            {% if formField.vars.help is defined and formField.vars.help %}
-                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ formField.vars.help }}</p>
+            {% if _help %}
+                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ _help }}</p>
             {% endif %}
         </div>
     {% elseif 'collection' in formField.vars.block_prefixes %}
@@ -372,8 +377,8 @@
                 {% endif %}
             </div>
             {{ form_errors(formField) }}
-            {% if formField.vars.help is defined and formField.vars.help %}
-                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ formField.vars.help }}</p>
+            {% if _help %}
+                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ _help }}</p>
             {% endif %}
         </div>
     {% elseif formField.vars.attr['data-lumine-autocomplete'] is defined %}
@@ -425,8 +430,8 @@
                 <div data-lumine-autocomplete-target="pills" class="flex flex-wrap gap-1 mt-1.5"></div>
             {% endif %}
             {{ form_errors(formField) }}
-            {% if formField.vars.help is defined and formField.vars.help %}
-                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ formField.vars.help }}</p>
+            {% if _help %}
+                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ _help }}</p>
             {% endif %}
         </div>
         {% if _ic %}
@@ -462,8 +467,8 @@
             </div>
             {% endif %}
             {{ form_errors(formField) }}
-            {% if formField.vars.help is defined and formField.vars.help %}
-                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ formField.vars.help }}</p>
+            {% if _help %}
+                <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ _help }}</p>
             {% endif %}
         </div>
     {% endif %}
