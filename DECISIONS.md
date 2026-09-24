@@ -685,3 +685,24 @@ Consequences :
 - le lien Modifier d'une ligne ne pointe plus jamais vers l'URL `/_components/...` d'un LiveComponent après un re-rendu ;
 - précédent/suivant ignorent volontairement le regroupement et la page : le regroupement ne fait que réordonner les lignes d'une page en PHP, il ne modifie pas la requête ; la page et le regroupement restent en revanche transportés vers les liens de retour à la liste ;
 - une application qui surcharge `@LumineAdmin/components/ResourceList.html.twig` doit désormais passer `:listQuery="this.listUrlQuery"` à `LumineAdmin:Table`, sous peine de liens de ligne sans état.
+
+## DEC-037 - `MoneyField` ne passe pas `input: 'string'` à `MoneyType` tant que le bundle supporte Symfony 6.4 à 7.2
+
+Statut : accepted
+
+Contexte : `docs/fields.md` affirmait que `MoneyField` « Uses `input=string` internally to preserve decimal precision on Doctrine `decimal` columns », ce qui est faux : `MoneyField::getFormOptions()` ne passe que `currency` à `MoneyType`, dont l'option `input` reste à sa valeur par défaut `float` (BKL-350). L'option `input` n'existe (`float`/`integer`) que depuis Symfony 7.1, et la valeur `string` que depuis Symfony 7.3 (`vendor/symfony/form/CHANGELOG.md`), alors que `composer.json` accepte `symfony/form ^6.4|^7.0|^8.0` et que la matrice Dagger teste 6.4 et 7.0 : le bundle ne peut donc pas la passer aujourd'hui.
+
+Alternatives écartées :
+
+- passer systématiquement `input: 'string'` : lève une `UndefinedOptionsException` sur 6.4/7.0, une valeur d'option invalide sur 7.1/7.2, et à partir de 7.3 fait échouer `StringToFloatTransformer::transform()` avec « Expected a numeric string. » sur toute entité dont la propriété est `float` (l'entité `Quote` de l'application de test, par exemple) dès que son formulaire d'édition se rend : rupture de compatibilité ;
+- une méthode d'opt-in `withStringInput()` : une API dont le comportement — fonctionner ou lever une exception — dépendrait de la version de Symfony installée ;
+- un transformateur de modèle propre au bundle : le montant transiterait toujours par un `float` via `MoneyToLocalizedStringTransformer`, sans gain de précision réel.
+
+Decision : `MoneyField` continue de ne passer que `currency` à `MoneyType` ; la documentation (`docs/fields.md`, `website/src/content/docs/fields.md`) décrit ce comportement au lieu de l'ancienne affirmation fausse.
+
+Consequences :
+
+- le montant soumis transite par un `float` arrondi à deux décimales, quelle que soit la version de Symfony installée ;
+- une propriété `string` (colonne Doctrine `decimal`) continue de fonctionner par la conversion implicite `float → string` de PHP, avec la précision d'un `float` (environ 15 chiffres significatifs), pas celle de la colonne ;
+- à reconsidérer quand le plancher de compatibilité du bundle atteindra Symfony 7.3 ;
+- les montants `string` de BKL-351 n'ont pas besoin d'`input: 'string'` pour fonctionner.

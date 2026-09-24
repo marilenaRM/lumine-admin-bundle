@@ -299,13 +299,19 @@ operations. Each operation dispatches a `Before*` event before the write and an
 `enabled: false` suppresses every event regardless of the individual flags, and
 `enabled: true` with `update: false` suppresses only the update pair.
 
-**These events cover the single-record create, edit, delete and replicate
-actions only.** The following write paths do not dispatch them, so a listener
-registered on the events above will not see the records they touch:
+**These events are dispatched by four actions only: create, edit, delete and
+replicate.** Every other write path of the bundle — single-record ones
+included — dispatches none of them, so a listener registered on the events
+above will not see the records they touch:
 
+- drag-and-drop reordering
+- CSV import
+- restoring a soft-deleted record and permanently deleting one (force delete)
 - bulk actions, including `BulkDeleteAction` and `BulkForceDeleteAction`
+- create and edit in the inline modal CRUD dialog
+- modal action (`ModalAction`) submissions
 - the inline create form
-- relation-manager writes on a detail page
+- relation-manager writes (create, edit and delete of related records)
 - anything your own services or the entity manager write outside the admin
 
 Every `Before*` event extends Symfony's `Event`, and the controller checks its
@@ -456,10 +462,13 @@ Three limits are worth knowing before relying on this as an audit trail:
   events, so it records nothing while `events.enabled` is `false`, and it misses
   an individual operation whose per-operation flag is `false`. Keep `events`
   enabled for the operations you intend to audit.
-- **It inherits the coverage gaps of those events.** Because only the
-  single-record actions dispatch them, bulk deletions, inline creates and
-  relation-manager writes leave no audit row. Treat the table as a log of the
-  standard CRUD screens, not as a complete record of every change.
+- **It inherits the coverage gaps of those events.** Because only create, edit,
+  delete and replicate dispatch them, reorders, imports, restores, force
+  deletions, bulk actions, inline modal CRUD and modal-action writes, inline
+  creates and relation-manager writes leave no audit row. A soft delete goes
+  through the same `delete` action and is recorded like any other delete; a
+  restore is not. Treat the table as a log of the standard CRUD screens, not as
+  a complete record of every change.
 
 Each entry is persisted and flushed as it is recorded, and audit rows are written
 through Doctrine's entity manager, so this feature requires `doctrine/orm` even

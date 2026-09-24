@@ -40,7 +40,7 @@ Loaded on-demand via `stimulusFetch: 'lazy'`. The browser downloads the controll
 | `lumine-media-upload` | `FileField` / `ImageField` |
 | `lumine-nav-group` | Collapsible sidebar navigation groups |
 | `lumine-password` | `PasswordField` |
-| `lumine-reactive-form` | Edit forms with computed/reactive fields |
+| `lumine-reactive-form` | Create, edit and inline modal CRUD forms with computed/reactive fields |
 | `lumine-reorder` | Reorderable list items |
 | `lumine-repeater` | `RepeaterField` |
 | `lumine-rich-text` | `RichTextField` |

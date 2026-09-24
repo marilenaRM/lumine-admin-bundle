@@ -122,7 +122,7 @@ Grouping interacts with other features as follows:
 | Sorting | Secondary sort within each group; group direction is independent |
 | Pagination | Flat slice — groups may split across pages |
 | Tabs | Independent — both `tab` and `groupBy` persist in the URL |
-| Column summaries | Footer totals are page-wide, not per-group (per-group summaries are planned) |
+| Column summaries | Not computed per group: the footer shows, as without grouping, each summarized column's current-page value and filtered-query value (see [Column summaries](#column-summaries)) |
 | Export (CSV/XLSX) | Ignored — exports always produce a flat file |
 
 ---
@@ -207,6 +207,50 @@ NumberField::make('securityStock')
 
 ---
 
+### Conditional fields (`->withVisibleWhen()`, `->withDisabledWhen()`, `->withRequiredWhen()`)
+
+Every field accepts `withVisibleWhen(string $watchField, string $op, mixed $value)`, `withDisabledWhen(...)` and `withRequiredWhen(...)`, same signature. Each hides, disables or requires the field depending on the current value of another field on the same form. A second call to the same method replaces the first — only one condition of each kind per field.
+
+```php
+ChoiceField::make('type')
+    ->setChoices(['Product' => 'product', 'Event' => 'event'])
+
+DateField::make('eventDate')
+    ->withVisibleWhen('type', 'eq', 'event')
+    ->withRequiredWhen('type', 'eq', 'event')
+
+BooleanField::make('isFree')
+
+MoneyField::make('price')
+    ->withDisabledWhen('isFree', 'eq', '1')
+```
+
+Operators (`current` is `$watchField`'s current form value, `value` is the third argument):
+
+| Operator | True when | Value |
+|---|---|---|
+| `eq` | `current == value` (loose equality) | any |
+| `neq` | `current != value` (loose inequality) | any |
+| `gt` / `gte` / `lt` / `lte` | `parseFloat(current) > / >= / < / <= parseFloat(value)` — the watched field's value is the left-hand side | numeric |
+| `in` | `current` is one of an array, matched with strict `includes()` | array of strings |
+| `nin` | `current` is none of an array, matched with strict `includes()` | array of strings |
+| `empty` | `current` is falsy or `''` | ignored |
+| `not_empty` | `current` is truthy and not `''` | ignored |
+
+`in`/`nin` compare against the string the browser reads out of the form, so pass string values (`['1', '2']`); an integer list never matches. Any operator string other than the ones above evaluates to `false` — a typo in `$op` hides the field for good, with no validation on either side.
+
+**Where it runs.** The condition is JSON-encoded into the field widget's `data-reactive-visible-when`, `data-reactive-disabled-when` and `data-reactive-required-when` attributes and evaluated only in the browser, by the `lumine-reactive-form` Stimulus controller, on connect and on every `input`/`change` event of the form. That controller is attached to the create page, the edit page and the inline modal CRUD form; relation-manager forms and the inline create form do not carry it, so conditions placed on their fields are ignored. The controller only scans `input`, `select` and `textarea` elements, so a condition on a field that renders as a group of inputs (an expanded `ChoiceField`, a `CollectionField`) is not evaluated.
+
+`$watchField` names another field of the same form. Its current value is read from the browser: a checkbox reads `'1'` when checked and `''` otherwise, a radio group reads the checked value or `''`, anything else reads its `value` string. A watched field absent from the form reads as `''`.
+
+**What the server does.** None of it — it does not hide, disable, require or validate anything. A field hidden or disabled in the browser is still a field the server-side form processes:
+
+- `withVisibleWhen()`: when the condition is not met, the wrapper (`[data-reactive-wrapper]`, or the closest `div`) is hidden **and the input value is cleared**, so submitting a hidden text-like field sends an empty value — including on the edit page's initial render of a stored record.
+- `withDisabledWhen()`: sets the `disabled` property (plus `aria-disabled`). A disabled input is not submitted by the browser, and Symfony's form handling treats the missing field as empty on `handleRequest()` — the stored value is cleared exactly as if the user had emptied it.
+- `withRequiredWhen()`: only toggles the HTML `required` attribute (plus `aria-required`). It enforces nothing server-side; add a Symfony validation constraint on the entity (`Assert\When`, a `Callback`, …) if the rule matters.
+
+These conditions are UI behaviour, not a security boundary — the same caveat as visibility callbacks in the [Public API policy](public-api.md).
+
 ### Computed fields (`->withComputedFrom()`)
 
 A computed field is disabled on the form and its value is calculated from other field values. The browser previews it through a POST request to `/admin/reactive/compute` as the user types. On form submission (create, edit, modal CRUD, relation-manager forms, and inline create), the bundle recomputes the field after submitted values have been mapped to the object and before validation runs, so validation constraints on the computed property see the new value. The result is persisted.
@@ -282,6 +326,10 @@ MoneyField::make('price')
     ->setSortable()
 ```
 
+Renders as `1 299,00 €` (non-breaking thousands separator) when the current locale is `fr`; other locales use their own decimal and thousands separators (see [`LOCALE_SEPARATORS`](../src/Field/MoneyField.php)), overridable with `withLocale()`, `withDecimalSeparator()` and `withThousandsSeparator()`.
+
+`MoneyField` passes only `currency` to Symfony's `MoneyType`; it does not set the `input` option, which stays `float`. The submitted amount therefore reaches the property as a `float` rounded to two decimals: a `float`-typed property receives it as-is, and a `string`-typed property (typically mapped to a Doctrine `decimal` column) receives PHP's string conversion of that float — exact for ordinary amounts, but limited to `float` precision (about 15 significant digits), not the precision of the decimal column. See [DEC-037](../DECISIONS.md) for why the bundle does not pass `input: 'string'`.
+
 ### Column summaries
 
 `NumberField` and `MoneyField` can render aggregates in the table footer:
@@ -297,8 +345,6 @@ MoneyField::make('shippingCost')->summarize('max');
 Supported operations are `sum`, `avg`, `min`, `max` and `count`. Each summarized column displays two independently calculated values: the current page and the complete filtered query. Search, filters and soft-delete visibility therefore affect the filtered total; pagination affects only the page value. Both values use the source field's `renderValue()` method, including the configured currency for `MoneyField`.
 
 All filtered-query summaries are selected in one aggregate query per component render. Page summaries reuse the entities already loaded for the visible table page. Summary rows are UI metadata and are not appended to CSV or XLSX exports; exports continue to contain one row per record.
-
-Renders as `1 299,00 €` (French format, non-breaking thousands separator). Uses `input=string` internally to preserve decimal precision on Doctrine `decimal` columns.
 
 ### PercentField
 

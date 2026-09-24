@@ -226,8 +226,23 @@ abstract class AbstractResource implements LoggerAwareInterface
     }
 
     /**
-     * Returns the names of association fields to copy during replication.
-     * By default no associations are copied (only scalar fields).
+     * Names the inverse-side associations (OneToMany, inverse ManyToMany,
+     * inverse OneToOne) the replicated clone should keep instead of having
+     * them emptied. Owning-side associations (ManyToOne, owning side of
+     * OneToOne/ManyToMany) are always kept, by reference, regardless of this
+     * list.
+     *
+     * An inverse-side OneToOne association MUST be listed here: unlisted, the
+     * controller still empties it by assigning an ArrayCollection, which
+     * throws a TypeError on a property typed as the related class (or
+     * nullable) instead of Collection — an HTTP 500, not a silent no-op.
+     *
+     * Keeping a value here does not duplicate the related record(s): the
+     * clone simply retains what it already holds after PHP's `clone` (and
+     * the entity's own `__clone()`, if any) ran — by default a reference to
+     * the same collection or record as the original. See
+     * docs/actions.md#replicateaction for how to actually duplicate child
+     * records.
      *
      * @return list<string>
      */

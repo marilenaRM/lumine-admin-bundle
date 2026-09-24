@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LumineAdmin\Tests\Functional;
 
 use LumineAdmin\Tests\Application\Entity\Order;
+use LumineAdmin\Tests\Application\Entity\OrderItem;
 use LumineAdmin\Tests\Application\Entity\OrderStatus;
 use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -123,6 +124,49 @@ final class AdminControllerReplicateTest extends WebTestCase
         $this->client->request('GET', '/admin/order/' . $order->getId() . '/edit');
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('form[action*="/replicate"]');
+    }
+
+    /**
+     * Characterization test: pins the documented behaviour of
+     * `configureReplicateFields()` (docs/actions.md#replicateaction). It
+     * passes on origin/main — it proves, rather than fixes, that listing an
+     * inverse-side association there keeps the clone's collection (here, the
+     * ORIGINAL's own `items`) without duplicating the underlying records or
+     * re-pointing their owning side at the clone.
+     */
+    public function testReplicateKeepsOwningSideAssociationsButDuplicatesNoListedChildRecord(): void
+    {
+        $user = $this->createAdminUser();
+        $order = $this->createOrder($user);
+        $product = $this->createProduct();
+
+        $item1 = (new OrderItem())->setOrder($order)->setProduct($product)->setQuantity(1)->setUnitPrice('9.99');
+        $item2 = (new OrderItem())->setOrder($order)->setProduct($product)->setQuantity(2)->setUnitPrice('19.99');
+        $this->em->persist($item1);
+        $this->em->persist($item2);
+        $this->em->flush();
+
+        $id = $order->getId();
+        $this->client->loginUser($user);
+
+        $crawler = $this->client->request('GET', '/admin/order/' . $id . '/edit');
+        $this->assertResponseIsSuccessful();
+        $token = $crawler->filter('form[action*="/replicate"] input[name="_token"]')->attr('value');
+        $this->assertNotEmpty($token);
+
+        $this->client->request('POST', '/admin/order/' . $id . '/replicate', ['_token' => $token]);
+
+        $this->em->clear();
+
+        $orders = $this->em->getRepository(Order::class)->findAll();
+        $this->assertCount(2, $orders);
+
+        $clone = array_values(array_filter($orders, fn (Order $o) => $o->getId() !== $id))[0];
+        $this->assertSame($order->getCustomer()->getId(), $clone->getCustomer()->getId());
+
+        $itemRepository = $this->em->getRepository(OrderItem::class);
+        $this->assertCount(0, $itemRepository->findBy(['order' => $clone->getId()]));
+        $this->assertCount(2, $itemRepository->findBy(['order' => $id]));
     }
 
     // --- Helpers ---
