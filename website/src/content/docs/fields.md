@@ -62,7 +62,11 @@ A computed field renders disabled in the form; the browser previews its calculat
 
 ```php
 MoneyField::make('totalAmount')
-    ->withComputedFrom(['quantity', 'unitPrice'], fn (array $v): float => (float) ($v['quantity'] ?? 0) * (float) ($v['unitPrice'] ?? 0))
+    ->withComputedFrom(['quantity', 'unitPrice'], function (array $v): string {
+        $amount = (float) ($v['quantity'] ?? 0) * (float) ($v['unitPrice'] ?? 0);
+
+        return number_format($amount, 2, '.', '');
+    })
 ```
 
 A watched field not on the form contributes its stored value. A computed field removed by `hideOnForm()` or a denied `setPermission()` is neither previewed nor written. Single pass: a computed field reading another computed field sees its pre-submit value.
