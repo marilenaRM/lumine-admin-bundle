@@ -397,6 +397,7 @@ employee.field.first_name: 'First name'
 employee.field.last_name: 'Last name'
 employee.field.department: Department
 employee.field.hire_date: 'Hire date'
+employee.field.is_active_help: 'Deactivating an employee revokes their portal access.'
 
 # Leave Request
 leave_request.action.approve: Approve
