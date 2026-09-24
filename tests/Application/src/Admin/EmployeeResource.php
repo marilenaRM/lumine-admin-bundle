@@ -84,7 +84,8 @@ final class EmployeeResource extends AbstractResource
                         ->summarize('sum')
                         ->setPermission('ROLE_HR'),
                     BooleanField::make('isActive')
-                        ->withSwitch(),
+                        ->withSwitch()
+                        ->withHelp('employee.field.is_active_help'),
                 ]),
         ]);
     }

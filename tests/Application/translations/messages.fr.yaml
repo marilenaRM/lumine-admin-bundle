@@ -398,6 +398,7 @@ employee.field.first_name: Prénom
 employee.field.last_name: Nom
 employee.field.department: Département
 employee.field.hire_date: "Date d'embauche"
+employee.field.is_active_help: "Désactiver un employé révoque son accès au portail."
 
 # Leave Request
 leave_request.action.approve: Approuver

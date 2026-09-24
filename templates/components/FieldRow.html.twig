@@ -25,8 +25,13 @@
                 <span aria-hidden="true"
                       class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow ring-0 transition-transform [[aria-checked=true]_&]:translate-x-5 [[aria-checked=true]_&]:rtl:-translate-x-5 [[aria-checked=false]_&]:translate-x-0 {{ _switchChecked ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0' }}"></span>
             </div>
-            {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-ink-700 dark:text-ink-300 cursor-pointer'}}) }}
-            {{ form_errors(formField) }}
+            <div>
+                {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-ink-700 dark:text-ink-300 cursor-pointer'}}) }}
+                {{ form_errors(formField) }}
+                {% if _help %}
+                    <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ _help }}</p>
+                {% endif %}
+            </div>
         </div>
     {% elseif 'checkbox' in formField.vars.block_prefixes %}
         <div data-reactive-wrapper {{ attributes.defaults({class: 'flex items-start gap-3'}) }}>
