@@ -55,7 +55,7 @@ trait GroupableFieldTrait
             $value === null => '',
             $value instanceof \DateTimeInterface => $value->format('d/m/Y'),
             $value instanceof \BackedEnum => EnumCaseLabel::resolve($value, translator: null, fallback: (string) $value->value),
-            $value instanceof \UnitEnum => $value->name,
+            $value instanceof \UnitEnum => EnumCaseLabel::resolve($value, translator: null, fallback: $value->name),
             $value instanceof \Stringable => (string) $value,
             is_scalar($value) => (string) $value,
             default => '',

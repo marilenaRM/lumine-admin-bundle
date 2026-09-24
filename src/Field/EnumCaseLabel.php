@@ -10,8 +10,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * @internal
  *
- * Each caller passes its own fallback: the case value for field values and group headers,
- * the case name for filter options (DEC-032).
+ * Each caller passes its own fallback: the case value for field values and backed-enum
+ * group headers, the case name for pure-enum group headers and for filter options (DEC-032).
  */
 final class EnumCaseLabel
 {
