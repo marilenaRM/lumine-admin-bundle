@@ -1,6 +1,7 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
 import { markHydrated, clearHydrated } from '../hydration.js';
+import { trackTurboVisit } from '../submit_blocking.js';
 
 const IDENTIFIER = 'lumine-reactive-form';
 
@@ -15,12 +16,19 @@ export default class extends Controller {
     #debounceTimer = null;
     #hydrationPending = false;
     #computedScheduled = false;
-    #onBeforeCache = () => clearHydrated(this.element, IDENTIFIER);
+    #turboVisit = trackTurboVisit();
+
+    // See trackTurboVisit() (BKL-333) for why this only retracts during a Turbo visit.
+    #onBeforeCache = () => {
+        if (this.#turboVisit.isPending()) clearHydrated(this.element, IDENTIFIER);
+    };
 
     connect() {
         this.#onFormInput = (e) => this.#handleInput(e);
         this.element.addEventListener('input',  this.#onFormInput);
         this.element.addEventListener('change', this.#onFormInput);
+        document.addEventListener('turbo:visit', this.#turboVisit.onVisit);
+        document.addEventListener('turbo:load', this.#turboVisit.onLoad);
         document.addEventListener('turbo:before-cache', this.#onBeforeCache);
 
         // This controller writes into form values as it evaluates — it blanks fields their
@@ -40,6 +48,8 @@ export default class extends Controller {
     disconnect() {
         this.element.removeEventListener('input',  this.#onFormInput);
         this.element.removeEventListener('change', this.#onFormInput);
+        document.removeEventListener('turbo:visit', this.#turboVisit.onVisit);
+        document.removeEventListener('turbo:load', this.#turboVisit.onLoad);
         document.removeEventListener('turbo:before-cache', this.#onBeforeCache);
         this.#onFormInput = null;
         clearTimeout(this.#debounceTimer);

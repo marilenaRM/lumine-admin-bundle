@@ -290,4 +290,56 @@ describe('lumine_reactive_form_controller', () => {
         document.body.innerHTML = '';
         vi.useRealTimers();
     });
+
+    describe('turbo:before-cache guard (BKL-346)', () => {
+        it('keeps the hydration marker when turbo:before-cache fires without a Turbo visit', async () => {
+            const { form, flush, teardown } = mountReactiveForm(`
+                <input name="article[title]" value="Hello" />
+            `);
+            await flush();
+
+            expect(form.hasAttribute('data-lumine-reactive-form-hydrated')).toBe(true);
+
+            document.dispatchEvent(new Event('turbo:before-cache'));
+
+            expect(form.hasAttribute('data-lumine-reactive-form-hydrated')).toBe(true);
+
+            teardown();
+        });
+
+        it('clears the hydration marker when turbo:before-cache fires during a Turbo visit', async () => {
+            const { form, flush, teardown } = mountReactiveForm(`
+                <input name="article[title]" value="Hello" />
+            `);
+            await flush();
+
+            expect(form.hasAttribute('data-lumine-reactive-form-hydrated')).toBe(true);
+
+            document.dispatchEvent(new Event('turbo:visit'));
+            document.dispatchEvent(new Event('turbo:before-cache'));
+
+            expect(form.hasAttribute('data-lumine-reactive-form-hydrated')).toBe(false);
+
+            teardown();
+        });
+
+        it('keeps the hydration marker on turbo:before-cache once the Turbo visit has loaded', async () => {
+            const { form, flush, teardown } = mountReactiveForm(`
+                <input name="article[title]" value="Hello" />
+            `);
+            await flush();
+
+            expect(form.hasAttribute('data-lumine-reactive-form-hydrated')).toBe(true);
+
+            // A Turbo visit that ended without replacing this form and without caching
+            // the page (a page refresh, the visit that follows a redirect), then a step change.
+            document.dispatchEvent(new Event('turbo:visit'));
+            document.dispatchEvent(new Event('turbo:load'));
+            document.dispatchEvent(new Event('turbo:before-cache'));
+
+            expect(form.hasAttribute('data-lumine-reactive-form-hydrated')).toBe(true);
+
+            teardown();
+        });
+    });
 });

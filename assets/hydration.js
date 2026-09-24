@@ -71,7 +71,8 @@ export function markHydrated(element, identifier) {
 }
 
 /**
- * Withdraw the announcement — on `disconnect()`, and before Turbo caches the page.
+ * Withdraw the announcement — on `disconnect()`, and before Turbo caches the page, but
+ * only while a Turbo visit is actually under way (BKL-346).
  *
  * Turbo clones the body before Stimulus disconnects, so a marker left standing at that
  * instant comes back on a back navigation and claims a hydration that has not happened
