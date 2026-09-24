@@ -44,17 +44,27 @@ final class NavigationResolver
     /**
      * Resolves DashboardFilter options into plain arrays for Twig rendering.
      * BackedEnum class-strings are expanded to [value => label] maps.
+     * A pure (non-backed) enum is rejected: its cases have no value to put in
+     * the dashboard's query string.
      *
      * @param DashboardFilter[] $filterDefinitions
      * @return array<string, array<string, string>>
+     *
+     * @throws \InvalidArgumentException if a filter's options is a pure enum class-string
      */
     public function resolveFilterOptions(array $filterDefinitions): array
     {
         $resolved = [];
         foreach ($filterDefinitions as $filter) {
             $options = $filter->getOptions();
-            if (is_string($options) && enum_exists($options)) {
-                /** @var class-string<\BackedEnum> $options */
+            if (is_string($options) && enum_exists($options) && !is_a($options, \BackedEnum::class, true)) {
+                throw new \InvalidArgumentException(sprintf(
+                    'DashboardFilter "%s" options is the pure enum "%s", which has no value to put in the dashboard\'s query string. Use a backed enum instead, or pass an array of options.',
+                    $filter->getName(),
+                    $options,
+                ));
+            }
+            if (is_string($options) && is_a($options, \BackedEnum::class, true)) {
                 $map = [];
                 foreach ($options::cases() as $case) {
                     $map[$case->value] = EnumCaseLabel::resolve($case, $this->translator, fallback: $case->name);
