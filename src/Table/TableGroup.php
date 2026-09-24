@@ -38,4 +38,9 @@ final class TableGroup
 
         return ucfirst(implode(' ', array_filter((array) $words)));
     }
+
+    public function hasLabelOverride(): bool
+    {
+        return $this->label !== null;
+    }
 }

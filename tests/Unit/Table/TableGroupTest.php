@@ -50,4 +50,23 @@ final class TableGroupTest extends TestCase
         self::assertInstanceOf(TableGroup::class, $group);
         self::assertSame('Order Status', $group->getLabel());
     }
+
+    public function testHasLabelOverrideIsFalseForBareEntry(): void
+    {
+        self::assertFalse(TableGroup::make('createdAt')->hasLabelOverride());
+    }
+
+    public function testHasLabelOverrideIsTrueAfterWithLabel(): void
+    {
+        $group = TableGroup::make('createdAt');
+        $withLabel = $group->withLabel('Custom');
+
+        self::assertTrue($withLabel->hasLabelOverride());
+        self::assertFalse($group->hasLabelOverride());
+    }
+
+    public function testGetLabelStillHumanizesFieldNameWhenNoOverride(): void
+    {
+        self::assertSame('Created At', TableGroup::make('createdAt')->getLabel());
+    }
 }

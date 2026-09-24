@@ -76,6 +76,10 @@ services:
         autowire: true
         autoconfigure: true
 
+    LumineAdmin\Tests\Fixtures\Admin\Grouping\BareTableGroupArticleResource:
+        autowire: true
+        autoconfigure: true
+
     LumineAdmin\Tests\Fixtures\Admin\FormOptions\:
         resource: '../../Fixtures/Admin/FormOptions/'
         autowire: true

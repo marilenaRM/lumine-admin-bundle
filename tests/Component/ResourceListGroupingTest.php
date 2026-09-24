@@ -192,6 +192,27 @@ final class ResourceListGroupingTest extends KernelTestCase
         $this->assertSame('Grouped by: Order date', trim($announcement->text()));
     }
 
+    public function testGroupSelectorShowsFieldLabelForTableGroupEntryWithoutLabel(): void
+    {
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article-grouping-bare'],
+        )->actingAs($this->createAdminUser('GroupingTest Admin', 'grouping-test-admin@test.com'));
+
+        // publishedAt's configureTableGroups() entry has no withLabel(): on the unfixed code
+        // the selector shows the humanized field name 'Published At' instead of the field's own
+        // translated label.
+        $select = $component->render()->crawler()->filter('#group-by-select-article-grouping-bare');
+        $this->assertCount(1, $select);
+        $this->assertSame('Publication date', trim($select->filter('option[value="publishedAt"]')->text()));
+
+        $component->set('groupBy', 'publishedAt');
+        $announcement = $component->render()->crawler()->filter('div.sr-only[aria-live="polite"]');
+
+        $this->assertCount(1, $announcement);
+        $this->assertSame('Grouped by: Publication date', trim($announcement->text()));
+    }
+
     private function createArticle(string $title, ArticleStatus $status): Article
     {
         $article = (new Article())->setTitle($title)->setStatus($status);

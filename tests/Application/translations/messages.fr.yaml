@@ -109,6 +109,7 @@ article.field.key_points: Points clés
 article.field.cover_image: Image de couverture
 article.field.status: Statut
 article.field.published_at: Publié le
+article.field.publication_date: Date de publication
 article.field.featured: À la une
 article.field.priority: Priorité
 article.field.channels: Canaux
