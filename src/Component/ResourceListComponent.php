@@ -43,6 +43,7 @@ use LumineAdmin\Registry\ResourceRegistry;
 use LumineAdmin\Resource\AbstractResource;
 use LumineAdmin\TableTab\TableTabCollection;
 use LumineAdmin\Resource\ResourceListState;
+use LumineAdmin\Resource\ResourceListUrlState;
 use LumineAdmin\Security\AdminAuthorizationSubject;
 use LumineAdmin\Security\AdminPermission;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -197,6 +198,22 @@ final class ResourceListComponent
     public function getResource(): AbstractResource
     {
         return $this->registry->getBySlug($this->resourceSlug);
+    }
+
+    /** @return array<string, mixed> */
+    public function getListUrlQuery(): array
+    {
+        return ResourceListUrlState::fromQuery([
+            'q' => $this->q,
+            'sort' => $this->sort,
+            'dir' => $this->dir,
+            'page' => $this->page,
+            'filters' => $this->filters,
+            'showDeleted' => $this->showDeleted,
+            'tab' => $this->tab,
+            'groupBy' => $this->groupBy,
+            'groupDir' => $this->groupDir,
+        ], $this->getResource(), $this->security)->toQuery();
     }
 
     public function getTableTabs(): TableTabCollection

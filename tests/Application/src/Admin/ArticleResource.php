@@ -130,6 +130,7 @@ final class ArticleResource extends AbstractResource
                     EnumField::forEnum('status', ArticleStatus::class)
                         ->setLabel('article.field.status')
                         ->setSortable()
+                        ->groupable()
                         ->colors([
                             'draft'     => 'gray',
                             'published' => 'green',

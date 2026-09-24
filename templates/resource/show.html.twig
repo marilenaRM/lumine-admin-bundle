@@ -9,11 +9,12 @@
 {% endblock %}
 
 {% block breadcrumb %}
+    {% set listQuery = listQuery|default({}) %}
     <a href="{{ path('admin_dashboard') }}" class="hover:text-ink-700 dark:hover:text-ink-200">{{ admin.title }}</a>
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
     </svg>
-    <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}" class="hover:text-ink-700 dark:hover:text-ink-200">
+    <a href="{{ path('admin_resource_list', listQuery|merge({resourceSlug: resource.slug})) }}" class="hover:text-ink-700 dark:hover:text-ink-200">
         {{ resource.label|trans }}
     </a>
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -23,9 +24,10 @@
 {% endblock %}
 
 {% block content %}
+    {% set listQuery = listQuery|default({}) %}
     <div class="mb-6 flex items-center justify-between gap-4">
         <div class="flex items-center gap-4">
-            <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}"
+            <a href="{{ path('admin_resource_list', listQuery|merge({resourceSlug: resource.slug})) }}"
                class="inline-flex items-center gap-1.5 text-sm text-ink-500 dark:text-ink-400 hover:text-ink-700 dark:hover:text-ink-200 transition">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
@@ -52,7 +54,7 @@
             {% if prevId is not null or nextId is not null %}
                 <div class="inline-flex items-center rounded-lg border border-ink-200 dark:border-ink-700 overflow-hidden">
                     {% if prevId is not null %}
-                        <a href="{{ path('admin_resource_show', {resourceSlug: resource.slug, id: prevId}|merge(app.request.query.all)) }}"
+                        <a href="{{ path('admin_resource_show', listQuery|merge({resourceSlug: resource.slug, id: prevId})) }}"
                            class="inline-flex items-center gap-1 px-2 py-2 text-sm text-ink-600 dark:text-ink-400 hover:bg-ink-50 dark:hover:bg-ink-700 transition"
                            aria-label="{{ 'action.prev'|trans({}, 'LumineAdminBundle') }}">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -68,7 +70,7 @@
                     {% endif %}
                     <span class="w-px h-5 bg-ink-200 dark:bg-ink-700"></span>
                     {% if nextId is not null %}
-                        <a href="{{ path('admin_resource_show', {resourceSlug: resource.slug, id: nextId}|merge(app.request.query.all)) }}"
+                        <a href="{{ path('admin_resource_show', listQuery|merge({resourceSlug: resource.slug, id: nextId})) }}"
                            class="inline-flex items-center gap-1 px-2 py-2 text-sm text-ink-600 dark:text-ink-400 hover:bg-ink-50 dark:hover:bg-ink-700 transition"
                            aria-label="{{ 'action.next'|trans({}, 'LumineAdminBundle') }}">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -129,7 +131,7 @@
             {% endif %}
             {% if pageActions.has('edit') and canEdit %}
                 {% set editAction = pageActions.get('edit') %}
-                <a href="{{ path('admin_resource_edit', {resourceSlug: resource.slug, id: entityId, _redirect: app.request.requestUri}) }}"
+                <a href="{{ path('admin_resource_edit', listQuery|merge({resourceSlug: resource.slug, id: entityId, _redirect: app.request.requestUri})) }}"
                    {% if editAction.shortcut is not null %}
                    data-lumine-shortcuts-target="trigger"
                    data-lumine-shortcuts-key="{{ editAction.shortcut }}"

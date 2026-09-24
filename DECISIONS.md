@@ -660,3 +660,28 @@ Consequences :
 - `displayStateUsing()` ne change que le texte affiché : `resolveState()`, la décision `empty`/placeholder et les couleurs/icônes restent calculés sur l'état avant ce hook ;
 - sans traducteur (un `InfolistRenderer` construit à la main), la traduction est simplement sautée : l'enum suit alors les branches non-traducteur d'`EnumCaseLabel::resolve()` (`label()`, puis la valeur ou le nom) ;
 - `InfolistRenderer` devient le cinquième appelant d'`EnumCaseLabel::resolve()`, ce qui amend la liste des appelants de DEC-032 et prolonge les points de rendu listés par DEC-027 et `docs/fields.md`.
+
+## DEC-036 - Les liens de ligne transportent l'état de liste via un value object interne `ResourceListUrlState`
+
+Statut : accepted
+
+Contexte : DEC-034 laissait ouverte la dernière conséquence : « la navigation précédent/suivant ignore toujours un tri choisi sur la liste, car les liens de ligne ne transportent aucun état de liste » (BKL-354). Les liens de ligne (clic sur la ligne, Voir, Modifier) ne portaient aucun paramètre de requête, si bien que la page de détail et la page d'édition retombaient sur l'ordre et le sous-ensemble par défaut de la resource, et « retour à la liste » perdait le tri, les filtres, la recherche, l'onglet et la page. De plus, `app.request.query.all()` était fusionné tel quel dans les liens précédent/suivant : un paramètre `id` dans l'URL pouvait donc rediriger vers un autre enregistrement, et le lien Modifier de chaque ligne construisait son `_redirect` à partir de `app.request.requestUri`, qui pointe vers l'URL interne `/_components/...` après un re-rendu LiveComponent.
+
+Alternatives écartées :
+
+- ne transporter que le tri : n'aurait pas couvert les filtres, l'onglet et la suppression logicielle, pourtant nécessaires pour que précédent/suivant restent sur le même sous-ensemble que la liste ;
+- stocker l'état de liste en session : état caché et partagé entre onglets du navigateur, alors que l'URL suffit et reste partageable ;
+- une nouvelle méthode sur `AbstractResource` pour construire ces critères : nouvelle API sur un point d'extension stable, donc un risque de rupture BC (un paramètre ajouté, même avec valeur par défaut, est une erreur fatale PHP pour une sous-classe qui la redéfinit) ;
+- étendre le value object stable `ResourceListState` (documenté comme API publique) : son contrat ne concerne que les callbacks de widgets, pas la construction d'URL ni le filtrage de critères ;
+- un assistant privé dupliqué dans `ResourceListComponent` et `AdminController` : la règle de validation (quel tri, quel onglet, quels filtres sont légitimes) aurait vécu deux fois.
+
+Decision : un nouveau value object `@internal` `LumineAdmin\Resource\ResourceListUrlState` (readonly, constructeur entièrement à valeurs par défaut, donc autowirable) lit un tableau de requête brut et le borne : `q`, `sort`, `dir`, `page`, `filters`, `showDeleted`, `tab`, `groupBy`, `groupDir`, et rien d'autre. `sort` n'est conservé que s'il est le champ de réordonnancement d'une resource `reorderable()` ou un champ déclaré dans `configureFields()`, triable et non masqué (un chemin de relation non déclaré comme `customer.name` est rejeté) ; `tab` seulement s'il est déclaré dans `configureTableTabs()` ; `groupBy` seulement s'il désigne un champ `GroupableFieldInterface` et `isGroupable()` ; `filters` ne garde que les clés des filtres déclarés dont la valeur extraite n'est pas vide. `toCriteria()` produit le tableau attendu par `AbstractResource::buildFilteredQueryBuilder()` ; `toQuery()` produit l'URL courte (uniquement les valeurs non par défaut), sans jamais émettre `id`, `resourceSlug` ni `_redirect`. `ResourceListComponent::getListUrlQuery()` l'expose au template `Table.html.twig` via un nouveau prop `listQuery`, à partir des props du composant (jamais de la Request), pour rester correct au premier rendu comme après un re-rendu Live. `AdminController::show()` et `edit()` construisent l'état une fois par requête et le passent à `findAdjacentRecords()` (dont la signature passe de `Request` à `ResourceListUrlState`) et aux templates ; les templates `show.html.twig`/`edit.html.twig` l'utilisent pour le fil d'Ariane, la flèche retour, précédent/suivant et le lien Annuler de l'édition, à la place d'`app.request.query.all()`.
+
+Consequences :
+
+- ceci complète la dernière conséquence ouverte de DEC-034 (« la navigation précédent/suivant ignore toujours un tri choisi sur la liste ») ; DEC-034 n'est pas modifié ;
+- précédent/suivant et retour à la liste suivent désormais la recherche, le tri, les filtres, la suppression logicielle et l'onglet choisis sur la liste ;
+- un paramètre de requête `id` ne peut plus détourner précédent/suivant vers un autre enregistrement, et un paramètre inconnu n'est plus jamais propagé (changement de comportement corrigeant un defaut latent, `CHANGELOG.md`) ;
+- le lien Modifier d'une ligne ne pointe plus jamais vers l'URL `/_components/...` d'un LiveComponent après un re-rendu ;
+- précédent/suivant ignorent volontairement le regroupement et la page : le regroupement ne fait que réordonner les lignes d'une page en PHP, il ne modifie pas la requête ; la page et le regroupement restent en revanche transportés vers les liens de retour à la liste ;
+- une application qui surcharge `@LumineAdmin/components/ResourceList.html.twig` doit désormais passer `:listQuery="this.listUrlQuery"` à `LumineAdmin:Table`, sous peine de liens de ligne sans état.
