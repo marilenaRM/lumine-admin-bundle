@@ -226,6 +226,30 @@ describe('lumine_bulk_controller', () => {
         document.body.innerHTML = '';
     });
 
+    it('a reconnected bar target reflects the current selection instead of resetting hidden', async () => {
+        const { div, bar, count, checkboxes, teardown } = await mountBulk();
+
+        checkboxes[0].checked = true;
+        checkboxes[0].dispatchEvent(new Event('change', { bubbles: true }));
+        await new Promise((r) => setTimeout(r, 0));
+
+        expect(bar.hidden).toBe(false);
+        expect(count.textContent).toBe('1');
+
+        // Simulate a LiveComponent morph swapping the wrapper's id: the bar element
+        // is replaced (disconnected, then a fresh hidden one reconnected), while the
+        // controller and its selection state (on the root element) survive.
+        const freshBar = document.createElement('div');
+        freshBar.setAttribute('data-lumine-bulk-target', 'bar');
+        freshBar.hidden = true;
+        bar.replaceWith(freshBar);
+        await new Promise((r) => setTimeout(r, 0));
+
+        expect(freshBar.hidden).toBe(false);
+
+        teardown();
+    });
+
     it('submit populates hidden ids[] inputs', async () => {
         const { checkboxes, div, teardown } = await mountBulk({ items: [{ value: '10' }, { value: '20' }] });
 

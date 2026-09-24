@@ -49,6 +49,7 @@ A nullable `deletedAt` property is also detected automatically via reflection. T
 | Soft delete | The DELETE action sets `deletedAt` instead of calling `em->remove()` |
 | Restore | A **Restore** button replaces the Delete button for deleted rows |
 | Bulk delete | `BulkDeleteAction` respects soft delete — sets `deletedAt` instead of removing |
+| Bulk force delete | `BulkForceDeleteAction` is offered only while deleted records are shown, and purges only soft-deleted records |
 
 ---
 

@@ -36,10 +36,13 @@ final class BulkForceDeleteAction implements BulkActionInterface
         if (!$resource->isSoftDeletable()) {
             throw new \LogicException('ForceDelete requires a soft-deletable resource.');
         }
-        $class = $resource->getEntityClass();
+        // Resolve through the resource, like the controller's filter, instead of a
+        // primary-key findOne(): a resource with a custom getEntityIdentifier() (e.g.
+        // `code`) would otherwise let the checkbox value for a trashed record collide
+        // with the PK of an unrelated live one.
         foreach ($ids as $id) {
-            $entity = $dataProvider->findOne($class, $id);
-            if ($entity === null) {
+            $entity = $resource->findDataItem($id);
+            if ($entity === null || !$resource->isEntityDeleted($entity)) {
                 continue;
             }
             $dataProvider->remove($entity);

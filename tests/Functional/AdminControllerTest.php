@@ -3904,6 +3904,51 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(403);
     }
 
+    public function testBulkForceDeleteSkipsRecordsNotInTrash(): void
+    {
+        $live = $this->createArticle('Bulk Force Delete Live');
+        $deleted = $this->createArticle('Bulk Force Delete Trashed');
+        $deleted->setDeletedAt(new \DateTimeImmutable('-1 day'));
+        $this->em->flush();
+        $liveId = $live->getId();
+        $deletedId = $deleted->getId();
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article?showDeleted=1');
+        $this->assertResponseIsSuccessful();
+
+        $token = $crawler->filter('form[action*="/bulk/bulk_force_delete"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/article/bulk/bulk_force_delete', [
+            '_token' => $token,
+            'ids' => [(string) $liveId, (string) $deletedId],
+        ]);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $stillLive = $this->em->getRepository(Article::class)->find($liveId);
+        $this->assertNotNull($stillLive);
+        $this->assertNull($stillLive->getDeletedAt());
+        $this->assertNull($this->em->getRepository(Article::class)->find($deletedId));
+    }
+
+    public function testBulkForceDeleteIsOfferedOnlyWhenShowingDeleted(): void
+    {
+        $this->createArticle('Bulk Force Delete Visibility');
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', '/admin/article');
+        $this->assertResponseIsSuccessful();
+        $this->assertCount(0, $crawler->filter('form[action*="/bulk/bulk_force_delete"]'));
+        $this->assertCount(1, $crawler->filter('form[action*="/bulk/bulk_delete"]'));
+
+        $crawler = $this->client->request('GET', '/admin/article?showDeleted=1');
+        $this->assertResponseIsSuccessful();
+        $this->assertCount(1, $crawler->filter('form[action*="/bulk/bulk_force_delete"]'));
+    }
+
     // --- Prev/next navigation (BKL-160) ---
 
     public function testShowPrevNextNavigation(): void

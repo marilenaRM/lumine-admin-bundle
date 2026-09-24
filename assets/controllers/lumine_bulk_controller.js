@@ -70,6 +70,10 @@ export default class extends Controller {
         this.#update();
     }
 
+    barTargetConnected() {
+        this.#update();
+    }
+
     #update() {
         const count = this.#selected.size;
         const total = this.#checkboxCount;

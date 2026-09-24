@@ -12,6 +12,7 @@ use LumineAdmin\Action\ActionCollection;
 use LumineAdmin\Action\ActionGroupCollection;
 use LumineAdmin\Action\ActionPlacement;
 use LumineAdmin\Action\BulkActionCollection;
+use LumineAdmin\Action\BulkForceDeleteAction;
 use LumineAdmin\Action\ConditionalActionInterface;
 use LumineAdmin\Action\PlaceableActionInterface;
 use LumineAdmin\Action\RowAction;
@@ -448,7 +449,9 @@ final class ResourceListComponent
     {
         return BulkActionCollection::make(array_values(array_filter(
             $this->getResource()->configureBulkActions()->all(),
-            fn ($action): bool => $this->isActionVisible($action, []) && $this->isRoleGranted($action->getRequiredRole()),
+            fn ($action): bool => $this->isActionVisible($action, [])
+                && $this->isRoleGranted($action->getRequiredRole())
+                && (!$action instanceof BulkForceDeleteAction || $this->showDeleted),
         )));
     }
 

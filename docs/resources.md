@@ -765,6 +765,7 @@ Soft-deletable resources:
 - exclude deleted records from list, export and global search unless list criteria request deleted records;
 - soft-delete records by setting `deletedAt`;
 - expose restore behavior through the generated restore route when delete is configured;
+- offer bulk force delete (`BulkForceDeleteAction`) only while deleted records are shown, and purge only soft-deleted records from the selection;
 - can override `softDelete()`, `restore()` or the detection methods only if the default convention is not enough.
 
 Prefer implementing `SoftDeletableInterface` for a stable public contract. The `deletedAt` property convention is supported as a fallback; when using it, the property **must** be typed `?\DateTimeImmutable` or `?\DateTimeInterface`.
