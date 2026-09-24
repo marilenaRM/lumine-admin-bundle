@@ -360,7 +360,7 @@ Field-level permissions apply independently of resource- and record-level author
 
 A field removed from the form by `setPermission()` keeps its default value. Symfony Validator constraints on the entity property still evaluate that default. If those constraints reject it, the form redisplays with a validation error and **no visible field can correct it** — a deadlock, not a permission denial.
 
-Under `kernel.debug`, `FieldPermissionValidationGuard` detects this contradiction during form building and throws `LumineAdmin\Field\FieldPermissionValidationConflictException` when building the form in `AdminController::buildEntityForm()`. The exception names the field, entity class, property, violation messages and three remedies:
+Under `kernel.debug`, `FieldPermissionValidationGuard` detects this contradiction during form building and throws `LumineAdmin\Field\FieldPermissionValidationConflictException` when building the form in `AdminController::buildEntityForm()` or in the inline-create form (`InlineCreateController`). The exception names the field, entity class, property, violation messages and three remedies:
 
 1. Give the property a default value that satisfies its own constraints
 2. Scope the constraint to a custom validation group excluded by `AbstractResource::configureFormOptions()`
@@ -371,7 +371,7 @@ Production behavior is unchanged: the guard is a no-op when `kernel.debug` is fa
 **Known limits:**
 
 - Constraints declared only within a custom validation group are not detected when the form does not activate that group.
-- The guard covers only forms built through `AdminController::buildEntityForm()`. `InlineCreateController` builds its form by another route: it applies `AbstractResource::configureFormOptions('modal_create')` but does not run the guard. `ReactiveFormController` builds no form.
+- The guard covers the forms built by `AdminController::buildEntityForm()` and the inline-create form, which it evaluates with the options of `AbstractResource::configureFormOptions('modal_create')`. `ReactiveFormController` builds no form.
 
 ## Security Expressions
 
