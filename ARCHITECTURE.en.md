@@ -494,36 +494,39 @@ AdminController::new()
 
 `AdminRouteLoader` is a Symfony `routing.route_loader`. It runs once at cache warm-up and generates the following routes from the `lumine_admin.route_prefix` parameter (default `/admin`):
 
-| Route name | Pattern | Controller method |
-|---|---|---|
-| `admin_dashboard` | `/admin` | `AdminController::dashboard` |
-| `admin_dashboard_slug` | `/admin/dashboard/{slug}` | `AdminController::dashboard` |
-| `admin_page` | `/admin/page/{pageRouteName}` | `AdminController::page` |
-| `admin_resource_list` | `/admin/{resourceSlug}` | `AdminController::list` |
-| `admin_resource_new` | `/admin/{resourceSlug}/new` | `AdminController::new` |
-| `admin_resource_show` | `/admin/{resourceSlug}/{id}` | `AdminController::show` |
-| `admin_resource_edit` | `/admin/{resourceSlug}/{id}/edit` | `AdminController::edit` |
-| `admin_resource_delete` | `/admin/{resourceSlug}/{id}/delete` | `AdminController::delete` |
-| `admin_resource_restore` | `/admin/{resourceSlug}/{id}/restore` | `AdminController::restore` |
-| `admin_resource_force_delete` | `/admin/{resourceSlug}/{id}/force-delete` | `AdminController::forceDelete` |
-| `admin_resource_replicate` | `/admin/{resourceSlug}/{id}/replicate` | `AdminController::replicate` |
-| `admin_resource_reorder` | `/admin/{resourceSlug}/reorder` | `AdminController::reorder` |
-| `admin_resource_export` | `/admin/{resourceSlug}/export` | `AdminController::export` |
-| `admin_resource_import` | `/admin/{resourceSlug}/import` | `AdminController::import` |
-| `admin_resource_bulk` | `/admin/{resourceSlug}/bulk/{action}` | `AdminController::bulkAction` |
-| `admin_resource_relation_list` | `/admin/{resourceSlug}/{id}/relation/{relationship}` | `AdminController::relationList` |
-| `admin_resource_relation_new` | `…/relation/{relationship}/new` | `AdminController::relationNew` |
-| `admin_resource_relation_edit` | `…/relation/{relationship}/{relId}/edit` | `AdminController::relationEdit` |
-| `admin_resource_relation_delete` | `…/relation/{relationship}/{relId}/delete` | `AdminController::relationDelete` |
-| `admin_modal_crud_form` | `/admin/{resourceSlug}/modal/{action}` | `AdminController::modalCrudForm` |
-| `admin_modal_crud_submit` | `/admin/{resourceSlug}/modal/{action}/submit` | `AdminController::modalCrudSubmit` |
-| `admin_modal_action_form` | `/admin/{resourceSlug}/{id}/modal-action/{action}` | `AdminController::modalActionForm` |
-| `admin_modal_action_submit` | `…/modal-action/{action}/submit` | `AdminController::modalActionSubmit` |
-| `admin_autocomplete` | `/admin/_autocomplete/{resourceSlug}` | `AutocompleteController` |
-| `admin_inline_create` | `/admin/_inline-create/{resourceSlug}` | `InlineCreateController` |
-| `admin_locale` | `/admin/_locale/{locale}` | `LocaleController` |
-| `admin_notifications` | `/admin/_notifications` | `NotificationController` |
-| `admin_reactive_form` | `/admin/_reactive-form/{resourceSlug}` | `ReactiveFormController` |
+| Route name | Pattern | Route methods | Controller method |
+|---|---|---|---|
+| `admin_dashboard` | `/admin` | ANY | `AdminController::dashboard` |
+| `admin_dashboard_slug` | `/admin/dashboard/{slug}` | GET | `AdminController::dashboard` |
+| `admin_locale_switch` | `/admin/_locale` | POST | `LocaleController::switch` |
+| `admin_notifications_mark_read` | `/admin/_notifications/mark-read` | POST | `NotificationController::markRead` |
+| `admin_notifications_clear` | `/admin/_notifications/clear` | POST | `NotificationController::clear` |
+| `admin_autocomplete` | `/admin/autocomplete/{resourceSlug}/{field}` | GET | `AutocompleteController::autocomplete` |
+| `admin_inline_create_form` | `/admin/inline-create/{resourceSlug}` | GET | `InlineCreateController::inlineCreateForm` |
+| `admin_inline_create_submit` | `/admin/inline-create/{resourceSlug}` | POST | `InlineCreateController::inlineCreateSubmit` |
+| `admin_reactive_compute` | `/admin/reactive/compute` | POST | `ReactiveFormController::compute` |
+| `admin_resource_reorder` | `/admin/{resourceSlug}/reorder` | POST | `AdminController::reorder` |
+| `admin_resource_list` | `/admin/{resourceSlug}` | ANY | `AdminController::list` |
+| `admin_resource_new` | `/admin/{resourceSlug}/new` | ANY | `AdminController::new` |
+| `admin_resource_export` | `/admin/{resourceSlug}/export` | GET | `AdminController::export` |
+| `admin_resource_import` | `/admin/{resourceSlug}/import` | GET/POST | `AdminController::import` |
+| `admin_relation_list` | `/admin/{resourceSlug}/{id}/relation/{relationship}` | GET | `AdminController::relationList` |
+| `admin_relation_new` | `/admin/{resourceSlug}/{id}/relation/{relationship}/new` | GET/POST | `AdminController::relationNew` |
+| `admin_relation_edit` | `/admin/{resourceSlug}/{id}/relation/{relationship}/{relId}/edit` | GET/POST | `AdminController::relationEdit` |
+| `admin_relation_delete` | `/admin/{resourceSlug}/{id}/relation/{relationship}/{relId}/delete` | POST | `AdminController::relationDelete` |
+| `admin_resource_show` | `/admin/{resourceSlug}/{id}` | ANY | `AdminController::show` |
+| `admin_resource_edit` | `/admin/{resourceSlug}/{id}/edit` | ANY | `AdminController::edit` |
+| `admin_resource_delete` | `/admin/{resourceSlug}/{id}/delete` | POST | `AdminController::delete` |
+| `admin_resource_restore` | `/admin/{resourceSlug}/{id}/restore` | POST | `AdminController::restore` |
+| `admin_resource_force_delete` | `/admin/{resourceSlug}/{id}/force-delete` | POST | `AdminController::forceDelete` |
+| `admin_resource_replicate` | `/admin/{resourceSlug}/{id}/replicate` | POST | `AdminController::replicate` |
+| `admin_resource_bulk` | `/admin/{resourceSlug}/bulk/{action}` | POST | `AdminController::bulkAction` |
+| `admin_modal_action_form` | `/admin/{resourceSlug}/{id}/modal/{action}` | GET | `AdminController::modalActionForm` |
+| `admin_modal_action_submit` | `/admin/{resourceSlug}/{id}/modal/{action}` | POST | `AdminController::modalActionSubmit` |
+| `admin_resource_modal_form` | `/admin/{resourceSlug}/inline-modal/{action}/{id}` | GET | `AdminController::modalCrudForm` |
+| `admin_resource_modal_submit` | `/admin/{resourceSlug}/inline-modal/{action}/{id}` | POST | `AdminController::modalCrudSubmit` |
+
+`ANY` means the loader does not restrict the HTTP method. Custom admin page routes (`AdminController::page`, GET, one per registered page, named `admin_page_<normalized_path>` — `'admin_page_' . str_replace('/', '_', trim($route, '/'))`, e.g. `/reports/sales` becomes `admin_page_reports_sales`) and `#[AdminAction]` routes are added by the same loader, at cache warm-up, from their respective registries, and are not listed here. The table is checked against the loader by `tests/Unit/Infra/DocumentedRoutesTest.php`.
 
 ---
 

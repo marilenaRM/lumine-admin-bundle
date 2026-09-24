@@ -454,7 +454,7 @@ public function configureTableGroups(): TableGroupCollection
 
 The active group and direction are persisted in the URL via `groupBy` and `groupDir` query params (writable `url: true` LiveProps). Switching groups resets pagination to page 1. Grouping is independent of tabs, sort, filters and soft-delete.
 
-> **Summaries per group** are not yet implemented — the column-summary footer shows page-wide totals only. Export always produces a flat file.
+> **Summaries are not computed per group.** The column-summary footer (`getSummaries()`, `Table.html.twig`) shows each summarized column's current-page value and filtered-query value exactly as without grouping — see [Column summaries](fields.md#column-summaries). Export always produces a flat file.
 
 ### Record navigation
 

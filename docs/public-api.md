@@ -35,6 +35,7 @@ Stable methods to implement or override:
 - `configureRelationManagers(): array`
 - `findDataCollection(): QueryBuilder`
 - `findDataItem(int|string $id): ?object`
+- `configureReplicateFields(): array`
 - `instantiateEntity(): object`
 - `getEntityIdentifier(object $entity): string|int`
 - `canCreate(): bool|string`
@@ -125,7 +126,7 @@ Applications may use `make()`, `setLabel()`, `setAlias()`, and `withField()` as 
 
 The action classes in `LumineAdmin\Action` are stable value objects/builders:
 
-- CRUD actions: `CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`
+- CRUD actions: `CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`, `ReplicateAction`
 - data actions: `ExportAction`, `ImportAction`
 - custom actions: `RowAction`, `BulkAction`, `BulkDeleteAction`, `ModalAction`, `ActionGroup`
 - collections/interfaces: `ActionCollection`, `RowActionCollection`, `BulkActionCollection`, `ModalActionCollection`, `ActionGroupCollection`, `ActionInterface`, `BulkActionInterface`, `ConditionalActionInterface`, `LifecycleActionInterface`
@@ -138,6 +139,20 @@ Action roles configured with `requireRole()` are stable. The exact controller or
 `BulkAction` and `ModalAction` expose stable `validateUsing()`, `before()` and `after()` builders. Validators return `null` to continue or a string/`TranslatableInterface` to interrupt. Their validation, hooks, handler and final flush are atomic on the Doctrine connection used by the bundle. `ActionInterruptedException` is the stable explicit interruption mechanism for hooks. These APIs are intentionally not added to `ActionInterface` or `BulkActionInterface`, preserving existing custom implementations.
 
 `LifecycleActionInterface` describes the fluent configuration contract; it does not make a third-party action executable by itself. Implementations remain responsible for invoking their configured lifecycle around `execute()`, while the bundle controller supplies the transaction boundary to bulk action implementations.
+
+### CRUD events
+
+The eight classes of `LumineAdmin\Event` — `BeforeCreate`, `AfterCreate`, `BeforeUpdate`, `AfterUpdate`, `BeforeDelete`, `AfterDelete`, `BeforeReplicate`, `AfterReplicate` — are stable value objects.
+
+Covered:
+
+- The class names. The controller dispatches each event without an explicit event name, so the FQCN is the name to listen to.
+- Their public readonly properties: `entity` and `resource` on the create, update and delete events; `original`, `clone` and `resource` on the replicate events.
+- Stopping propagation of a `Before*` event vetoes the write it precedes.
+
+These classes are `final`: subclassing is not supported.
+
+See [Configuration: events](configuration.md#events) for the dispatch points, ordering, and the list of write paths that dispatch none of them.
 
 ### Dashboards and widgets
 

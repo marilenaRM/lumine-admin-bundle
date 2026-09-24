@@ -42,6 +42,20 @@ TextField::make('name')
     ->onlyOnDetail()             // shown on detail view only
 ```
 
+### Conditional fields
+
+Every field accepts `withVisibleWhen(string $watchField, string $op, mixed $value)`, `withDisabledWhen(...)` and `withRequiredWhen(...)` — same signature, one condition of each kind per field.
+
+```php
+DateField::make('eventDate')
+    ->withVisibleWhen('type', 'eq', 'event')
+    ->withRequiredWhen('type', 'eq', 'event')
+```
+
+Operators: `eq`/`neq` (loose comparison), `gt`/`gte`/`lt`/`lte` (numeric), `in`/`nin` (strict match against an array of **string** values — an integer list never matches), `empty`/`not_empty`. Any other operator string evaluates to `false`.
+
+These conditions are evaluated **only in the browser**, by the `lumine-reactive-form` Stimulus controller, on the create page, the edit page and the inline modal CRUD form. The server enforces none of them: hiding a field also clears its value on submit, and a disabled field is simply not submitted — Symfony treats it as empty. Add a validation constraint on the entity if a required-when rule must actually be enforced. Not a security boundary.
+
 ### Computed fields
 
 A computed field renders disabled in the form; the browser previews its calculated value as the user types. On submit, the bundle recomputes it from other field values and persists the result. Write your closure to accept both typed values (at submit) and raw strings (in the preview), typically by casting. A watched `RelationField` is the exception: at submit the closure receives the related entity (a `Collection` when `multiple()`), while the preview sends the id string for a single relation and nothing under its own name for a `multiple()` one — compare on the entity's identifier, or do not watch a relation.
@@ -104,7 +118,7 @@ NumberField::make('quantity')
 
 ### MoneyField
 
-Renders as `1 299,00 €` (French format, non-breaking thousands separator). Uses `input=string` internally to preserve decimal precision.
+Renders as `1 299,00 €` (non-breaking thousands separator) in the `fr` locale; other locales use their own separators. `MoneyField` passes only `currency` to Symfony's `MoneyType` — the `input` option stays `float`, so a `string`-typed property (a Doctrine `decimal` column) receives PHP's string conversion of the submitted float, exact for ordinary amounts but limited to `float` precision.
 
 ```php
 MoneyField::make('price')

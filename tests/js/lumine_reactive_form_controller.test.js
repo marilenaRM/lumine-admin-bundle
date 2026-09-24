@@ -253,6 +253,62 @@ describe('lumine_reactive_form_controller', () => {
         teardown();
     });
 
+    it('does not match an integer array with the in operator (form values are strings)', async () => {
+        const { form, flush, teardown } = mountReactiveForm(`
+            <div>
+                <select name="article[category]"><option value="1" selected>News</option><option value="2">Sports</option></select>
+            </div>
+            <div data-reactive-wrapper>
+                <input name="article[region]"
+                    data-reactive-visible-when='{"field":"category","op":"in","value":[1,2]}' />
+            </div>
+        `);
+        await flush();
+
+        // The form value is the string "1"; strict includes() against [1, 2] never matches.
+        const wrapper = form.querySelector('[data-reactive-wrapper]');
+        expect(wrapper.hidden).toBe(true);
+
+        teardown();
+    });
+
+    it('evaluates an unknown operator to false', async () => {
+        const { form, flush, teardown } = mountReactiveForm(`
+            <div>
+                <select name="article[status]"><option value="draft" selected>Draft</option></select>
+            </div>
+            <div data-reactive-wrapper>
+                <input name="article[extra]"
+                    data-reactive-visible-when='{"field":"status","op":"typo","value":"draft"}' />
+            </div>
+        `);
+        await flush();
+
+        const wrapper = form.querySelector('[data-reactive-wrapper]');
+        expect(wrapper.hidden).toBe(true);
+
+        teardown();
+    });
+
+    it('compares the gt operator numerically, not lexically', async () => {
+        const { form, flush, teardown } = mountReactiveForm(`
+            <div>
+                <input name="article[quantity]" value="10" />
+            </div>
+            <div data-reactive-wrapper>
+                <input name="article[warning]"
+                    data-reactive-visible-when='{"field":"quantity","op":"gt","value":9}' />
+            </div>
+        `);
+        await flush();
+
+        // Numerically 10 > 9; a lexical comparison of "10" and "9" would say otherwise.
+        const wrapper = form.querySelector('[data-reactive-wrapper]');
+        expect(wrapper.hidden).toBe(false);
+
+        teardown();
+    });
+
     it('schedules a fetch for computed fields when watched field changes', async () => {
         vi.useFakeTimers();
         const fetchMock = vi.fn().mockResolvedValue({

@@ -32,7 +32,7 @@ Configured actions are stored by their action name. If two actions with the same
 
 ## Common Action API
 
-`CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`, `ExportAction` and `ImportAction` are created with `::make()`.
+`CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`, `ReplicateAction`, `ExportAction` and `ImportAction` are created with `::make()`.
 
 `ExportAction` and `ImportAction` also accept `withLabel(string $label)`, which replaces the label of the import button and of the CSV export button; the Excel export button keeps its bundle label. A custom label is passed through `|trans` without a forced translation domain: pass a translation key to resolve it in your application's default domain, or a plain string to display it as-is. Without `withLabel()`, the buttons use the bundle's own labels from the `LumineAdminBundle` domain. `hasLabelOverride()` returns `true` once `withLabel()` has been called; a template that overrides `@LumineAdmin/resource/list.html.twig` or `@LumineAdmin/components/ResourceList.html.twig` uses it to pick the same domain. The CSV export button of the list component needs the second form, because its default text is `action.export_csv` rather than the action's own default label `action.export`:
 
@@ -58,7 +58,7 @@ ModalAction::make('ship')
 
 `ConditionalActionInterface` exposes this common contract without changing `ActionInterface` or `BulkActionInterface`, so existing custom implementations remain compatible.
 
-For CRUD actions, `requireRole()` is checked after the corresponding admin voter permission:
+For `CreateAction`, `ShowAction`, `EditAction` and `DeleteAction`, `requireRole()` is checked after the corresponding admin voter permission:
 
 | Action | Resource permission | Record permission |
 |---|---|---|
@@ -66,6 +66,8 @@ For CRUD actions, `requireRole()` is checked after the corresponding admin voter
 | `ShowAction` | `LUMINE_ADMIN_VIEW` | same permission with the record |
 | `EditAction` | `LUMINE_ADMIN_EDIT` | same permission with the record |
 | `DeleteAction` | `LUMINE_ADMIN_DELETE` | same permission with the record |
+
+`ReplicateAction` does not fit this table: it has no resource-level vote taken without a record. `requireRole()` runs first (before the CSRF check, the record lookup and `visibleWhen()`/`disabledWhen()`), and `LUMINE_ADMIN_REPLICATE` is voted exactly once, with the record, last — see [`ReplicateAction`](#replicateaction) below.
 
 The global `lumine_admin.security.guard_role` is always checked before resource actions.
 
@@ -110,6 +112,37 @@ DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN')
 ```
 
 Delete is submitted with `POST` and a CSRF token. For soft-deletable resources, deletion calls the resource soft-delete behavior; otherwise the entity is removed. The restore route uses `LUMINE_ADMIN_RESTORE` plus the same `DeleteAction` and `requireRole()` requirement.
+
+### `ReplicateAction`
+
+Enables the `admin_resource_replicate` route and the "Duplicate" button (`action.replicate`) on the edit page and the detail page.
+
+```php
+ReplicateAction::make()
+```
+
+Requires `doctrine/orm`: without an entity manager the route answers HTTP 501.
+
+The controller checks, in order: `lumine_admin.security.guard_role`; that the `replicate` action is configured for the resource (403 otherwise); `requireRole()`; the CSRF token (`replicate.<slug>.<id>`, 403 on mismatch); the record lookup (404); `visibleWhen()`/`disabledWhen()` (403 when denied); and the `LUMINE_ADMIN_REPLICATE` permission checked with the record.
+
+On success it dispatches `BeforeReplicate` (see [Configuration: events](configuration.md#events)) — a stopped `BeforeReplicate` redirects to the original's edit page without creating anything — then persists and flushes the clone, dispatches `AfterReplicate` (the clone now has its generated identifier), flashes `flash.replicated` and redirects to the clone's edit page.
+
+**What the duplicate contains.** The clone is a PHP `clone` of the record: a shallow copy where every property is copied as-is, object-valued properties reference the same instances, and the entity's own `__clone()` runs if it defines one. Every identifier field is then set to `null`, so replication relies on a generated identifier.
+
+Owning-side associations (`ManyToOne`, the owning side of `OneToOne`/`ManyToMany`) are always kept, by reference: the clone points at the same related records as the original. Inverse-side associations (`OneToMany`, the inverse side of `ManyToMany`, the inverse side of `OneToOne`) are emptied — the controller assigns them an empty `ArrayCollection` — unless their field name is returned by `AbstractResource::configureReplicateFields()`.
+
+**Inverse-side `OneToOne` needs listing to even work.** Unlike a `OneToMany`/`ManyToMany` property, an inverse `OneToOne` property is typically typed as the related class (or nullable), not as a `Collection`. If it is left unlisted, the controller still assigns it an `ArrayCollection`, which throws a `TypeError` on the typed property — an HTTP 500, not a silently emptied field. List every inverse-side `OneToOne` association in `configureReplicateFields()`, even one you do not intend to duplicate, to avoid the crash; the clone then simply keeps whatever value it already had after `__clone()` ran (by default, a reference to the same related record as the original), same as any other listed association (see below).
+
+Listing an association there does **not** duplicate its related records: the clone simply keeps the collection it already had after `__clone()` ran — by default the original's own collection — and the controller neither copies those records nor re-points their owning side at the clone. Nothing is written for them, so after a reload the clone has none of them and the original still has all of them.
+
+```php
+public function configureReplicateFields(): array
+{
+    return ['items'];
+}
+```
+
+Here, listing `items` only prevents the controller from emptying the clone's `items` collection; it does not give the clone its own copies of those items. To really duplicate child records, deep-copy them in the entity's `__clone()` method — new child instances whose owning side points at the clone, persisted through a Doctrine cascade — **and** list the association in `configureReplicateFields()`, otherwise the controller empties it right after `__clone()` runs.
 
 ## `ExportAction`
 
