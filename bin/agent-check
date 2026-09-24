@@ -21,15 +21,9 @@ if ! running_services=$(docker compose ps --status running --services 2>&1); the
 fi
 
 if ! printf '%s\n' "$running_services" | grep -qx php; then
-    printf "\033[1;31m%s\033[0m\n" "The php service is not running. Start the stack with: docker compose up -d --build" >&2
+    printf "\033[1;31m%s\033[0m\n" "The php service is not running. Start the stack with: make up (or export HOST_UID and HOST_GID, then docker compose up -d --build)" >&2
     exit 1
 fi
-
-# Run from a neutral directory: in a git worktree, /srv/.git is a gitfile
-# pointing at a host path that is not mounted in the container, so git aborts
-# on repository discovery with "fatal: not a git repository" — even for this
-# --global operation, which needs no repository at all.
-docker compose exec -T php sh -lc 'cd /tmp && { git config --global --get-all safe.directory | grep -qx /srv || git config --global --add safe.directory /srv; }'
 
 run() {
     printf "\n\033[1;34m%s\033[0m\n" "$*"

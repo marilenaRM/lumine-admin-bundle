@@ -61,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/fields.md` and its website copy claimed `MoneyField` uses `input=string` internally; it does not — `MoneyType`'s `input` stays `float` on every Symfony version the bundle supports, see DEC-037 (BKL-350)
 - `docs/fields.md` promised per-group column summaries as "planned" and called the footer "page-wide"; the grouping table now states that summaries are not computed per group (BKL-350)
 - `ReplicateAction` and the reactive field conditions (`withVisibleWhen()`, `withDisabledWhen()`, `withRequiredWhen()`) were undocumented, and the `configureReplicateFields()` docblock claimed only scalar fields are copied by default; `docs/actions.md` and `docs/fields.md` (with its website copy) now document both, and the docblock describes the actual owning/inverse-side behaviour (BKL-350)
+- The Docker `php` service of the development stack ran as root, so every `composer install`, cache warm-up or test run left root-owned files in the checkout that only `sudo` could delete, and its `chmod -R 0777` flipped the mode of the tracked uploads `.gitkeep`; it now runs under the host UID/GID exported by the Makefile (`HOST_UID`/`HOST_GID`, fallback `1000:1000`), the chmod is gone, and `CONTRIBUTING.md` documents the one-off migration of existing checkouts (BKL-325)
 
 ### Added
 
