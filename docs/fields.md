@@ -191,7 +191,7 @@ NumberField::make('securityStock')
 
 Help text only appears in **form context** (new/edit pages). It has no effect on index columns or detail view entries.
 
-The text is passed through the translator in the application's default domain (`messages`), so a translation key or a plain literal string both work:
+The text is passed through the translator, in the form's `translation_domain` when the resource sets one via `configureFormOptions()` (like `form_label()`), otherwise in the application's default domain (`messages`); a translation key or a plain literal string both work:
 
 ```yaml
 # translations/messages.en.yaml
@@ -613,7 +613,7 @@ The UI is handled by the bundled `lumine-builder` Stimulus controller: a dropdow
 - `getFormOptions()` throws `\LogicException` if no block has been added with `addBlock()`.
 - The entity property must be a `text` column — Doctrine `json` type is incompatible with `DISTINCT` on PostgreSQL.
 - `renderValue()` shows a summary like `2× Text block, 1× Image block` on the index page.
-- The block label is translated the same way (application default domain, `messages`) everywhere it is shown: the form's block headers, the add button, the type menu, blocks added in the browser (through the JSON block-definitions map), and the index, detail and export summary. Relation-manager tables and dashboard table widgets do not pass a translator to their fields, so a `BuilderField` shown there renders the label untranslated.
+- The block label is translated the same way as help text (the form's `translation_domain`, otherwise the application's default domain) in the form's block headers, the add button, the type menu, and blocks added in the browser (through the JSON block-definitions map); the index, detail and export summary translate it through `BuilderField::withTranslator()` in the application's default domain. Relation-manager tables pass no translator to their fields, and dashboard table widgets do not wire `BuilderField`, so a `BuilderField` shown there renders its block labels untranslated.
 
 ### FileField
 

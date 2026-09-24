@@ -1,6 +1,7 @@
 {% props formField %}
 {% if not formField.rendered %}
-    {% set _help = formField.vars.help is defined and formField.vars.help ? formField.vars.help|trans : null %}
+    {% set _translationDomain = formField.vars.translation_domain ?? null %}
+    {% set _help = formField.vars.help is defined and formField.vars.help ? (_translationDomain is same as(false) ? formField.vars.help : formField.vars.help|trans({}, _translationDomain)) : null %}
     {% if 'hidden' in formField.vars.block_prefixes %}
         {# hidden: no root element, attributes not applicable #}
         {{- form_widget(formField) -}}
@@ -196,10 +197,9 @@
         {# Same empty-collection caveat as the repeater: flag it rendered so an empty
            builder is not dumped again by form_end()/form_rest(). #}
         {% do formField.setRendered() %}
-        {% set _builderMetaRaw = formField.vars.block_definitions_meta %}
         {% set _builderMeta = [] %}
-        {% for def in _builderMetaRaw %}
-            {% set _builderMeta = _builderMeta|merge([def|merge({label: def.label|trans})]) %}
+        {% for def in formField.vars.block_definitions_meta %}
+            {% set _builderMeta = _builderMeta|merge([def|merge({label: _translationDomain is same as(false) ? def.label : def.label|trans({}, _translationDomain)})]) %}
         {% endfor %}
         {% set _blockLabelMap = {} %}
         {% for def in _builderMeta %}

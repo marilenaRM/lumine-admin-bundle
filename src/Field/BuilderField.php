@@ -68,12 +68,8 @@ final class BuilderField extends AbstractField
         $counts = [];
         foreach ($blocks as $block) {
             $type = $block['_type'] ?? 'unknown';
-            $label = isset($this->blockDefinitions[$type])
-                ? $this->blockDefinitions[$type]->getLabel()
-                : $type;
-            if (isset($this->blockDefinitions[$type])) {
-                $label = $this->translator?->trans($label) ?? $label;
-            }
+            $def = $this->blockDefinitions[$type] ?? null;
+            $label = $def === null ? $type : ($this->translator?->trans($def->getLabel()) ?? $def->getLabel());
             $counts[$label] = ($counts[$label] ?? 0) + 1;
         }
 
