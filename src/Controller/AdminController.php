@@ -726,10 +726,11 @@ final class AdminController extends AbstractController
             }));
         }
         if ($bulkAction instanceof BulkForceDeleteAction) {
+            // Mirrors forceDelete()'s refusal of a record that is not soft-deleted.
             $ids = array_values(array_filter($ids, function (string $id) use ($resource): bool {
                 $record = $resource->findDataItem($id);
 
-                return $record !== null && $this->isResourceGranted(AdminPermission::ForceDelete, $resource, $record);
+                return $record !== null && $resource->isEntityDeleted($record) && $this->isResourceGranted(AdminPermission::ForceDelete, $resource, $record);
             }));
         }
         try {

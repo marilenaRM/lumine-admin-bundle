@@ -825,6 +825,30 @@ final class ResourceListComponentTest extends KernelTestCase
         $this->assertSame('desc', $component->component()->groupDir);
     }
 
+    public function testBulkForceDeleteFollowsShowDeletedAcrossRerenders(): void
+    {
+        $this->createArticle('Bulk Force Delete Bar');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article'],
+        )->actingAs($this->createAdminUser());
+
+        $crawler = $component->render()->crawler();
+        $this->assertCount(0, $crawler->filter('form[action*="/bulk/bulk_force_delete"]'));
+        $this->assertCount(1, $crawler->filter('#lumine-bulk-bar-article-active'));
+
+        $component->set('showDeleted', true);
+        $crawler = $component->render()->crawler();
+        $this->assertCount(1, $crawler->filter('form[action*="/bulk/bulk_force_delete"]'));
+        $this->assertCount(1, $crawler->filter('#lumine-bulk-bar-article-deleted'));
+
+        $component->set('showDeleted', false);
+        $crawler = $component->render()->crawler();
+        $this->assertCount(0, $crawler->filter('form[action*="/bulk/bulk_force_delete"]'));
+        $this->assertCount(1, $crawler->filter('#lumine-bulk-bar-article-active'));
+    }
+
     private function createArticleWithStatus(string $title, ArticleStatus $status): Article
     {
         $article = (new Article())->setTitle($title)->setStatus($status);

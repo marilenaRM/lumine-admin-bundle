@@ -598,43 +598,46 @@
             :total="total"
         />
 
-        {% if not bulkActions.isEmpty %}
-            <div data-lumine-bulk-target="bar" hidden data-live-ignore
-                 class="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-primary-200 dark:border-primary-700 bg-primary-50 dark:bg-primary-900/20 px-4 py-3">
-                <span class="text-sm font-medium text-primary-700 dark:text-primary-300">
-                    <span data-lumine-bulk-target="count">0</span>&nbsp;{{ 'bulk.items_selected'|trans({}, 'LumineAdminBundle') }}
-                </span>
-                <div class="ms-auto flex items-center gap-2">
-                    {% for bulkAction in bulkActions.all %}
-                        {% if bulkAction.requiredRole is null or is_granted(bulkAction.requiredRole) %}
-                        {% set bulkFormId = 'bulk-form-' ~ resourceSlug ~ '-' ~ bulkAction.name %}
-                        <form id="{{ bulkFormId }}" method="post" action="{{ path('admin_resource_bulk', {resourceSlug: resourceSlug, action: bulkAction.name}) }}"
-                              data-action="submit->lumine-bulk#submit">
-                            <input type="hidden" name="_token" value="{{ csrf_token('bulk_' ~ resourceSlug ~ '_' ~ bulkAction.name) }}">
-                            {% set requiresConfirmation = bulkAction.requiresConfirmationPrompt is defined and bulkAction.requiresConfirmationPrompt %}
-                            {% set bulkDisabled = bulkAction.isDisabled([]) is defined and bulkAction.isDisabled([]) %}
-                            <button type="{{ requiresConfirmation ? 'button' : 'submit' }}"
-                                    {{ bulkDisabled ? 'disabled aria-disabled="true"' : '' }}
-                                    {% if requiresConfirmation %}
-                                        data-action="click->lumine-confirm-modal#open"
-                                        data-lumine-confirm-modal-form-id-param="{{ bulkFormId }}"
-                                        data-lumine-confirm-modal-title-param="{{ 'modal.confirm_action'|trans({}, 'LumineAdminBundle') }}"
-                                        data-lumine-confirm-modal-message-param="{{ 'modal.action_warning'|trans({}, 'LumineAdminBundle') }}"
-                                        data-lumine-confirm-modal-confirm-label-param="{{ bulkAction.label|trans }}"
-                                    {% endif %}
-                                    class="{{ bulkAction.name == 'bulk_delete' ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-700' : 'text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white' }} rounded-md px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50">
-                                {{ bulkAction.label|trans }}
-                            </button>
-                        </form>
-                        {% endif %}
-                    {% endfor %}
-                    <button type="button" data-action="click->lumine-bulk#clear"
-                            class="rounded-md px-3 py-1.5 text-xs font-medium text-ink-500 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 transition">
-                        {{ 'bulk.clear'|trans({}, 'LumineAdminBundle') }}
-                    </button>
+        {# id changes with showDeleted so Live re-renders the data-live-ignore bar below (BKL-355) #}
+        <div id="lumine-bulk-bar-{{ resourceSlug }}-{{ showDeleted ? 'deleted' : 'active' }}">
+            {% if not bulkActions.isEmpty %}
+                <div data-lumine-bulk-target="bar" hidden data-live-ignore
+                     class="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-primary-200 dark:border-primary-700 bg-primary-50 dark:bg-primary-900/20 px-4 py-3">
+                    <span class="text-sm font-medium text-primary-700 dark:text-primary-300">
+                        <span data-lumine-bulk-target="count">0</span>&nbsp;{{ 'bulk.items_selected'|trans({}, 'LumineAdminBundle') }}
+                    </span>
+                    <div class="ms-auto flex items-center gap-2">
+                        {% for bulkAction in bulkActions.all %}
+                            {% if bulkAction.requiredRole is null or is_granted(bulkAction.requiredRole) %}
+                            {% set bulkFormId = 'bulk-form-' ~ resourceSlug ~ '-' ~ bulkAction.name %}
+                            <form id="{{ bulkFormId }}" method="post" action="{{ path('admin_resource_bulk', {resourceSlug: resourceSlug, action: bulkAction.name}) }}"
+                                  data-action="submit->lumine-bulk#submit">
+                                <input type="hidden" name="_token" value="{{ csrf_token('bulk_' ~ resourceSlug ~ '_' ~ bulkAction.name) }}">
+                                {% set requiresConfirmation = bulkAction.requiresConfirmationPrompt is defined and bulkAction.requiresConfirmationPrompt %}
+                                {% set bulkDisabled = bulkAction.isDisabled([]) is defined and bulkAction.isDisabled([]) %}
+                                <button type="{{ requiresConfirmation ? 'button' : 'submit' }}"
+                                        {{ bulkDisabled ? 'disabled aria-disabled="true"' : '' }}
+                                        {% if requiresConfirmation %}
+                                            data-action="click->lumine-confirm-modal#open"
+                                            data-lumine-confirm-modal-form-id-param="{{ bulkFormId }}"
+                                            data-lumine-confirm-modal-title-param="{{ 'modal.confirm_action'|trans({}, 'LumineAdminBundle') }}"
+                                            data-lumine-confirm-modal-message-param="{{ 'modal.action_warning'|trans({}, 'LumineAdminBundle') }}"
+                                            data-lumine-confirm-modal-confirm-label-param="{{ bulkAction.label|trans }}"
+                                        {% endif %}
+                                        class="{{ bulkAction.name == 'bulk_delete' ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-700' : 'text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white' }} rounded-md px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50">
+                                    {{ bulkAction.label|trans }}
+                                </button>
+                            </form>
+                            {% endif %}
+                        {% endfor %}
+                        <button type="button" data-action="click->lumine-bulk#clear"
+                                class="rounded-md px-3 py-1.5 text-xs font-medium text-ink-500 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 transition">
+                            {{ 'bulk.clear'|trans({}, 'LumineAdminBundle') }}
+                        </button>
+                    </div>
                 </div>
-            </div>
-        {% endif %}
+            {% endif %}
+        </div>
     </div>
 </div>
 </div>

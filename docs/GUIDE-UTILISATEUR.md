@@ -187,7 +187,7 @@ Enregistrez avec **Save** (ou *Save and continue / create another / view*).
 
 - **Exporter** : sur une liste, cliquez **Export CSV** ou **Export Excel** (l'export respecte la recherche et les filtres actifs).
 - **Importer** : les ressources qui l'autorisent (ex. Users) affichent un bouton d'**import CSV**. La page rappelle les **colonnes attendues** (ici `name, email, roles`) ; choisissez un fichier puis cliquez sur **Import**.
-- **Corbeille (soft delete)** : supprimer un enregistrement le place en corbeille ; cochez **Show deleted** sur la liste pour l'afficher, puis **restaurez-le** ou effectuez une **suppression définitive** (*force delete*).
+- **Corbeille (soft delete)** : supprimer un enregistrement le place en corbeille ; cochez **Show deleted** sur la liste pour l'afficher, puis **restaurez-le** ou effectuez une **suppression définitive** (*force delete*). La suppression définitive en masse n'apparaît que lorsque **Show deleted** est coché, et ne purge que les enregistrements présents dans la corbeille.
 
 ![Import CSV des utilisateurs](images/guide/20-import-csv.png)
 

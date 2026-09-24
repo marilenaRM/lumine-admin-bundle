@@ -241,6 +241,16 @@ BulkDeleteAction::make()->requireRole('ROLE_SUPER_ADMIN')
 
 It finds each selected entity by ID. Soft-deletable resources are soft-deleted; other resources are removed. Missing IDs are ignored.
 
+### `BulkForceDeleteAction`
+
+`BulkForceDeleteAction` permanently removes the selected records of a soft-deletable resource.
+
+```php
+BulkForceDeleteAction::make()->requireRole('ROLE_SUPER_ADMIN')
+```
+
+It requires the `LUMINE_ADMIN_FORCE_DELETE` permission and honours the `force_delete` action's `requireRole()`. It is offered only while the list shows deleted records (Show deleted). The action itself skips any selected record its resource does not consider soft-deleted, so it never bypasses the trash — even when called directly, bypassing the controller's own filter. Over HTTP, a request against a resource that is not soft-deletable gets a 404 from the controller; called directly, the action throws `\LogicException`.
+
 ### Custom `BulkAction`
 
 `BulkAction::make(string $name, ?callable $handler = null)` creates a custom bulk action. The existing constructor handler remains supported; `->handle($handler)` is the common fluent alternative. `requiresConfirmation()` routes the submit through the shared confirmation dialog while preserving selected IDs.
