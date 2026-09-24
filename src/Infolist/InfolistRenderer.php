@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace LumineAdmin\Infolist;
 
+use LumineAdmin\Field\EnumCaseLabel;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Renders an Infolist into a nested data structure suitable for Twig templates.
@@ -15,8 +18,10 @@ use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
  */
 final class InfolistRenderer
 {
-    public function __construct(private readonly PropertyAccessorInterface $accessor)
-    {
+    public function __construct(
+        private readonly PropertyAccessorInterface $accessor,
+        private readonly ?TranslatorInterface $translator = null,
+    ) {
     }
 
     /**
@@ -57,6 +62,19 @@ final class InfolistRenderer
             unset($data['_raw_rows'], $data['_columns']);
         }
 
+        if (\array_key_exists('_display_state', $data)) {
+            $display = $data['_display_state'];
+            $fromCallback = $data['_display_from_callback'] ?? false;
+
+            // A custom entry may call parent::buildRenderedData() (docs/public-api.md:99)
+            // and then mutate 'state' itself; only translate when nothing has touched it.
+            if ($data['state'] === self::normalizeState($display)) {
+                $data['state'] = $this->displayState($display, $data['state'], $fromCallback);
+            }
+
+            unset($data['_display_state'], $data['_display_from_callback']);
+        }
+
         return $data;
     }
 
@@ -90,6 +108,17 @@ final class InfolistRenderer
             $state instanceof \Stringable => (string) $state,
             \is_bool($state) => $state ? 'true' : 'false',
             default => $state,
+        };
+    }
+
+    private function displayState(mixed $display, mixed $normalized, bool $fromCallback): mixed
+    {
+        return match (true) {
+            $display instanceof \UnitEnum => EnumCaseLabel::resolve($display, $this->translator, fallback: (string) $normalized),
+            // A non-enum TranslatableInterface value is translated only when it was produced by
+            // displayStateUsing(): a raw state is never passed through the translator implicitly.
+            $fromCallback && null !== $this->translator && $display instanceof TranslatableInterface => $display->trans($this->translator),
+            default => $normalized,
         };
     }
 }

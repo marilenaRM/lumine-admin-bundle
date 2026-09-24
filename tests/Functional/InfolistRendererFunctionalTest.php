@@ -10,6 +10,7 @@ use LumineAdmin\Tests\Application\Entity\Comment;
 use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -92,8 +93,8 @@ final class InfolistRendererFunctionalTest extends WebTestCase
         // TextEntry — title
         $this->assertSelectorTextContains('body', 'Renderer coverage');
 
-        // BadgeEntry — status
-        $this->assertSelectorTextContains('body', 'published');
+        // BadgeEntry — status (translated, not the raw enum value)
+        $this->assertSelectorTextContains('body', 'Published');
 
         // IconEntry — featured (star icon rendered)
         $content = (string) $this->client->getResponse()->getContent();
@@ -131,4 +132,48 @@ final class InfolistRendererFunctionalTest extends WebTestCase
         $this->assertSelectorTextContains('body', 'No content');
     }
 
+    #[DataProvider('statusBadgeLocaleProvider')]
+    public function testStatusBadgeIsTranslatedAndKeepsItsColorInEveryLocale(
+        string $locale,
+        ArticleStatus $status,
+        string $expectedText,
+        string $expectedBadgeClass,
+    ): void {
+        $article = $this->createArticle('Locale coverage')
+            ->setStatus($status)
+            ->setFeatured(true);
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', $locale);
+        $crawler = $this->client->request('GET', "/admin/article/{$article->getId()}");
+
+        $this->assertResponseIsSuccessful();
+
+        // Before the fix, this badge showed the raw enum value ('published'/'draft'),
+        // never $expectedText, in any locale.
+        $badge = $crawler->filterXPath(
+            '//dt[normalize-space()="Status" or normalize-space()="Statut"]/following-sibling::dd[1]//span',
+        );
+        self::assertStringContainsString($expectedText, $badge->text());
+        self::assertStringContainsString($expectedBadgeClass, (string) $badge->attr('class'));
+
+        // Featured icon entry: translated label, star icon, yellow color — with no
+        // formatStateUsing() on the entry.
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('data-icon="star"', $content);
+        $featuredText = 'fr' === $locale ? 'En vedette' : 'Featured';
+        $this->assertSelectorTextContains('span[data-icon="star"]', $featuredText);
+        $this->assertSelectorExists('span[data-icon="star"].text-yellow-600');
+    }
+
+    public static function statusBadgeLocaleProvider(): array
+    {
+        return [
+            'en / Published' => ['en', ArticleStatus::Published, 'Published', 'bg-green-100'],
+            'fr / Published' => ['fr', ArticleStatus::Published, 'Publié', 'bg-green-100'],
+            'en / Draft' => ['en', ArticleStatus::Draft, 'Draft', 'bg-ink-100'],
+            'fr / Draft' => ['fr', ArticleStatus::Draft, 'Brouillon', 'bg-ink-100'],
+        ];
+    }
 }

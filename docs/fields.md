@@ -436,7 +436,7 @@ EnumField::forEnum('status', StatusEnum::class)
 2. otherwise `$value->label()` if the method exists;
 3. otherwise `$value->value`.
 
-This order applies to index and detail values, CSV/XLSX exports, dashboard table widgets and group headers. The enum options of `SelectFilter` and `DashboardFilter` follow it too, with the case name instead of `->value` as the last step. A case that implements both `TranslatableInterface` and `label()` is shown translated; `label()` stays available to your own code, such as chart data. An enum with only `label()` renders as before. Relation-manager tables do not pass a translator to their fields, so a translatable enum falls back there to `label()`, or to `->value` when it has no `label()`.
+This order applies to index and detail values, CSV/XLSX exports, dashboard table widgets and group headers. Infolist `TextEntry`, `BadgeEntry` and `IconEntry` follow it too, for the display text only (see `docs/infolists.md`). The enum options of `SelectFilter` and `DashboardFilter` follow it too, with the case name instead of `->value` as the last step. A case that implements both `TranslatableInterface` and `label()` is shown translated; `label()` stays available to your own code, such as chart data. An enum with only `label()` renders as before. Relation-manager tables do not pass a translator to their fields, so a translatable enum falls back there to `label()`, or to `->value` when it has no `label()`.
 
 The edit form uses Symfony's `EnumType`, which labels a `TranslatableInterface` case with its translation and any other case with its name; `label()` is not used there.
 

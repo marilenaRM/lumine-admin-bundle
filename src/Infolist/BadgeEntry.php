@@ -47,10 +47,13 @@ final class BadgeEntry extends AbstractEntry
     {
         $state = $this->resolveState($record, $accessor);
         $color = $this->resolveColor($state);
+        $display = $this->resolveDisplayState($state, $record);
 
         return [
             'entry' => $this,
-            'state' => InfolistRenderer::normalizeState($state),
+            'state' => InfolistRenderer::normalizeState($display),
+            '_display_state' => $display,
+            '_display_from_callback' => $this->hasDisplayCallback(),
             'empty' => null === $state || '' === $state || [] === $state,
             'type' => 'badge',
             'color' => $color,

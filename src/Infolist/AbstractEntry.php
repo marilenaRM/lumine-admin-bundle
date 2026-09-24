@@ -13,6 +13,7 @@ abstract class AbstractEntry implements EntryInterface
     private int $columnSpan = 1;
     private ?\Closure $stateCallback = null;
     private ?\Closure $formatCallback = null;
+    private ?\Closure $displayCallback = null;
 
     final public function __construct(private readonly string $name)
     {
@@ -61,6 +62,13 @@ abstract class AbstractEntry implements EntryInterface
     public function formatStateUsing(\Closure $callback): static
     {
         $this->formatCallback = $callback;
+
+        return $this;
+    }
+
+    public function displayStateUsing(\Closure $callback): static
+    {
+        $this->displayCallback = $callback;
 
         return $this;
     }
@@ -119,14 +127,27 @@ abstract class AbstractEntry implements EntryInterface
         return $state;
     }
 
+    protected function resolveDisplayState(mixed $state, object $record): mixed
+    {
+        return null !== $this->displayCallback ? ($this->displayCallback)($state, $record) : $state;
+    }
+
+    protected function hasDisplayCallback(): bool
+    {
+        return null !== $this->displayCallback;
+    }
+
     /** @return array<string, mixed> */
     public function buildRenderedData(object $record, PropertyAccessorInterface $accessor): array
     {
         $state = $this->resolveState($record, $accessor);
+        $display = $this->resolveDisplayState($state, $record);
 
         return [
             'entry' => $this,
-            'state' => InfolistRenderer::normalizeState($state),
+            'state' => InfolistRenderer::normalizeState($display),
+            '_display_state' => $display,
+            '_display_from_callback' => $this->hasDisplayCallback(),
             'empty' => null === $state || '' === $state || [] === $state,
             'type' => 'text',
         ];

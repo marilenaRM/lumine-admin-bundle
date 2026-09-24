@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LumineAdmin\Tests\Unit\Infolist;
 
 use PHPUnit\Framework\TestCase;
+use LumineAdmin\Infolist\AbstractEntry;
 use LumineAdmin\Infolist\BadgeEntry;
 use LumineAdmin\Infolist\IconEntry;
 use LumineAdmin\Infolist\ImageEntry;
@@ -19,6 +20,55 @@ use LumineAdmin\Infolist\TableEntry;
 use LumineAdmin\Infolist\TextEntry;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+enum RendererTestTranslatableStatus: string implements TranslatableInterface
+{
+    case Draft = 'draft';
+    case Published = 'published';
+
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
+    {
+        return $translator->trans('status.' . $this->value, [], null, $locale);
+    }
+}
+
+enum RendererTestTranslatablePure implements TranslatableInterface
+{
+    case Active;
+
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
+    {
+        return $translator->trans('flag.' . $this->name, [], null, $locale);
+    }
+}
+
+enum RendererTestLabelOnlyStatus: string
+{
+    case Draft = 'draft';
+
+    public function label(): string
+    {
+        return 'Brouillon';
+    }
+}
+
+enum RendererTestTranslatableWithLabelStatus: string implements TranslatableInterface
+{
+    case Draft = 'draft';
+
+    public function label(): string
+    {
+        return 'Brouillon';
+    }
+
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
+    {
+        return $translator->trans('status.' . $this->value, [], null, $locale);
+    }
+}
 
 enum RendererTestStatus: string
 {
@@ -30,6 +80,39 @@ enum RendererTestFlag
 {
     case Enabled;
     case Disabled;
+}
+
+/** A non-enum value implementing TranslatableInterface, e.g. a Stringable VO (AC4/BKL-339 review). */
+final class RendererTestTranslatableValue implements TranslatableInterface, \Stringable
+{
+    public function __construct(private readonly string $raw)
+    {
+    }
+
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
+    {
+        return $translator->trans('vo.' . $this->raw, [], null, $locale);
+    }
+
+    public function __toString(): string
+    {
+        return $this->raw;
+    }
+}
+
+/**
+ * A custom entry that mutates 'state' after calling the stable parent::buildRenderedData()
+ * (docs/public-api.md:99) — the renderer must not overwrite that mutation (BKL-339 review).
+ */
+final class RendererTestUppercaseEntry extends AbstractEntry
+{
+    public function buildRenderedData(object $record, PropertyAccessorInterface $accessor): array
+    {
+        $data = parent::buildRenderedData($record, $accessor);
+        $data['state'] = strtoupper((string) $data['state']);
+
+        return $data;
+    }
 }
 
 final class InfolistRendererTest extends TestCase
@@ -384,5 +467,258 @@ final class InfolistRendererTest extends TestCase
         self::assertCount(2, $rows);
         self::assertSame('Alice', $rows[0][0]['state']);
         self::assertSame('Bob', $rows[1][0]['state']);
+    }
+
+    // --- Translatable enum states (BKL-339) ---
+
+    private function translator(): TranslatorInterface
+    {
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnCallback(static fn (string $id): string => 'translated:' . $id);
+
+        return $translator;
+    }
+
+    public function testTextEntryTranslatesABackedTranslatableEnum(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = TextEntry::make('status');
+        $record = $this->record(['status' => RendererTestTranslatableStatus::Draft]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('translated:status.draft', $data['state']);
+    }
+
+    public function testTextEntryTranslatesAPureTranslatableEnum(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = TextEntry::make('flag');
+        $record = $this->record(['flag' => RendererTestTranslatablePure::Active]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('translated:flag.Active', $data['state']);
+    }
+
+    public function testBadgeEntryTranslatesStateAndKeepsColorOnTheRawValue(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = BadgeEntry::make('status')->colors(['draft' => 'green']);
+        $record = $this->record(['status' => RendererTestTranslatableStatus::Draft]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('translated:status.draft', $data['state']);
+        self::assertSame('green', $data['color']);
+    }
+
+    public function testBadgeEntryColorCallbackReceivesTheEnumCaseInstance(): void
+    {
+        $received = null;
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = BadgeEntry::make('status')->color(function (mixed $state) use (&$received): string {
+            $received = $state;
+
+            return 'blue';
+        });
+        $record = $this->record(['status' => RendererTestTranslatableStatus::Draft]);
+
+        $renderer->buildEntry($entry, $record);
+
+        self::assertSame(RendererTestTranslatableStatus::Draft, $received);
+    }
+
+    public function testIconEntryTranslatesStateAndKeepsIconOnTheRawValue(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = IconEntry::make('status')->icons(['draft' => 'star']);
+        $record = $this->record(['status' => RendererTestTranslatableStatus::Draft]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('star', $data['icon']);
+        self::assertSame('translated:status.draft', $data['state']);
+    }
+
+    public function testLabelOnlyEnumShowsLabel(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = TextEntry::make('status');
+        $record = $this->record(['status' => RendererTestLabelOnlyStatus::Draft]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('Brouillon', $data['state']);
+    }
+
+    public function testPlainBackedEnumKeepsItsValue(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = TextEntry::make('status');
+        $record = $this->record(['status' => RendererTestStatus::Active]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('active', $data['state']);
+    }
+
+    public function testPlainPureEnumKeepsItsName(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = TextEntry::make('flag');
+        $record = $this->record(['flag' => RendererTestFlag::Enabled]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('Enabled', $data['state']);
+    }
+
+    public function testPlainStringStateEqualToACatalogueIdIsNotTranslated(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = TextEntry::make('status');
+        $record = $this->record(['status' => 'draft']);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('draft', $data['state']);
+    }
+
+    public function testWithoutATranslatorATranslatableEnumWithLabelShowsLabel(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor);
+        $entry = TextEntry::make('status');
+        $record = $this->record(['status' => RendererTestTranslatableWithLabelStatus::Draft]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('Brouillon', $data['state']);
+    }
+
+    public function testWithoutATranslatorATranslatableEnumWithoutLabelShowsItsValue(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor);
+        $entry = TextEntry::make('status');
+        $record = $this->record(['status' => RendererTestTranslatableStatus::Draft]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('draft', $data['state']);
+    }
+
+    public function testTableEntryColumnTranslatesATranslatableEnumInEachRow(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = TableEntry::make('rows')->columns([BadgeEntry::make('status')]);
+        $record = $this->record(['rows' => [
+            (object) ['status' => RendererTestTranslatableStatus::Draft],
+            (object) ['status' => RendererTestTranslatableStatus::Published],
+        ]]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('translated:status.draft', $data['rows'][0][0]['state']);
+        self::assertSame('translated:status.published', $data['rows'][1][0]['state']);
+    }
+
+    public function testBadgeEntryColorClosureReceivesTheBoolStateWhileTheDisplayIsTranslated(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $received = null;
+        $entry = BadgeEntry::make('featured')
+            ->color(function (mixed $state) use (&$received): string {
+                $received = $state;
+
+                return 'yellow';
+            })
+            ->displayStateUsing(static fn (bool $featured): TranslatableMessage => new TranslatableMessage($featured ? 'featured' : 'standard'));
+        $record = $this->record(['featured' => true]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertTrue($received);
+        self::assertSame('yellow', $data['color']);
+        self::assertSame('translated:featured', $data['state']);
+    }
+
+    public function testIconEntryIconClosureReceivesTheBoolStateWhileTheDisplayIsTranslated(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $received = null;
+        $entry = IconEntry::make('featured')
+            ->icon(function (mixed $state) use (&$received): string {
+                $received = $state;
+
+                return 'star';
+            })
+            ->displayStateUsing(static fn (bool $featured): TranslatableMessage => new TranslatableMessage($featured ? 'featured' : 'standard'));
+        $record = $this->record(['featured' => true]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertTrue($received);
+        self::assertSame('star', $data['icon']);
+        self::assertSame('translated:featured', $data['state']);
+    }
+
+    public function testBuiltEntryNeverExposesTheDisplayStateKey(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = TextEntry::make('status');
+        $record = $this->record(['status' => RendererTestTranslatableStatus::Draft]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertArrayNotHasKey('_display_state', $data);
+    }
+
+    public function testBuiltEntryNeverExposesTheDisplayFromCallbackKey(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = TextEntry::make('status');
+        $record = $this->record(['status' => RendererTestTranslatableStatus::Draft]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertArrayNotHasKey('_display_from_callback', $data);
+    }
+
+    // --- Review findings (BKL-339) ---
+
+    public function testACustomSubclassMutatingStateAfterParentCallIsNotOverwritten(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = RendererTestUppercaseEntry::make('status');
+        $record = $this->record(['status' => RendererTestTranslatableStatus::Published]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('PUBLISHED', $data['state']);
+    }
+
+    public function testATranslatableInterfaceRawStateWithoutACallbackIsNotTranslated(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = TextEntry::make('value')
+            ->stateUsing(static fn (): RendererTestTranslatableValue => new RendererTestTranslatableValue('raw-value'));
+        $record = $this->record([]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('raw-value', $data['state']);
+    }
+
+    public function testATranslatableInterfaceValueReturnedByDisplayStateUsingIsTranslated(): void
+    {
+        $renderer = new InfolistRenderer($this->accessor, $this->translator());
+        $entry = TextEntry::make('value')
+            ->stateUsing(static fn (): string => 'raw-value')
+            ->displayStateUsing(static fn (string $state): RendererTestTranslatableValue => new RendererTestTranslatableValue($state));
+        $record = $this->record([]);
+
+        $data = $renderer->buildEntry($entry, $record);
+
+        self::assertSame('translated:vo.raw-value', $data['state']);
     }
 }

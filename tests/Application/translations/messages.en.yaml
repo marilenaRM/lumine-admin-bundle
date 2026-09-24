@@ -106,6 +106,8 @@ article_builder.help.content: 'Build the article body from one or more blocks.'
 article.detail.cover_download: Cover download
 article.detail.item: Item
 article.detail.comments: Comments
+article.detail.featured: Featured
+article.detail.standard: Standard
 article.field.title: Title
 article.field.content: Content
 article.field.key_points: Key points

@@ -58,4 +58,51 @@ final class AbstractEntryTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         TextEntry::make('name')->columnSpan(0);
     }
+
+    public function testDisplayStateUsingReceivesTheFormattedStateAndTheRecord(): void
+    {
+        $record = new class {
+            public function getStatus(): string
+            {
+                return 'draft';
+            }
+        };
+        $received = [];
+
+        $entry = TextEntry::make('status')
+            ->formatStateUsing(static fn (string $state): string => strtoupper($state))
+            ->displayStateUsing(function (string $state, object $record) use (&$received): string {
+                $received = [$state, $record];
+
+                return 'display:' . $state;
+            });
+
+        $data = $entry->buildRenderedData($record, PropertyAccess::createPropertyAccessor());
+
+        self::assertSame(['DRAFT', $record], $received);
+        self::assertSame('display:DRAFT', $data['state']);
+    }
+
+    public function testDisplayStateUsingDoesNotAffectResolveState(): void
+    {
+        $record = new \stdClass();
+        $entry = TextEntry::make('computed')
+            ->stateUsing(static fn (object $current): string => 'raw')
+            ->displayStateUsing(static fn (string $state): string => 'display:' . $state);
+
+        self::assertSame('raw', $entry->resolveState($record, PropertyAccess::createPropertyAccessor()));
+    }
+
+    public function testDisplayStateUsingDoesNotAffectEmptiness(): void
+    {
+        $record = new \stdClass();
+        $entry = TextEntry::make('computed')
+            ->stateUsing(static fn (object $current): ?string => null)
+            ->displayStateUsing(static fn (?string $state): string => 'placeholder text');
+
+        $data = $entry->buildRenderedData($record, PropertyAccess::createPropertyAccessor());
+
+        self::assertTrue($data['empty']);
+        self::assertSame('placeholder text', $data['state']);
+    }
 }

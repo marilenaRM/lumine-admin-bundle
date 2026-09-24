@@ -62,6 +62,7 @@ use LumineAdmin\Resource\AbstractResource;
 use LumineAdmin\TableTab\TableTab;
 use LumineAdmin\TableTab\TableTabCollection;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Translation\TranslatableMessage;
 
 #[AsAdminResource(label: 'resource.article.label', icon: 'document-text', order: 10)]
 final class ArticleResource extends AbstractResource
@@ -186,13 +187,12 @@ final class ArticleResource extends AbstractResource
                 TextEntry::make('title')->label('article.field.title')->columnSpan(2),
                 BadgeEntry::make('status')
                     ->label('article.field.status')
-                    ->formatStateUsing(static fn (ArticleStatus $status): string => $status->value)
                     ->colors(['draft' => 'gray', 'published' => 'green', 'archived' => 'red']),
                 IconEntry::make('featured')
                     ->label('article.field.featured')
-                    ->formatStateUsing(static fn (bool $featured): string => $featured ? 'Featured' : 'Standard')
-                    ->icons(['Featured' => 'star', 'Standard' => 'document'])
-                    ->color(static fn (string $state): string => 'Featured' === $state ? 'yellow' : 'gray'),
+                    ->icon(static fn (bool $featured): string => $featured ? 'star' : 'document')
+                    ->color(static fn (bool $featured): string => $featured ? 'yellow' : 'gray')
+                    ->displayStateUsing(static fn (bool $featured): TranslatableMessage => new TranslatableMessage($featured ? 'article.detail.featured' : 'article.detail.standard')),
                 ImageEntry::make('coverImage')
                     ->label('article.field.cover_image')
                     ->placeholder('article.detail.no_cover')
