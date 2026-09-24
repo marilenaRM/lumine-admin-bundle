@@ -35,6 +35,11 @@ enum GroupableFieldTraitTestPureStatus
     }
 }
 
+enum GroupableFieldTraitTestPlainPureStatus
+{
+    case Draft;
+}
+
 final class GroupableFieldTraitTest extends TestCase
 {
     public function testDefaultIsNotGroupable(): void
@@ -105,8 +110,18 @@ final class GroupableFieldTraitTest extends TestCase
         self::assertSame('Actif', TextField::make('status')->getGroupLabelFor(GroupableFieldTraitTestLabelledStatus::Active));
     }
 
-    public function testGroupLabelOfAPureEnumKeepsItsNameEvenWithALabel(): void
+    public function testGroupLabelOfAPureEnumUsesItsLabel(): void
     {
-        self::assertSame('Draft', TextField::make('status')->getGroupLabelFor(GroupableFieldTraitTestPureStatus::Draft));
+        self::assertSame('Brouillon', TextField::make('status')->getGroupLabelFor(GroupableFieldTraitTestPureStatus::Draft));
+    }
+
+    public function testGroupLabelOfAPureEnumWithoutLabelKeepsItsName(): void
+    {
+        self::assertSame('Draft', TextField::make('status')->getGroupLabelFor(GroupableFieldTraitTestPlainPureStatus::Draft));
+    }
+
+    public function testGroupSortValueOfAPureEnumWithALabelStaysItsName(): void
+    {
+        self::assertSame('Draft', TextField::make('status')->getGroupSortValue(GroupableFieldTraitTestPureStatus::Draft));
     }
 }

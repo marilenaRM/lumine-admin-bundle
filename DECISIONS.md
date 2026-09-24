@@ -572,7 +572,7 @@ Alternatives écartées :
 
 - garder les quatre copies et le consigner en complément de DEC-027 : aucun code ne change, mais les copies ne sont déjà plus identiques, et la prochaine évolution de la règle devrait encore être reportée à quatre endroits ;
 - laisser la classe choisir le repli, par un booléen ou une enum « valeur ou nom du cas » : elle porterait une décision qui appartient à chaque point de rendu, pour épargner à l'appelant la lecture d'une propriété ;
-- faire passer aussi par la classe le bras des enums pures de `getGroupLabelFor()` : l'en-tête de groupe d'une enum pure qui définit `label()` afficherait ce libellé au lieu du nom du cas, un changement de rendu que ce ticket exclut.
+- faire passer aussi par la classe le bras des enums pures de `getGroupLabelFor()` : l'en-tête de groupe d'une enum pure qui définit `label()` afficherait ce libellé au lieu du nom du cas, un changement de rendu que ce ticket exclut. BKL-337 revient sur ce choix (voir l'amendement ci-dessous).
 
 Decision : la classe interne `LumineAdmin\Field\EnumCaseLabel`, marquée `@internal` et absente de `docs/public-api.md`, expose `resolve(\UnitEnum $case, ?TranslatorInterface $translator, string $fallback): string`. Un cas qui implémente `TranslatableInterface` est traduit quand un traducteur est fourni ; sinon `label()` s'applique quand la méthode existe ; sinon le repli reçu. Chaque appelant passe son traducteur (`null` dans `GroupableFieldTrait`, qui n'en reçoit pas) et son repli : la valeur du cas pour `EnumField` et les en-têtes de groupe, le nom du cas pour les options de `SelectFilter` et de `DashboardFilter`. La précédence fixée par DEC-027 ne change pas, ni aucune signature publique.
 
@@ -581,8 +581,10 @@ Consequences :
 - aucun libellé affiché ne change, pour aucune forme d'enum (traduisible, avec `label()`, adossée, pure), avec ou sans traducteur ; des tests fixent le repli de chaque appelant ;
 - le retour de `label()` est désormais converti en chaîne aux quatre endroits. Les templates impriment les options de filtre telles quelles, donc leur rendu ne change pas ; un `label()` qui ne renvoie pas une chaîne ne lève plus de `TypeError` dans l'en-tête de groupe d'un champ autre qu'`EnumField` ;
 - l'en-tête de groupe d'un champ autre qu'`EnumField` ne traduit toujours pas un cas `TranslatableInterface` : aucun traducteur n'atteint ces champs, comme le décrit `docs/fields.md` ;
-- le bras des enums pures de `getGroupLabelFor()` reste hors de la classe et affiche toujours le nom du cas ;
+- le bras des enums pures de `getGroupLabelFor()` reste hors de la classe et affiche toujours le nom du cas ; Revu par BKL-337.
 - DEC-027 reste en vigueur ; seule son alternative « une classe utilitaire partagée » est revue ici.
+
+Amendement (2026-09-24, BKL-337) : le bras des enums pures de `getGroupLabelFor()` passe désormais lui aussi par `EnumCaseLabel::resolve()`, avec `null` comme traducteur et le nom du cas comme repli : l'en-tête de groupe d'une enum pure qui définit `label()` affiche ce libellé. La clé de tri `getGroupSortValue()` reste `$value->name` : l'ordre et les frontières des groupes ne changent pas. Un cas pur qui implémente `TranslatableInterface` n'est toujours pas traduit sur un champ autre qu'`EnumField` (aucun traducteur ne l'atteint) et reçoit `label()` ou son nom. Raison : un en-tête de groupe a besoin d'un texte à afficher, pas d'une identité à sérialiser, et le `EnumType` de Symfony applique la même précédence aux enums pures (`TranslatableInterface`, sinon `$case->name`). C'est un changement de rendu, consigné dans `CHANGELOG.md`.
 
 ## DEC-033 - Un champ calculé est recalculé à l'envoi par un écouteur `FormEvents::SUBMIT`, à partir des valeurs de l'objet
 

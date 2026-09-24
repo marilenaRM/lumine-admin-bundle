@@ -113,7 +113,7 @@ When a group field is active, rows are sorted by the group field first (the user
 | `null` | `''` (empty bucket, rendered as *"—"* by the template) |
 | scalar / `Stringable` | `(string) $value` |
 
-**Label rules** (applied by `getGroupLabelFor()`): `\DateTimeInterface` → `d/m/Y`; `\BackedEnum` → `$value->label()` if the method exists, else `->value` (on an `EnumField`, a case implementing `TranslatableInterface` is translated first — see [EnumField](#enumfield)); others → `(string) $value`; `null` / empty → translated `group.empty` placeholder.
+**Label rules** (applied by `getGroupLabelFor()`): `\DateTimeInterface` → `d/m/Y`; `\BackedEnum` → `$value->label()` if the method exists, else `->value` (on an `EnumField`, a case implementing `TranslatableInterface` is translated first — see [EnumField](#enumfield)); `\UnitEnum` (pure enum) → `$value->label()` if the method exists, else `->name`; scalar / `Stringable` → `(string) $value`; `null` / empty → translated `group.empty` placeholder.
 
 Grouping interacts with other features as follows:
 
