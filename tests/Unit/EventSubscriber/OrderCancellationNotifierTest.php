@@ -37,8 +37,8 @@ final class OrderCancellationNotifierTest extends TestCase
         $notifier = new OrderCancellationNotifier(new NotificationService($storage));
 
         $notifier->preUpdate($this->buildPreUpdateEventArgs(
-            $this->buildOrder(),
-            ['status' => [OrderStatus::Pending, OrderStatus::Cancelled]],
+            $this->buildOrder(OrderStatus::Cancelled),
+            ['status' => ['pending', 'cancelled']],
         ));
     }
 
@@ -78,8 +78,8 @@ final class OrderCancellationNotifierTest extends TestCase
         $notifier = new OrderCancellationNotifier(new NotificationService($storage));
 
         $notifier->preUpdate($this->buildPreUpdateEventArgs(
-            $this->buildOrder(),
-            ['status' => [OrderStatus::Pending, OrderStatus::Confirmed]],
+            $this->buildOrder(OrderStatus::Confirmed),
+            ['status' => ['pending', 'confirmed']],
         ));
     }
 
@@ -97,8 +97,8 @@ final class OrderCancellationNotifierTest extends TestCase
         $notifier = new OrderCancellationNotifier(new NotificationService($storage));
 
         $notifier->preUpdate($this->buildPreUpdateEventArgs(
-            $this->buildOrder(),
-            ['status' => [OrderStatus::Pending, OrderStatus::Cancelled]],
+            $this->buildOrder(OrderStatus::Cancelled),
+            ['status' => ['pending', 'cancelled']],
         ));
 
         $this->addToAssertionCount(1); // No exception propagated — this line is reached.
@@ -124,17 +124,23 @@ final class OrderCancellationNotifierTest extends TestCase
 
         $notifier = new OrderCancellationNotifier($notificationService);
         $notifier->preUpdate($this->buildPreUpdateEventArgs(
-            $this->buildOrder(),
-            ['status' => [OrderStatus::Pending, OrderStatus::Cancelled]],
+            $this->buildOrder(OrderStatus::Cancelled),
+            ['status' => ['pending', 'cancelled']],
         ));
 
         self::assertSame(1, $notificationService->countUnread());
         self::assertCount(1, $notificationService->findAll());
     }
 
-    private function buildOrder(): Order
+    /**
+     * Doctrine's `enumType` accessor reads a changeset through the enum's
+     * backing value, so real preUpdate changesets never hold enum instances
+     * — only the entity's own accessor does. Callers pass the status the
+     * entity should already carry (matching the changeset's new value).
+     */
+    private function buildOrder(OrderStatus $status = OrderStatus::Pending): Order
     {
-        $order = new Order();
+        $order = (new Order())->setStatus($status);
 
         $reflection = new \ReflectionProperty(Order::class, 'id');
         $reflection->setValue($order, 42);

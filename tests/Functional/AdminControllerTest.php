@@ -2311,6 +2311,25 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSame('Client request', $updated->getCancelledReason());
     }
 
+    public function testCancellingAnOrderThroughItsModalActionPushesABellNotification(): void
+    {
+        $user = $this->createAdminUser('Order User Bell', 'order.user.bell@test.com');
+        $order = $this->createOrder($user);
+        $this->client->loginUser($this->createAdminUser('Admin Bell', 'admin.bell@test.com'));
+        $crawler = $this->client->request('GET', "/admin/order/{$order->getId()}/modal/cancelOrder");
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Submit')->form(['form[reason]' => 'Client request']);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/order');
+
+        $this->client->followRedirect();
+        self::assertSelectorTextContains(
+            '[data-lumine-notifications-target="item"]',
+            sprintf('Order #%d was cancelled.', $order->getId()),
+        );
+    }
+
     public function testOrderModalActionAlreadyCancelledIsRejectedBeforeFormHandling(): void
     {
         $user = $this->createAdminUser('Order User3', 'order.user3@test.com');

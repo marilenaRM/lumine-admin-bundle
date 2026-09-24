@@ -40,7 +40,11 @@ final class OrderCancellationNotifier
             return;
         }
 
-        if (OrderStatus::Cancelled !== $args->getNewValue('status')) {
+        // Doctrine reads an `enumType` column through its backing value, so
+        // the changeset holds strings (e.g. 'cancelled'), never the enum
+        // instance itself. The entity, however, already carries the new
+        // value as a real enum at this point in preUpdate.
+        if (OrderStatus::Cancelled !== $order->getStatus()) {
             return;
         }
 
