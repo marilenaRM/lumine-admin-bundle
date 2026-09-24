@@ -165,6 +165,118 @@ final class AdminControllerReorderTest extends WebTestCase
         $this->assertSame(['Category B', 'Category A'], $this->displayedNames($crawler, ['Category A', 'Category B']));
     }
 
+    /**
+     * BKL-344: with no `sort` in the URL, the export link rendered on the
+     * list follows the reorder field ascending, then id ascending — the same
+     * order as the list itself — instead of falling back to `id DESC`.
+     */
+    public function testExportWithoutSortFollowsReorderField(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        // setUp() truncates with RESTART IDENTITY, so ids are 1, 2, 3 in this order.
+        $tagA = (new Tag())->setName('Tag A')->setPosition(2);
+        $tagB = (new Tag())->setName('Tag B')->setPosition(1);
+        $tagC = (new Tag())->setName('Tag C')->setPosition(2);
+        $this->em->persist($tagA);
+        $this->em->persist($tagB);
+        $this->em->persist($tagC);
+        $this->em->flush();
+
+        $crawler = $this->client->request('GET', '/admin/tag');
+        $this->assertResponseIsSuccessful();
+        $exportHref = $crawler->filter('a[href^="/admin/tag/export"]')->attr('href');
+        $this->assertNotNull($exportHref);
+
+        $this->client->request('GET', $exportHref);
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getInternalResponse()->getContent();
+
+        $names = [];
+        foreach (preg_split('/\R/u', ltrim($content, "\xEF\xBB\xBF")) as $line) {
+            if ($line === '') {
+                continue;
+            }
+            $cell = str_getcsv($line)[0] ?? null;
+            if (\in_array($cell, ['Tag A', 'Tag B', 'Tag C'], true)) {
+                $names[] = $cell;
+            }
+        }
+
+        // On origin/main (id DESC), this returns ['Tag C', 'Tag B', 'Tag A'].
+        $this->assertSame(['Tag B', 'Tag A', 'Tag C'], $names);
+    }
+
+    /**
+     * Guard: an explicit `sort` still wins. Passes on origin/main too.
+     */
+    public function testExportWithExplicitSortIsUnaffected(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $tagA = (new Tag())->setName('Tag A')->setPosition(2);
+        $tagB = (new Tag())->setName('Tag B')->setPosition(1);
+        $tagC = (new Tag())->setName('Tag C')->setPosition(2);
+        $this->em->persist($tagA);
+        $this->em->persist($tagB);
+        $this->em->persist($tagC);
+        $this->em->flush();
+
+        $this->client->request('GET', '/admin/tag/export?sort=position&dir=DESC');
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getInternalResponse()->getContent();
+
+        $names = [];
+        foreach (preg_split('/\R/u', ltrim($content, "\xEF\xBB\xBF")) as $line) {
+            if ($line === '') {
+                continue;
+            }
+            $cell = str_getcsv($line)[0] ?? null;
+            if (\in_array($cell, ['Tag A', 'Tag B', 'Tag C'], true)) {
+                $names[] = $cell;
+            }
+        }
+
+        $this->assertSame(['Tag A', 'Tag C', 'Tag B'], $names);
+    }
+
+    /**
+     * BKL-344: with no `sort` in the URL, previous/next navigation on the
+     * edit page follows the same order as the list.
+     */
+    public function testEditPrevNextWithoutSortFollowsReorderField(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        // setUp() truncates with RESTART IDENTITY, so ids are 1, 2, 3 in this order.
+        $tagA = (new Tag())->setName('Tag A')->setPosition(2);
+        $tagB = (new Tag())->setName('Tag B')->setPosition(1);
+        $tagC = (new Tag())->setName('Tag C')->setPosition(2);
+        $this->em->persist($tagA);
+        $this->em->persist($tagB);
+        $this->em->persist($tagC);
+        $this->em->flush();
+
+        // Order is Tag B, Tag A, Tag C. On origin/main (id DESC: C, B, A),
+        // Tag B's links would go to 3 and 1, and Tag C would have no
+        // Previous and a Next to 2.
+        $crawler = $this->client->request('GET', '/admin/tag/2/edit');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('a[aria-label="Previous"]');
+        $this->assertSame(
+            '/admin/tag/1/edit',
+            $crawler->filter('a[aria-label="Next"]')->attr('href'),
+        );
+
+        $crawler = $this->client->request('GET', '/admin/tag/3/edit');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(
+            '/admin/tag/1/edit',
+            $crawler->filter('a[aria-label="Previous"]')->attr('href'),
+        );
+        $this->assertSelectorNotExists('a[aria-label="Next"]');
+    }
+
     public function testReorderRequiresAuthentication(): void
     {
         $this->client->request(

@@ -52,4 +52,70 @@ final class ReorderableResourceTest extends TestCase
         $resource = $this->bareResource();
         self::assertSame($resource, $resource->reorderable());
     }
+
+    /**
+     * BKL-344: buildGenericDataQuery() with no `sort` on a reorderable()
+     * resource orders by the reorder field ascending, then id ascending,
+     * whatever `dir` says. On origin/main this returns [['field' =>
+     * 'e.id', 'direction' => 'DESC']] in all three reorderable cases below.
+     */
+    public function testBuildGenericDataQueryWithNoSortUsesReorderFieldOnReorderableResource(): void
+    {
+        $resource = $this->bareResource();
+        $resource->reorderable();
+
+        $query = $resource->buildGenericDataQuery(FieldCollection::make([]), []);
+
+        self::assertSame(
+            [
+                ['field' => 'e.position', 'direction' => 'ASC'],
+                ['field' => 'e.id', 'direction' => 'ASC'],
+            ],
+            $query->getSorts(),
+        );
+    }
+
+    public function testBuildGenericDataQueryWithEmptySortAndDirDescStillUsesReorderFieldAscending(): void
+    {
+        $resource = $this->bareResource();
+        $resource->reorderable();
+
+        $query = $resource->buildGenericDataQuery(FieldCollection::make([]), ['sort' => '', 'dir' => 'DESC']);
+
+        self::assertSame(
+            [
+                ['field' => 'e.position', 'direction' => 'ASC'],
+                ['field' => 'e.id', 'direction' => 'ASC'],
+            ],
+            $query->getSorts(),
+        );
+    }
+
+    public function testBuildGenericDataQueryWithNoSortUsesCustomReorderField(): void
+    {
+        $resource = $this->bareResource();
+        $resource->reorderable('rank');
+
+        $query = $resource->buildGenericDataQuery(FieldCollection::make([]), []);
+
+        self::assertSame(
+            [
+                ['field' => 'e.rank', 'direction' => 'ASC'],
+                ['field' => 'e.id', 'direction' => 'ASC'],
+            ],
+            $query->getSorts(),
+        );
+    }
+
+    public function testBuildGenericDataQueryWithNoSortKeepsIdDescOnNonReorderableResource(): void
+    {
+        $resource = $this->bareResource();
+
+        $query = $resource->buildGenericDataQuery(FieldCollection::make([]), []);
+
+        self::assertSame(
+            [['field' => 'e.id', 'direction' => 'DESC']],
+            $query->getSorts(),
+        );
+    }
 }
