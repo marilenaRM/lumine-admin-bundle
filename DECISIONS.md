@@ -516,7 +516,7 @@ Consequences :
 - le bundle n'attribue aucune position à la création : un nouvel enregistrement garde la valeur par défaut de l'entité et, avec un défaut à `0`, s'affiche en tête jusqu'à ce qu'on le déplace ;
 - sur une entité Doctrine, le champ de réordonnancement doit être mappé : sinon la requête de liste échoue, là où seule la requête de réordonnancement échouait auparavant ;
 - l'export CSV/XLSX et la navigation précédent/suivant de la page de détail suivent le paramètre `sort` de l'URL ; sans lui, ils gardent `id DESC` alors que la liste suit le champ de réordonnancement ;
-- conséquence levée par DEC-034 (BKL-344) : l'export et la navigation précédent/suivant suivent désormais le champ de réordonnancement sans `sort`.
+- conséquence levée par DEC-034 (BKL-344) : l'export et la navigation précédent/suivant suivent désormais le champ de réordonnancement sans `sort` ;
 - un glisser-déposer enregistre le rang des lignes telles qu'affichées : sous `dir=DESC`, où les poignées restent affichées, l'ordre revient donc inversé au rechargement, et les lignes restent déplaçables quand la liste est triée sur une autre colonne. Ces défauts préexistaient mais restaient invisibles, puisque l'ordre enregistré n'était jamais relu ; ils relèvent de tickets distincts.
 
 ## DEC-030 - Le sélecteur de regroupement affiche le libellé de `TableGroup::withLabel()`, sinon celui du champ, traduit
@@ -621,7 +621,7 @@ Alternatives écartées :
 - un assistant privé dans `AdminController` : la règle vivrait alors dans deux classes ;
 - un service résolveur dédié : une interface et un câblage DI pour une règle de trois lignes.
 
-Decision : une méthode privée d'`AbstractResource`, `resolveSort(array $criteria): array`, appelée par `buildFilteredQueryBuilder()` et `buildGenericDataQuery()`, transforme un `sort` vide sur une resource `reorderable()` en le champ de réordonnancement ascendant, quel que soit `dir`. `ResourceListComponent` ne résout plus rien : il passe directement `$this->sort`/`$this->dir`. Ceci amend la phrase de DEC-029 « La résolution du tri par défaut (un `sort` vide) reste dans `ResourceListComponent` ». Aucune signature ne change.
+Decision : une méthode privée d'`AbstractResource`, `resolveSort(array $criteria): array`, appelée par `buildFilteredQueryBuilder()` et `buildGenericDataQuery()`, transforme un `sort` vide sur une resource `reorderable()` en le champ de réordonnancement ascendant, quel que soit `dir`. `ResourceListComponent` ne résout plus rien : il passe directement `$this->sort`/`$this->dir`. Ceci amende la phrase de DEC-029 « La résolution du tri par défaut (un `sort` vide) reste dans `ResourceListComponent` ». Aucune signature ne change.
 
 Consequences :
 
