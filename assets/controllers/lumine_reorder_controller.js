@@ -42,9 +42,10 @@ export default class extends Controller {
         });
 
         row.addEventListener('dragover', (e) => {
+            if (this.disabledValue || !this.#dragSrcEl) return;
             e.preventDefault();
             e.dataTransfer.dropEffect = 'move';
-            if (this.#dragSrcEl && this.#dragSrcEl !== row && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            if (this.#dragSrcEl !== row && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 row.classList.add('ring-2', 'ring-indigo-400');
             }
         });
@@ -56,11 +57,11 @@ export default class extends Controller {
         });
 
         row.addEventListener('drop', (e) => {
-            e.preventDefault();
             row.classList.remove('ring-2', 'ring-indigo-400');
-            if (this.disabledValue) return;
             const src = this.#dragSrcEl;
-            if (!src || src === row) return;
+            if (this.disabledValue || !src) return;
+            e.preventDefault();
+            if (src === row) return;
 
             const rows = this.rowTargets;
             const srcIdx = rows.indexOf(src);

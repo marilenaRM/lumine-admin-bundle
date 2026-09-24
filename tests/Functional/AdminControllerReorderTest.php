@@ -297,6 +297,7 @@ final class AdminControllerReorderTest extends WebTestCase
         $this->assertCount(1, $crawler->filter('[data-lumine-reorder-disabled-value="true"]'));
     }
 
+    // Guard: green before BKL-343 too.
     public function testPlainListShowsHandlesAndEnablesReorder(): void
     {
         $this->client->loginUser($this->createAdminUser());
