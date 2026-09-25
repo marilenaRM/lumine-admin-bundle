@@ -23,6 +23,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use LumineAdmin\Tests\Fixtures\Entity\CodeNamedRecord;
 use LumineAdmin\Action\ModalAction;
 use LumineAdmin\Action\ModalSecondaryAction;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -1755,6 +1756,71 @@ final class AdminControllerTest extends WebTestCase
 
         $this->client->submit($form);
         $this->assertResponseRedirects('/admin');
+    }
+
+    #[DataProvider('unsafeRedirectProvider')]
+    public function testArticleEditRejectsUnsafeRedirect(string $rawQueryValue, string $decoded): void
+    {
+        $this->createArticle('Redirect Rejection Article Before');
+        $article = $this->createArticle('Redirect Rejection Article');
+        $this->createArticle('Redirect Rejection Article After');
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/article/{$article->getId()}/edit?_redirect=" . $rawQueryValue);
+
+        $this->assertResponseIsSuccessful();
+
+        // Scoped to <a href> (rather than the whole body): the locale-switch
+        // form echoes the current request URI, including the raw query
+        // string, into a hidden "target" input — that field is re-sanitized
+        // on submit and is not a redirect sink, so its content is out of scope.
+        foreach ($crawler->filter('a')->each(static fn ($node) => $node->attr('href')) as $href) {
+            self::assertNotSame($decoded, $href, 'An <a> href must never equal the unsafe decoded redirect target.');
+            self::assertStringNotContainsString('evil.com', (string) $href, 'An <a> href must never carry the unsafe redirect target, even partially (e.g. the prev/next links).');
+        }
+
+        // The Cancel link itself, not just any link that happens to point at
+        // /admin/article (the breadcrumb and the Back link already do).
+        $cancelLink = $crawler->selectLink('Cancel');
+        self::assertGreaterThan(0, $cancelLink->count(), 'Expected a Cancel link on the edit page.');
+        self::assertSame('/admin/article', $cancelLink->attr('href'));
+
+        // With three articles, the edited (middle) one has both a previous
+        // and a next record, so the prev/next links actually render.
+        $prevLinks = $crawler->filter('a[aria-label="Previous"]');
+        $nextLinks = $crawler->filter('a[aria-label="Next"]');
+        self::assertGreaterThan(0, $prevLinks->count(), 'Expected a rendered Previous link.');
+        self::assertGreaterThan(0, $nextLinks->count(), 'Expected a rendered Next link.');
+        foreach ([$prevLinks, $nextLinks] as $navLinks) {
+            foreach ($navLinks->each(static fn ($node) => $node->attr('href')) as $href) {
+                self::assertStringNotContainsString('_redirect', (string) $href, 'A prev/next link must not carry the unsafe redirect target forward.');
+                self::assertStringNotContainsString('evil.com', (string) $href, 'A prev/next link must not carry the unsafe redirect target forward.');
+            }
+        }
+
+        $form = $crawler->selectButton('Save')->form([
+            'form[title]' => 'Updated Redirect Rejection Article',
+        ]);
+
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/article');
+    }
+
+    public static function unsafeRedirectProvider(): array
+    {
+        return [
+            'encoded backslash' => ['/%5Cevil.com', '/\evil.com'],
+            'raw backslash' => ['/\evil.com', '/\evil.com'],
+            'encoded tab' => ['/%09/evil.com', "/\t/evil.com"],
+            'encoded newline' => ['/%0A/evil.com', "/\n/evil.com"],
+            'encoded carriage return' => ['/%0D/evil.com', "/\r/evil.com"],
+            'encoded null byte' => ['/%00/evil.com', "/\0/evil.com"],
+            'encoded vertical tab' => ['/%0B/evil.com', "/\x0B/evil.com"],
+            'encoded space' => ['/%20/evil.com', '/ /evil.com'],
+            'leading encoded tab, no slash' => ['%09//evil.com', "\t//evil.com"],
+            'encoded slash then backslash' => ['%2F%5Cevil.com', '/\evil.com'],
+            'encoded backslash then slash' => ['/%5C/evil.com', "/\\/evil.com"],
+        ];
     }
 
     public function testArticleListRendersCoverImageThumbnail(): void
