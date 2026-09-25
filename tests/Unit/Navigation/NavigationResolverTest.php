@@ -394,6 +394,58 @@ final class NavigationResolverTest extends TestCase
         self::assertCount(0, $links);
     }
 
+    public function testResolveWithNavigationDashboardFiltersOutWhenTargetDashboardRoleDenied(): void
+    {
+        $dashboard = new NavResolverRestrictedHrDashboard();
+
+        $parentDashboard = new class extends AbstractDashboard {
+            public function configureWidgets(): array { return []; }
+
+            public function configureNavigation(): array
+            {
+                return [NavigationDashboard::make(NavResolverRestrictedHrDashboard::class)];
+            }
+        };
+
+        $security = $this->createMock(\Symfony\Bundle\SecurityBundle\Security::class);
+        $security->method('isGranted')->willReturnCallback(
+            fn (string $attr) => $attr !== 'ROLE_HR_ADMIN',
+        );
+
+        $registry = new DashboardRegistry([$parentDashboard, $dashboard]);
+        $resolver = new NavigationResolver($registry, new \LumineAdmin\Registry\ResourceRegistry([]), $this->em, new \LumineAdmin\Page\AdminPageRegistry([]), $security, $this->createMock(UrlGeneratorInterface::class));
+
+        $result = $resolver->resolve();
+
+        $links = array_values(array_filter($result, fn ($item) => $item['type'] === 'dashboard_link'));
+        self::assertCount(0, $links);
+    }
+
+    public function testResolveWithNavigationDashboardIncludesEntryWhenTargetDashboardRoleGranted(): void
+    {
+        $dashboard = new NavResolverRestrictedHrDashboard();
+
+        $parentDashboard = new class extends AbstractDashboard {
+            public function configureWidgets(): array { return []; }
+
+            public function configureNavigation(): array
+            {
+                return [NavigationDashboard::make(NavResolverRestrictedHrDashboard::class)];
+            }
+        };
+
+        $security = $this->createMock(\Symfony\Bundle\SecurityBundle\Security::class);
+        $security->method('isGranted')->willReturn(true);
+
+        $registry = new DashboardRegistry([$parentDashboard, $dashboard]);
+        $resolver = new NavigationResolver($registry, new \LumineAdmin\Registry\ResourceRegistry([]), $this->em, new \LumineAdmin\Page\AdminPageRegistry([]), $security, $this->createMock(UrlGeneratorInterface::class));
+
+        $result = $resolver->resolve();
+
+        $links = array_values(array_filter($result, fn ($item) => $item['type'] === 'dashboard_link'));
+        self::assertCount(1, $links);
+    }
+
     // --- Cache ---
 
     public function testResolveCachesBadgeCallbacks(): void
@@ -571,6 +623,12 @@ final class NavResolverAdminOnlyPage extends AbstractAdminPage
 
 #[AsDashboard(slug: 'hr', label: 'Human Resources', icon: 'heroicons:users')]
 final class NavResolverHrDashboard extends AbstractDashboard
+{
+    public function configureWidgets(): array { return []; }
+}
+
+#[AsDashboard(slug: 'hr-restricted', label: 'HR Restricted', requiredRole: 'ROLE_HR_ADMIN')]
+final class NavResolverRestrictedHrDashboard extends AbstractDashboard
 {
     public function configureWidgets(): array { return []; }
 }

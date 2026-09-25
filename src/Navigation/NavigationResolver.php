@@ -160,6 +160,9 @@ final class NavigationResolver
                         if ($dashboardEntry === null) {
                             continue;
                         }
+                        if (!$this->isDashboardRoleGranted($dashboardEntry)) {
+                            continue;
+                        }
                         $resolved[] = $this->resolveDashboardLinkEntry($dashboardEntry, $item->getCustomLabel());
                     } elseif ($item instanceof NavigationSeparator) {
                         $resolved[] = ['type' => 'separator'];
@@ -197,6 +200,13 @@ final class NavigationResolver
         )]]));
     }
 
+    private function isDashboardRoleGranted(AbstractDashboard $dashboard): bool
+    {
+        $requiredRole = $dashboard->getRequiredRole();
+
+        return $requiredRole === null || $this->security->isGranted($requiredRole);
+    }
+
     /** @return array<string, mixed> */
     private function resolveDashboardLinkEntry(AbstractDashboard $dashboard, ?string $customLabel): array
     {
@@ -228,8 +238,7 @@ final class NavigationResolver
 
         $entries = [];
         foreach ($this->dashboardRegistry->all() as $dashboard) {
-            $requiredRole = $dashboard->getRequiredRole();
-            if ($requiredRole !== null && !$this->security->isGranted($requiredRole)) {
+            if (!$this->isDashboardRoleGranted($dashboard)) {
                 continue;
             }
 
