@@ -7,7 +7,7 @@ namespace LumineAdmin\Action;
 use LumineAdmin\DataProvider\DataProviderInterface;
 use LumineAdmin\Resource\AbstractResource;
 
-final class BulkForceDeleteAction implements BulkActionInterface
+final class BulkForceDeleteAction implements BulkActionInterface, BuiltInBulkActionInterface
 {
     use ConditionalActionTrait;
 

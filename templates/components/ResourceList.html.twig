@@ -611,6 +611,7 @@
                         {% for bulkAction in bulkActions.all %}
                             {% if bulkAction.requiredRole is null or is_granted(bulkAction.requiredRole) %}
                             {% set bulkFormId = 'bulk-form-' ~ resourceSlug ~ '-' ~ bulkAction.name %}
+                            {% set bulkActionDomain = bulkAction is instanceof('LumineAdmin\\Action\\BuiltInBulkActionInterface') ? 'LumineAdminBundle' : null %}
                             <form id="{{ bulkFormId }}" method="post" action="{{ path('admin_resource_bulk', {resourceSlug: resourceSlug, action: bulkAction.name}) }}"
                                   data-action="submit->lumine-bulk#submit">
                                 <input type="hidden" name="_token" value="{{ csrf_token('bulk_' ~ resourceSlug ~ '_' ~ bulkAction.name) }}">
@@ -623,10 +624,10 @@
                                             data-lumine-confirm-modal-form-id-param="{{ bulkFormId }}"
                                             data-lumine-confirm-modal-title-param="{{ 'modal.confirm_action'|trans({}, 'LumineAdminBundle') }}"
                                             data-lumine-confirm-modal-message-param="{{ 'modal.action_warning'|trans({}, 'LumineAdminBundle') }}"
-                                            data-lumine-confirm-modal-confirm-label-param="{{ bulkAction.label|trans }}"
+                                            data-lumine-confirm-modal-confirm-label-param="{{ bulkAction.label|trans({}, bulkActionDomain) }}"
                                         {% endif %}
                                         class="{{ bulkAction.name == 'bulk_delete' ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-700' : 'text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white' }} rounded-md px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50">
-                                    {{ bulkAction.label|trans }}
+                                    {{ bulkAction.label|trans({}, bulkActionDomain) }}
                                 </button>
                             </form>
                             {% endif %}
