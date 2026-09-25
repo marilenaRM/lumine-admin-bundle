@@ -912,18 +912,47 @@ final class AdminController extends AbstractController
             throw new HttpException(Response::HTTP_NOT_IMPLEMENTED, 'Replicate requires doctrine/orm.');
         }
 
-        $clone = clone $entity;
-
         $meta = $this->em->getClassMetadata($entity::class);
-        foreach ($meta->getIdentifierFieldNames() as $idField) {
-            $meta->setFieldValue($clone, $idField, null);
-        }
-
         $allowedRelations = $resource->configureReplicateFields();
-        foreach ($meta->getAssociationMappings() as $fieldName => $mapping) {
-            $isOwning = is_array($mapping) ? ($mapping['isOwningSide'] ?? true) : (method_exists($mapping, 'isOwningSide') ? $mapping->isOwningSide() : true);
-            if (!$isOwning && !in_array($fieldName, $allowedRelations, true)) {
-                $meta->setFieldValue($clone, $fieldName, new \Doctrine\Common\Collections\ArrayCollection());
+        $clone = $this->createReplicateCopy($entity, $meta, $allowedRelations);
+
+        // Build the copies/links so a BeforeReplicate listener sees a complete
+        // clone. What actually gets persisted/linked is rebuilt from the
+        // clone's fields AFTER the stop check below, so a listener that
+        // changes a listed association (e.g. clears a collection) is honored.
+        foreach ($allowedRelations as $fieldName) {
+            if (!$meta->isAssociationInverseSide($fieldName)) {
+                continue;
+            }
+
+            [$mappedBy, $targetMeta] = $this->resolveReplicateMappedBy($meta, $fieldName);
+
+            if ($targetMeta->isCollectionValuedAssociation($mappedBy)) {
+                // Inverse ManyToMany: SHARE the same related records.
+                $current = $meta->getFieldValue($clone, $fieldName);
+                $relatedRecords = $current instanceof \Doctrine\Common\Collections\Collection ? $current->toArray() : [];
+                $meta->setFieldValue($clone, $fieldName, new \Doctrine\Common\Collections\ArrayCollection($relatedRecords));
+
+                continue;
+            }
+
+            // OneToMany, or the inverse side of OneToOne: COPY each related record.
+            $current = $meta->getFieldValue($clone, $fieldName);
+            if ($meta->isCollectionValuedAssociation($fieldName)) {
+                $originals = $current instanceof \Doctrine\Common\Collections\Collection ? $current->toArray() : [];
+                $copies = [];
+                foreach ($originals as $original) {
+                    $this->em->initializeObject($original);
+                    $copy = $this->createReplicateCopy($original, $targetMeta, []);
+                    $targetMeta->setFieldValue($copy, $mappedBy, $clone);
+                    $copies[] = $copy;
+                }
+                $meta->setFieldValue($clone, $fieldName, new \Doctrine\Common\Collections\ArrayCollection($copies));
+            } elseif ($current !== null) {
+                $this->em->initializeObject($current);
+                $copy = $this->createReplicateCopy($current, $targetMeta, []);
+                $targetMeta->setFieldValue($copy, $mappedBy, $clone);
+                $meta->setFieldValue($clone, $fieldName, $copy);
             }
         }
 
@@ -933,6 +962,43 @@ final class AdminController extends AbstractController
             $this->eventDispatcher->dispatch($beforeReplicate);
             if ($beforeReplicate->isPropagationStopped()) {
                 return $this->redirectToRoute('admin_resource_edit', ['resourceSlug' => $resourceSlug, 'id' => $id]);
+            }
+        }
+
+        // Read each listed association's CURRENT value on the clone — a
+        // BeforeReplicate listener may have replaced it — and only now mutate
+        // managed records (M2M owning-collection add()) and persist copies.
+        foreach ($allowedRelations as $fieldName) {
+            if (!$meta->isAssociationInverseSide($fieldName)) {
+                continue;
+            }
+
+            [$mappedBy, $targetMeta] = $this->resolveReplicateMappedBy($meta, $fieldName);
+            $current = $meta->getFieldValue($clone, $fieldName);
+
+            if ($targetMeta->isCollectionValuedAssociation($mappedBy)) {
+                // Link-kind: add the clone to each related record's owning collection.
+                $relatedRecords = $current instanceof \Doctrine\Common\Collections\Collection ? $current->toArray() : [];
+                foreach ($relatedRecords as $relatedRecord) {
+                    $owningCollection = $targetMeta->getFieldValue($relatedRecord, $mappedBy);
+                    if ($owningCollection instanceof \Doctrine\Common\Collections\Collection && !$owningCollection->contains($clone)) {
+                        $owningCollection->add($clone);
+                    }
+                }
+
+                continue;
+            }
+
+            // Copy-kind: persist each element present now, back-reference pointing at the clone.
+            if ($meta->isCollectionValuedAssociation($fieldName)) {
+                $elements = $current instanceof \Doctrine\Common\Collections\Collection ? $current->toArray() : [];
+                foreach ($elements as $element) {
+                    $targetMeta->setFieldValue($element, $mappedBy, $clone);
+                    $this->dataProvider->persist($element);
+                }
+            } elseif ($current !== null) {
+                $targetMeta->setFieldValue($current, $mappedBy, $clone);
+                $this->dataProvider->persist($current);
             }
         }
 
@@ -952,6 +1018,54 @@ final class AdminController extends AbstractController
         $cloneId = $resource->getEntityIdentifier($clone);
 
         return $this->redirectToRoute('admin_resource_edit', ['resourceSlug' => $resourceSlug, 'id' => $cloneId]);
+    }
+
+    /**
+     * Shallow-copies $original for replication: a PHP `clone`, every identifier
+     * field reset to null, and every inverse-side association NOT in
+     * $keptInverseFields reset (an empty collection, or null for a single-valued
+     * association such as an inverse OneToOne). Owning-side associations and any
+     * listed inverse association are left as PHP's `clone` produced them — the
+     * caller decides what happens to a listed one (see DEC-039, BKL-363).
+     *
+     * @param list<string> $keptInverseFields
+     */
+    private function createReplicateCopy(object $original, \Doctrine\ORM\Mapping\ClassMetadata $meta, array $keptInverseFields): object
+    {
+        $copy = clone $original;
+
+        foreach ($meta->getIdentifierFieldNames() as $idField) {
+            $meta->setFieldValue($copy, $idField, null);
+        }
+
+        foreach ($meta->getAssociationNames() as $fieldName) {
+            if (!$meta->isAssociationInverseSide($fieldName) || in_array($fieldName, $keptInverseFields, true)) {
+                continue;
+            }
+
+            if ($meta->isCollectionValuedAssociation($fieldName)) {
+                $meta->setFieldValue($copy, $fieldName, new \Doctrine\Common\Collections\ArrayCollection());
+            } else {
+                $meta->setFieldValue($copy, $fieldName, null);
+            }
+        }
+
+        return $copy;
+    }
+
+    /**
+     * Resolves a listed inverse association's owning field name and the
+     * ClassMetadata of the target entity that declares it, used to decide
+     * between the SHARE and COPY rules of DEC-039.
+     *
+     * @return array{0: string, 1: \Doctrine\ORM\Mapping\ClassMetadata}
+     */
+    private function resolveReplicateMappedBy(\Doctrine\ORM\Mapping\ClassMetadata $meta, string $fieldName): array
+    {
+        $mappedBy = $meta->getAssociationMappedByTargetField($fieldName);
+        $targetMeta = $this->em->getClassMetadata($meta->getAssociationTargetClass($fieldName));
+
+        return [$mappedBy, $targetMeta];
     }
 
     public function relationList(string $resourceSlug, int|string $id, string $relationship, Request $request): Response

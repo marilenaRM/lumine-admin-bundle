@@ -129,11 +129,14 @@ On success it dispatches `BeforeReplicate` (see [Configuration: events](configur
 
 **What the duplicate contains.** The clone is a PHP `clone` of the record: a shallow copy where every property is copied as-is, object-valued properties reference the same instances, and the entity's own `__clone()` runs if it defines one. Every identifier field is then set to `null`, so replication relies on a generated identifier.
 
-Owning-side associations (`ManyToOne`, the owning side of `OneToOne`/`ManyToMany`) are always kept, by reference: the clone points at the same related records as the original. Inverse-side associations (`OneToMany`, the inverse side of `ManyToMany`, the inverse side of `OneToOne`) are emptied — the controller assigns them an empty `ArrayCollection` — unless their field name is returned by `AbstractResource::configureReplicateFields()`.
+Owning-side associations (`ManyToOne`, the owning side of `OneToOne`/`ManyToMany`) are always kept, by reference: the clone points at the same related records as the original. A known limitation: an owning `OneToOne` is never detached, so if its join column carries a unique constraint, replicating the record violates it (see DEC-039, BKL-363).
 
-**Inverse-side `OneToOne` needs listing to even work.** Unlike a `OneToMany`/`ManyToMany` property, an inverse `OneToOne` property is typically typed as the related class (or nullable), not as a `Collection`. If it is left unlisted, the controller still assigns it an `ArrayCollection`, which throws a `TypeError` on the typed property — an HTTP 500, not a silently emptied field. List every inverse-side `OneToOne` association in `configureReplicateFields()`, even one you do not intend to duplicate, to avoid the crash; the clone then simply keeps whatever value it already had after `__clone()` ran (by default, a reference to the same related record as the original), same as any other listed association (see below).
+Inverse-side associations (`OneToMany`, the inverse side of `ManyToMany`, the inverse side of `OneToOne`) not returned by `AbstractResource::configureReplicateFields()` are emptied: the controller assigns an empty `ArrayCollection` to a collection-valued one, and `null` to a single-valued one (an inverse `OneToOne`).
 
-Listing an association there does **not** duplicate its related records: the clone simply keeps the collection it already had after `__clone()` ran — by default the original's own collection — and the controller neither copies those records nor re-points their owning side at the clone. Nothing is written for them, so after a reload the clone has none of them and the original still has all of them.
+Listing an inverse-side association in `configureReplicateFields()` duplicates or links its related records, depending on the cardinality of its owning side:
+
+- **`OneToMany`, or the inverse side of `OneToOne`** (the owning side is `ManyToOne` or `OneToOne`): each related record is **copied** — a new instance with a generated identifier, its own inverse associations reset the same way (one level deep, no recursion into grandchildren) — re-pointed at the clone through the owning field, and persisted alongside the clone. A copied record's own owning-side associations, other than that back-reference, are kept by reference, exactly like the root's; a copied record with an owning `OneToOne` hits the same unique-constraint limitation described above for the root.
+- **The inverse side of `ManyToMany`**: the clone is **linked** to the *same* related records — added to each one's owning collection — without duplicating anything.
 
 ```php
 public function configureReplicateFields(): array
@@ -142,7 +145,7 @@ public function configureReplicateFields(): array
 }
 ```
 
-Here, listing `items` only prevents the controller from emptying the clone's `items` collection; it does not give the clone its own copies of those items. To really duplicate child records, deep-copy them in the entity's `__clone()` method — new child instances whose owning side points at the clone, persisted through a Doctrine cascade — **and** list the association in `configureReplicateFields()`, otherwise the controller empties it right after `__clone()` runs.
+Here, listing `items` (a `OneToMany`) gives the clone new `OrderItem` copies of the original's items, each pointing back at the clone; the original keeps its own items unchanged. No `__clone()` method or Doctrine cascade is needed on either side for this to happen.
 
 ## `ExportAction`
 

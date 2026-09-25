@@ -99,6 +99,11 @@ services:
         autowire: true
         autoconfigure: true
 
+    LumineAdmin\Tests\Fixtures\Admin\Replicate\:
+        resource: '../../Fixtures/Admin/Replicate/'
+        autowire: true
+        autoconfigure: true
+
     LumineAdmin\Tests\Functional\TestCrudEventListener:
         public: true
         autoconfigure: true
