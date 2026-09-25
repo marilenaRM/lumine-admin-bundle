@@ -537,7 +537,7 @@ NavigationDashboard::make(SalesDashboard::class, 'Sales');
 | Method | Description |
 |---|---|
 | `NavigationDashboard::make(string $dashboardClass, ?string $label = null)` | Creates a link to the given `AbstractDashboard` subclass. `$label` overrides the target dashboard's own label when set. |
-| `setPermission(string\|Expression $permission)` | Hides the link when denied. This is the only access check applied to the link itself — see below. |
+| `setPermission(string\|Expression $permission)` | Hides the link when denied. The target dashboard's own required role is also checked — see below. |
 | `getDashboardClass(): string` | Returns the target dashboard class. |
 | `getCustomLabel(): ?string` | Returns the label override, or `null` to fall back to the target dashboard's label. |
 

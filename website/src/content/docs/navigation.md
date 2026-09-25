@@ -9,12 +9,13 @@ By default, all resources are displayed as a flat list in the sidebar, ordered b
 
 ## Navigation items
 
-Three item types are available:
+Four item types are available:
 
 | Type | Description |
 |---|---|
 | `NavigationGroup` | Groups resources under a labelled section header |
 | `NavigationLink` | External link, opens in a new tab |
+| `NavigationDashboard` | Type-safe link to another dashboard |
 | `NavigationSeparator` | Horizontal divider line |
 
 ## NavigationGroup
@@ -39,6 +40,16 @@ NavigationLink::make('Documentation', 'https://marilenarm.github.io/lumine-admin
 ```
 
 Renders an external link in the sidebar, opening in a new tab.
+
+## NavigationDashboard
+
+```php
+use LumineAdmin\Navigation\NavigationDashboard;
+
+NavigationDashboard::make(SalesDashboard::class, 'Sales')
+```
+
+Renders a type-safe link to another dashboard, referenced by class name instead of a hardcoded URL. When two or more dashboards are registered, an automatic "Dashboards" section already links every dashboard the current user may access, so a non-default dashboard stays reachable without any extra configuration — `NavigationDashboard` is a separate, additional link placed inside the default dashboard's own navigation, and may duplicate that automatic section. It is filtered by its own `setPermission()` and, like the automatic section, by the target dashboard's own required role.
 
 ## NavigationSeparator
 

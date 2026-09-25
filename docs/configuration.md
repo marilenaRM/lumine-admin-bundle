@@ -586,7 +586,7 @@ If no `AbstractDashboard` is registered, the dashboard falls back to a stats-car
 
 ## Navigation
 
-Override `configureNavigation()` in your dashboard to customise the sidebar. Only the default dashboard's `configureNavigation()` is read for the sidebar (see [Dashboards](dashboard.md#current-limitations)). Three item types are available: `NavigationGroup`, `NavigationLink`, and `NavigationSeparator`.
+Override `configureNavigation()` in your dashboard to customise the sidebar. Only the default dashboard's `configureNavigation()` is read for the sidebar (see [Dashboards](dashboard.md#current-limitations)). Four item types are available: `NavigationGroup`, `NavigationLink`, `NavigationSeparator`, and `NavigationDashboard`.
 
 Resources can also display a **counter badge** in the sidebar by calling `setBadge()` in their constructor:
 
@@ -629,6 +629,18 @@ use LumineAdmin\Navigation\NavigationLink;
 
 NavigationLink::make('Documentation', 'https://symfony.com/doc/current/index.html'),
 ```
+
+### NavigationDashboard
+
+Places a type-safe link to another dashboard inside the default dashboard's own navigation:
+
+```php
+use LumineAdmin\Navigation\NavigationDashboard;
+
+NavigationDashboard::make(SalesDashboard::class, 'Sales'),
+```
+
+When two or more dashboards are registered, an automatic "Dashboards" section already links every dashboard the current user may access, so a non-default dashboard stays reachable without any extra configuration. `NavigationDashboard` is a separate, additional item for the default dashboard's own navigation — placing one may duplicate that automatic section. It is filtered by its own `setPermission()` and, like the automatic section, by the target dashboard's `#[AsDashboard(requiredRole:)]`; see [Navigation Dashboards](dashboard.md#navigation-dashboards) for the full method table.
 
 ### NavigationSeparator
 
