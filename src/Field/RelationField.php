@@ -111,8 +111,11 @@ final class RelationField extends AbstractField
 
         $options = array_merge(parent::getFormOptions(), [
             'class' => $this->entityClass,
-            'choice_label' => $this->choiceLabel,
         ]);
+
+        if ($this->choiceLabel !== '__toString') {
+            $options['choice_label'] = $this->choiceLabel;
+        }
 
         if (!$this->multiple && !$this->nullable) {
             $options['placeholder'] = '';

@@ -55,6 +55,13 @@ final class RelationFieldTest extends TestCase
         self::assertSame($closure, $field->getFormOptions()['choice_label']);
     }
 
+    public function testGetFormOptionsOmitsChoiceLabelForDefaultSentinel(): void
+    {
+        $field = RelationField::forEntity('category', \stdClass::class);
+
+        self::assertArrayNotHasKey('choice_label', $field->getFormOptions());
+    }
+
     public function testSetChoiceLabel(): void
     {
         $this->field->setChoiceLabel('label');
