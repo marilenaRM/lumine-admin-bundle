@@ -227,22 +227,21 @@ abstract class AbstractResource implements LoggerAwareInterface
 
     /**
      * Names the inverse-side associations (OneToMany, inverse ManyToMany,
-     * inverse OneToOne) the replicated clone should keep instead of having
-     * them emptied. Owning-side associations (ManyToOne, owning side of
-     * OneToOne/ManyToMany) are always kept, by reference, regardless of this
-     * list.
+     * inverse OneToOne) the replicated clone should duplicate or link,
+     * instead of having them emptied. Owning-side associations (ManyToOne,
+     * owning side of OneToOne/ManyToMany) are always kept, by reference,
+     * regardless of this list.
      *
-     * An inverse-side OneToOne association MUST be listed here: unlisted, the
-     * controller still empties it by assigning an ArrayCollection, which
-     * throws a TypeError on a property typed as the related class (or
-     * nullable) instead of Collection — an HTTP 500, not a silent no-op.
+     * An inverse-side OneToOne association left unlisted is set to null on
+     * the clone, like an unlisted collection-valued association is emptied.
      *
-     * Keeping a value here does not duplicate the related record(s): the
-     * clone simply retains what it already holds after PHP's `clone` (and
-     * the entity's own `__clone()`, if any) ran — by default a reference to
-     * the same collection or record as the original. See
-     * docs/actions.md#replicateaction for how to actually duplicate child
-     * records.
+     * A listed association's effect depends on the cardinality of its
+     * owning side: a OneToMany or an inverse OneToOne (owning side ManyToOne
+     * or OneToOne) has each related record COPIED — a new instance with a
+     * generated identifier, re-pointed at the clone, and persisted — one
+     * level deep; an inverse ManyToMany has the clone LINKED to the same
+     * related records, without duplicating anything. See
+     * docs/actions.md#replicateaction for the full rules (DEC-039).
      *
      * @return list<string>
      */

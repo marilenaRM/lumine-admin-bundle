@@ -726,3 +726,24 @@ Consequences :
 - les volumes `composer_cache` existants doivent être recréés (migration documentée dans CONTRIBUTING.md) ;
 - Dagger et la CI ne sont pas concernés : ils ne lisent ni `docker/php/Dockerfile` ni `docker-compose.yml` ;
 - php-fpm ignore la directive `user = www-data` de son pool (NOTICE) quand il ne tourne pas en root ; ses workers tournent sous l'UID de l'hôte, sans changement de configuration du pool.
+
+## DEC-039 - La réplication copie ou lie une association inverse listée selon la cardinalité du côté propriétaire
+
+Statut : accepted
+
+Contexte : `AdminController::replicate()` vidait toute association côté inverse non listée dans `configureReplicateFields()` en lui assignant une `ArrayCollection`, y compris une `OneToOne` inverse typée comme la classe liée (ou nullable) — une `TypeError`, donc une erreur HTTP 500, pas un no-op silencieux. Une association inverse *listée* n'était pas mieux traitée : `clone` étant une copie superficielle, le clone gardait par référence la `PersistentCollection` ou l'objet lié de l'ORIGINAL ; Doctrine n'écrit rien pour un côté inverse, donc après rechargement le clone n'avait aucun de ces enregistrements alors que l'original les gardait tous. C'est le cas de l'exemple documenté dans `docs/actions.md#replicateaction` : lister `items` (une `OneToMany` de `Order`) ne dupliquait aucun `OrderItem` (BKL-363).
+
+Alternatives écartées :
+
+- conserver le contrat de BKL-350 et ne corriger que la `TypeError` : laisse la duplication annoncée par la documentation totalement non implémentée ;
+- dupliquer aussi les enregistrements liés d'une `ManyToMany` inverse : romprait la sémantique d'une relation de classification partagée (une étiquette, une catégorie) en créant des doublons que rien ne distingue des originaux ;
+- étendre `ResourceMetadataInterface` pour exposer cette logique aux implémentations non-Doctrine : romprait la compatibilité (un paramètre ajouté, même par défaut, est une erreur fatale PHP pour une sous-classe qui la redéfinit) et le réplicat reste, depuis BKL-264, une fonctionnalité Doctrine uniquement.
+
+Decision : pour chaque association du côté propriétaire, rien ne change (gardée par référence). Pour une association côté inverse non listée, le contrôleur fixe désormais explicitement `null` pour une association à valeur unique (`OneToOne` inverse) et une `ArrayCollection` vide pour une association à valeurs multiples. Pour une association côté inverse LISTÉE, la règle dépend de la cardinalité du côté PROPRIÉTAIRE (résolue via `$meta->getAssociationMappedByTargetField()` puis `$targetMeta->isCollectionValuedAssociation($mappedBy)`) : si le côté propriétaire est à valeurs multiples (`ManyToMany` inverse), le clone est LIÉ aux mêmes enregistrements liés (ajout à leur collection propriétaire, aucune duplication) ; sinon (`OneToMany`, ou `OneToOne` inverse — le côté propriétaire est `ManyToOne` ou `OneToOne`), chaque enregistrement lié est COPIÉ par un unique helper privé partagé avec la racine (`clone`, identifiants réinitialisés, ses propres associations inverses non gardées réinitialisées de la même façon, un seul niveau de profondeur, pas de récursion dans les petits-enfants), repointé vers le clone via son champ `$mappedBy`, et persisté aux côtés du clone, sans dépendre d'un cascade Doctrine. Le clone complet (copies enfants et collections côté clone comprises) est construit AVANT le `BeforeReplicate` ; l'ajout aux collections propriétaires `ManyToMany` et les `persist()` des copies n'ont lieu qu'après le contrôle `isPropagationStopped()`.
+
+Consequences :
+
+- l'exemple `items` de la démo (BKL-363) est désormais réellement dupliqué : chaque `OrderItem` du clone est un nouvel enregistrement pointant vers le clone, l'original conservant les siens inchangés ;
+- les copies sont profondes sur un seul niveau : une association inverse d'un enfant copié est toujours réinitialisée, jamais copiée à son tour ;
+- une `OneToOne` du côté propriétaire reste gardée par référence, jamais détachée : répliquer un enregistrement dont une `OneToOne` propriétaire pointe vers un enregistrement déjà lié viole donc l'éventuelle contrainte d'unicité de la colonne de jointure — lacune connue, hors périmètre de BKL-363 ;
+- aucune dépréciation : rien n'est encore publié.
