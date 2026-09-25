@@ -35,11 +35,6 @@ final class BulkDeleteActionTest extends TestCase
 
         $removed = [];
         $dataProvider = $this->createMock(DataProviderInterface::class);
-        $dataProvider->method('findOne')
-            ->willReturnMap([
-                ['LumineAdmin\Tests\Application\Entity\Product', '1', $entity1],
-                ['LumineAdmin\Tests\Application\Entity\Product', '2', $entity2],
-            ]);
         $dataProvider->method('remove')
             ->willReturnCallback(function (object $e) use (&$removed): void {
                 $removed[] = $e;
@@ -49,6 +44,11 @@ final class BulkDeleteActionTest extends TestCase
         $resource->method('getEntityClass')->willReturn('LumineAdmin\Tests\Application\Entity\Product');
         $resource->method('canDeleteRecord')->willReturn(true);
         $resource->method('isSoftDeletable')->willReturn(false);
+        $resource->method('findDataItem')
+            ->willReturnMap([
+                ['1', $entity1],
+                ['2', $entity2],
+            ]);
 
         BulkDeleteAction::make()->execute(['1', '2'], $dataProvider, $resource);
 
@@ -58,16 +58,16 @@ final class BulkDeleteActionTest extends TestCase
     public function testExecuteSkipsMissingEntities(): void
     {
         $dataProvider = $this->createMock(DataProviderInterface::class);
-        $dataProvider->expects($this->once())
-            ->method('findOne')
-            ->with('LumineAdmin\Tests\Application\Entity\Product', '99999')
-            ->willReturn(null);
         $dataProvider->expects($this->never())->method('remove');
 
         $resource = $this->createMock(AbstractResource::class);
         $resource->method('getEntityClass')->willReturn('LumineAdmin\Tests\Application\Entity\Product');
         $resource->method('canDeleteRecord')->willReturn(true);
         $resource->method('isSoftDeletable')->willReturn(false);
+        $resource->expects($this->once())
+            ->method('findDataItem')
+            ->with('99999')
+            ->willReturn(null);
 
         BulkDeleteAction::make()->execute(['99999'], $dataProvider, $resource);
     }
@@ -79,11 +79,6 @@ final class BulkDeleteActionTest extends TestCase
 
         $removed = [];
         $dataProvider = $this->createMock(DataProviderInterface::class);
-        $dataProvider->method('findOne')
-            ->willReturnMap([
-                ['LumineAdmin\Tests\Application\Entity\Product', '1', $allowed],
-                ['LumineAdmin\Tests\Application\Entity\Product', '2', $denied],
-            ]);
         $dataProvider->method('remove')
             ->willReturnCallback(function (object $e) use (&$removed): void {
                 $removed[] = $e;
@@ -92,9 +87,42 @@ final class BulkDeleteActionTest extends TestCase
         $resource = $this->createMock(AbstractResource::class);
         $resource->method('getEntityClass')->willReturn('LumineAdmin\Tests\Application\Entity\Product');
         $resource->method('isSoftDeletable')->willReturn(false);
+        $resource->method('findDataItem')
+            ->willReturnMap([
+                ['1', $allowed],
+                ['2', $denied],
+            ]);
 
         BulkDeleteAction::make()->execute(['1', '2'], $dataProvider, $resource);
 
         $this->assertSame([$allowed, $denied], $removed);
+    }
+
+    // Simulates a resource with a custom identifier (e.g. `code`): getEntityIdentifier()
+    // can be overridden by a resource, so the value rendered on the bulk-selection
+    // checkbox is not necessarily the primary key. If execute() resolved ids through a
+    // raw dataProvider->findOne() by PK instead of resource->findDataItem(), it could
+    // remove a different record than the one the resource authorized/selected.
+    public function testExecuteResolvesEntitiesThroughResourceNotByPrimaryKey(): void
+    {
+        $resolvedByResource = new \stdClass();
+        $resolvedByResource->marker = 'resolved-by-resource';
+        $liveByPrimaryKey = new \stdClass();
+        $liveByPrimaryKey->marker = 'live-by-primary-key';
+
+        $dataProvider = $this->createMock(DataProviderInterface::class);
+        $dataProvider->method('findOne')
+            ->with('LumineAdmin\Tests\Application\Entity\Product', '7')
+            ->willReturn($liveByPrimaryKey);
+        $dataProvider->expects($this->once())
+            ->method('remove')
+            ->with($resolvedByResource);
+
+        $resource = $this->createMock(AbstractResource::class);
+        $resource->method('getEntityClass')->willReturn('LumineAdmin\Tests\Application\Entity\Product');
+        $resource->method('isSoftDeletable')->willReturn(false);
+        $resource->method('findDataItem')->with('7')->willReturn($resolvedByResource);
+
+        BulkDeleteAction::make()->execute(['7'], $dataProvider, $resource);
     }
 }
