@@ -3057,6 +3057,28 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSame('New content', $updated->getContent());
     }
 
+    /**
+     * BKL-368: RelationField::forEntity() defaults choiceLabel to the sentinel '__toString',
+     * which getFormOptions() used to forward verbatim as choice_label. Symfony's ChoiceType
+     * resolves a string choice_label via PropertyAccessor, so it 500s with a
+     * NoSuchPropertyException even though Product implements __toString().
+     */
+    public function testOrderItemRelationEditFormRendersWithDefaultChoiceLabel(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $customer = $this->createAdminUser('Order Customer', 'order-customer@test.com');
+        $order = $this->createOrder($customer);
+        $product = $this->createProduct('Relation Field Product');
+        $item = $this->createOrderItem($order, product: $product);
+
+        $crawler = $this->client->request('GET', "/admin/order/{$order->getId()}/relation/items/{$item->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+
+        $selectedOption = $crawler->filter('select[name="form[product]"] option[selected]');
+        self::assertCount(1, $selectedOption, 'The product relation select must have a selected option.');
+        self::assertSame('Relation Field Product', trim($selectedOption->text()));
+    }
+
     public function testRelationDelete(): void
     {
         $article = $this->createArticle('Article For Delete');
