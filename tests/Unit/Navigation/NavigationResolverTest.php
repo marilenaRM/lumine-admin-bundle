@@ -257,6 +257,35 @@ final class NavigationResolverTest extends TestCase
         self::assertEmpty($allPages);
     }
 
+    // --- Non-default dashboard's configureNavigation() is never read ---
+
+    public function testResolveNeverReadsNonDefaultDashboardConfigureNavigation(): void
+    {
+        $defaultDashboard = new class extends AbstractDashboard {
+            public function configureWidgets(): array { return []; }
+
+            public function configureNavigation(): array { return []; }
+        };
+
+        $otherDashboard = new class extends AbstractDashboard {
+            public function configureWidgets(): array { return []; }
+
+            public function configureNavigation(): array
+            {
+                return [NavigationGroup::make('OnlyOnOtherDashboard')->add(NavResolverProductResource::class)];
+            }
+        };
+
+        // $defaultDashboard first so DashboardRegistry::get() returns it (drives configureNavigation)
+        $registry = new DashboardRegistry([$defaultDashboard, $otherDashboard]);
+        $resolver = new NavigationResolver($registry, new ResourceRegistry([new NavResolverProductResource()]), $this->em, new AdminPageRegistry([]), $this->security, $this->createMock(UrlGeneratorInterface::class));
+
+        $result = $resolver->resolve();
+
+        $labels = array_column(array_filter($result, fn ($item) => array_key_exists('label', $item)), 'label');
+        self::assertNotContains('OnlyOnOtherDashboard', $labels);
+    }
+
     // --- NavigationDashboard ---
 
     public function testResolveWithNavigationDashboardIncludesDashboardLinkEntry(): void

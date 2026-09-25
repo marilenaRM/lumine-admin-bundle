@@ -586,7 +586,7 @@ If no `AbstractDashboard` is registered, the dashboard falls back to a stats-car
 
 ## Navigation
 
-Override `configureNavigation()` in your dashboard to customise the sidebar. Three item types are available: `NavigationGroup`, `NavigationLink`, and `NavigationSeparator`.
+Override `configureNavigation()` in your dashboard to customise the sidebar. Only the default dashboard's `configureNavigation()` is read for the sidebar (see [Dashboards](dashboard.md#current-limitations)). Three item types are available: `NavigationGroup`, `NavigationLink`, and `NavigationSeparator`.
 
 Resources can also display a **counter badge** in the sidebar by calling `setBadge()` in their constructor:
 

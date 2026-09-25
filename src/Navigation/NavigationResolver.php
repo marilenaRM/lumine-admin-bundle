@@ -85,7 +85,15 @@ final class NavigationResolver
         return $resolved;
     }
 
-    /** @return list<array<string, mixed>> */
+    /**
+     * The only dashboard whose configureNavigation() feeds the sidebar is the
+     * default one, returned by DashboardRegistry::get() (first isDefault():true,
+     * else the first registered dashboard). Any other registered dashboard's
+     * configureNavigation() is never called here, regardless of which
+     * dashboard's page is currently being viewed.
+     *
+     * @return list<array<string, mixed>>
+     */
     private function computeNavigation(): array
     {
         $navigableResources = $this->getNavigableResources();

@@ -112,7 +112,7 @@ final class AppDashboard extends AbstractDashboard
 
 Resource links are filtered for the current user through the `LUMINE_ADMIN_LIST` voter attribute. Empty resource groups are omitted after filtering; external links and separators are left unchanged. Direct list routes use the same decision.
 
-Only the first registered dashboard service is used by the current registry.
+Only the default dashboard drives the sidebar: `DashboardRegistry::get()` returns the first dashboard with `default: true`, or the first registered dashboard otherwise. `configureNavigation()` of any other registered dashboard is never called, even while that dashboard's own page is being viewed — see [Current Limitations](#current-limitations).
 
 ### Title and Subtitle
 
@@ -448,7 +448,7 @@ The controller calls `resolve()` before rendering; the template can then read re
 
 ## Navigation
 
-Override `configureNavigation()` to control the sidebar. Return navigation value objects in the order they should appear:
+Override `configureNavigation()` to control the sidebar. This only affects the sidebar when the dashboard is the default one (see [Current Limitations](#current-limitations)). When two or more dashboards are registered, an automatic "Dashboards" section already links every dashboard the current user may access, so a non-default dashboard stays reachable without any extra configuration; a `NavigationDashboard` item (see [Navigation Dashboards](#navigation-dashboards)) instead places an additional link inside the default dashboard's own navigation, which may duplicate that section — and, unlike the automatic section, is filtered only by its own `setPermission()`, never by the target dashboard's `requiredRole`, so it can show a link to a page the user is then denied. Return navigation value objects in the order they should appear:
 
 ```php
 use LumineAdmin\Navigation\NavigationGroup;
@@ -537,10 +537,13 @@ NavigationDashboard::make(SalesDashboard::class, 'Sales');
 | Method | Description |
 |---|---|
 | `NavigationDashboard::make(string $dashboardClass, ?string $label = null)` | Creates a link to the given `AbstractDashboard` subclass. `$label` overrides the target dashboard's own label when set. |
+| `setPermission(string\|Expression $permission)` | Hides the link when denied. This is the only access check applied to the link itself — see below. |
 | `getDashboardClass(): string` | Returns the target dashboard class. |
 | `getCustomLabel(): ?string` | Returns the label override, or `null` to fall back to the target dashboard's label. |
 
 The link URL is generated from the target dashboard's `#[AsDashboard(slug:)]`. The item is rendered with `aria-current="page"` when the target dashboard is the one currently being viewed.
+
+`setPermission()` is checked when building the sidebar, but the target dashboard's own `#[AsDashboard(requiredRole:)]` is not: that role is only enforced when the dashboard page itself is requested. A `NavigationDashboard` item with no permission set (or a looser one than the target's `requiredRole`) can therefore render a visible link that leads to a 403.
 
 ### Navigation Separators
 
@@ -615,6 +618,7 @@ When the list is non-empty and the `lumine_admin.showcase_features` configuratio
 ## Current Limitations
 
 - Multiple dashboards can coexist, each accessible at its own slug via `#[AsDashboard(slug:)]`; the first registered dashboard with `default: true` is the home page.
+- The only dashboard whose `configureNavigation()` feeds the sidebar is the default one. A non-default dashboard's `configureNavigation()` is not read for the sidebar even on its own page. With two or more registered dashboards, the automatic "Dashboards" section already lists every dashboard the current user may access (filtered by `#[AsDashboard(requiredRole:)]`, not by `LUMINE_ADMIN_LIST`); a `NavigationDashboard` item from the default dashboard instead places an additional link inside the default dashboard's own navigation, which may duplicate that section and is filtered only by its own `setPermission()`, never by the target's `requiredRole`.
 - Widget closures on `StatsCard` and chart widgets receive only `EntityManagerInterface` and `DashboardFilters`. Widgets that need other services should be implemented as service widgets (class-string) with constructor injection.
 - Table widgets currently order by the resource entity identifier descending and do not expose custom query hooks.
 - Chart widgets require Chart.js to be available to the consuming application frontend.
