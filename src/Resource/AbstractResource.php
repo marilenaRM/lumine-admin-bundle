@@ -227,21 +227,36 @@ abstract class AbstractResource implements LoggerAwareInterface
 
     /**
      * Names the inverse-side associations (OneToMany, inverse ManyToMany,
-     * inverse OneToOne) the replicated clone should duplicate or link,
-     * instead of having them emptied. Owning-side associations (ManyToOne,
-     * owning side of OneToOne/ManyToMany) are always kept, by reference,
-     * regardless of this list.
+     * inverse OneToOne) AND the owning OneToOne associations the replicated
+     * clone should duplicate or link, instead of having them emptied/refused.
+     * A ManyToOne or an owning ManyToMany is always kept, by reference,
+     * regardless of this list — listing one has no effect.
      *
      * An inverse-side OneToOne association left unlisted is set to null on
      * the clone, like an unlisted collection-valued association is emptied.
      *
-     * A listed association's effect depends on the cardinality of its
-     * owning side: a OneToMany or an inverse OneToOne (owning side ManyToOne
-     * or OneToOne) has each related record COPIED — a new instance with a
-     * generated identifier, re-pointed at the clone, and persisted — one
-     * level deep; an inverse ManyToMany has the clone LINKED to the same
-     * related records, without duplicating anything. See
-     * docs/actions.md#replicateaction for the full rules (DEC-039).
+     * This only applies when the owning OneToOne's join column is actually
+     * unique according to the mapping (a single column with a true `unique`
+     * flag, or, for a composite join, a table-level `<field>_uniq`
+     * constraint): an owning OneToOne whose join column is NOT marked unique
+     * — the common case being single-table inheritance (STI), where Doctrine
+     * omits the flag by default, but not the only one, since an explicit
+     * `unique: true` on an STI association still triggers this rule — is kept
+     * by reference, like a ManyToOne, whether or not it is listed. Otherwise,
+     * an owning OneToOne left unlisted is set to null if its join column is
+     * nullable; if the join column is NOT NULL and holds a value, replication
+     * is refused with a \LogicException (its join column is unique, so the
+     * clone can neither share it nor be flushed with an empty value it does
+     * not accept).
+     *
+     * A listed association's effect depends on its kind: a OneToMany or an
+     * inverse OneToOne (owning side ManyToOne or OneToOne) has each related
+     * record COPIED — a new instance with a generated identifier, re-pointed
+     * at the clone, and persisted — one level deep; an inverse ManyToMany has
+     * the clone LINKED to the same related records, without duplicating
+     * anything; an owning OneToOne with a unique join column (nullable or
+     * not) has its related record COPIED one level deep, the same way. See
+     * docs/actions.md#replicateaction for the full rules (DEC-039, DEC-043).
      *
      * @return list<string>
      */

@@ -22,6 +22,10 @@ class ReplicaDetail
     #[ORM\JoinColumn(nullable: false)]
     private ReplicaRecord $record;
 
+    #[ORM\OneToOne(targetEntity: ReplicaBadge::class)]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?ReplicaBadge $badge = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -47,6 +51,18 @@ class ReplicaDetail
     public function setRecord(ReplicaRecord $record): static
     {
         $this->record = $record;
+
+        return $this;
+    }
+
+    public function getBadge(): ?ReplicaBadge
+    {
+        return $this->badge;
+    }
+
+    public function setBadge(?ReplicaBadge $badge): static
+    {
+        $this->badge = $badge;
 
         return $this;
     }
