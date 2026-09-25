@@ -71,6 +71,19 @@ For `CreateAction`, `ShowAction`, `EditAction` and `DeleteAction`, `requireRole(
 
 The global `lumine_admin.security.guard_role` is always checked before resource actions.
 
+Every action extending `AbstractAction` also stores a placement and a color, but only `ExportAction` and `ImportAction` currently render anything different because of them:
+
+```php
+use LumineAdmin\Action\ActionPlacement;
+use LumineAdmin\Action\ExportAction;
+
+ExportAction::make()
+    ->withPlacement(ActionPlacement::Header)
+    ->withColor('primary')
+```
+
+`withPlacement(ActionPlacement $placement)` (`PlaceableActionInterface`) sets `ActionPlacement::List` (the default, rendered inline above the list table) or `ActionPlacement::Header` (rendered in the list page's header, next to the breadcrumb). `getPlacement()` returns the current value. Only `templates/resource/list.html.twig`'s `header_actions` block reads `action.placement`, and it only renders an `export` or `import` action found there — no other action name produces a header button. `withColor(string $color)` (`ColorableActionInterface`) sets the action's visual color, one of `'default'` (the default), `'primary'`, `'danger'`, `'success'` or `'warning'`; any other value throws `\InvalidArgumentException`. `getColor()` returns the current value. Color is only read for the `export` and `import` buttons, both inline in the list body (`templates/components/ResourceList.html.twig`) and in the header (`templates/resource/list.html.twig`); no other action's button uses it. `withPlacement()`/`withColor()` are only available on classes extending `AbstractAction`: `CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`, `ForceDeleteAction`, `ReplicateAction`, `ExportAction`, `ImportAction` and `LinkAction`. `RowAction`, `ModalAction`, `BulkAction`, `BulkDeleteAction` and `BulkForceDeleteAction` do not extend it and have neither method.
+
 ## CRUD Actions
 
 ### `CreateAction`
@@ -112,6 +125,16 @@ DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN')
 ```
 
 Delete is submitted with `POST` and a CSRF token. For soft-deletable resources, deletion calls the resource soft-delete behavior; otherwise the entity is removed. The restore route uses `LUMINE_ADMIN_RESTORE` plus the same `DeleteAction` and `requireRole()` requirement.
+
+### `ForceDeleteAction`
+
+Enables the `admin_resource_force_delete` route (`POST /admin/{resourceSlug}/{id}/force-delete`), permanently removing an entity that bypasses the resource's soft delete.
+
+```php
+ForceDeleteAction::make()->requireRole('ROLE_SUPER_ADMIN')
+```
+
+Only applies to a soft-deletable resource, and only to a record that is already soft-deleted (`isEntityDeleted()`); otherwise the route answers 404. `LUMINE_ADMIN_FORCE_DELETE` is voted twice: once at resource level, without a record, before the CSRF check; once with the record, after the record lookup and `visibleWhen()`/`disabledWhen()`. The controller checks, in order: `lumine_admin.security.guard_role`; that the resource is soft-deletable (404 otherwise); that the `force_delete` action is configured for the resource (403 otherwise); `requireRole()`; the `LUMINE_ADMIN_FORCE_DELETE` permission at resource level (no record yet); the CSRF token (`force_delete.<slug>.<id>`); the record lookup and its soft-deleted state (404); `visibleWhen()`/`disabledWhen()`; and the `LUMINE_ADMIN_FORCE_DELETE` permission again, checked with the record. On success it flashes `flash.force_deleted` and redirects to the resource list.
 
 ### `ReplicateAction`
 
@@ -365,9 +388,9 @@ Row actions only generate links. `requireRole()`, `visibleWhen()` and `disabledW
 Modal actions add row-level forms submitted from the list page.
 
 ```php
-use Doctrine\ORM\EntityManagerInterface;
 use LumineAdmin\Action\ModalAction;
 use LumineAdmin\Action\ModalActionCollection;
+use LumineAdmin\DataProvider\DataProviderInterface;
 use LumineAdmin\Field\NumberField;
 
 public function configureModalActions(): ModalActionCollection
@@ -382,7 +405,7 @@ public function configureModalActions(): ModalActionCollection
                     ->setMin(1)
                     ->setMax(100),
             ])
-            ->handle(function (object $record, array $data, EntityManagerInterface $em): void {
+            ->handle(function (object $record, array $data, DataProviderInterface $dataProvider): void {
                 $record->applyDiscount((int) $data['percent']);
             })
             ->requireRole('ROLE_MANAGER'),
@@ -398,7 +421,7 @@ The modal handler receives:
 |---|---|---|
 | `$record` | `object` | The record addressed by the row action. |
 | `$data` | `array` | Submitted form data keyed by field name. |
-| `$em` | `EntityManagerInterface` | Entity manager used by the bundle. |
+| `$dataProvider` | `DataProviderInterface` | Data provider used by the bundle. |
 
 Authorization checks the global guard role, the modal action `requireRole()`, its visibility/disabled conditions and `LUMINE_ADMIN_EDIT` for the record unless `skipRecordPermissionCheck()` is configured. Conditions are checked on both GET and POST.
 
@@ -414,6 +437,27 @@ Error handling:
 | Success | The transaction is committed, a success flash is shown, and the user is redirected to the resource list. |
 
 Use modal actions for small record-level workflows. For full CRUD or multi-step workflows, prefer a dedicated route or resource.
+
+### Secondary actions
+
+A modal can attach one or more `ModalSecondaryAction`s to run instead of its primary `handle()`:
+
+```php
+use LumineAdmin\Action\ModalAction;
+use LumineAdmin\Action\ModalSecondaryAction;
+use LumineAdmin\DataProvider\DataProviderInterface;
+
+ModalAction::make('ship')
+    ->setLabel('Ship order')
+    ->handle(fn (object $record, array $data, DataProviderInterface $dataProvider) => $record->ship())
+    ->addSecondaryAction(
+        ModalSecondaryAction::make('cancel')
+            ->setLabel('Cancel instead')
+            ->action(fn (object $record, array $data, DataProviderInterface $dataProvider) => $record->cancel()),
+    );
+```
+
+`ModalSecondaryAction::make(string $name)` creates it; `setLabel(string $label)` sets its button label; `action(callable $handler)` sets the handler, called as `(object $record, array $data, DataProviderInterface $dataProvider): void`. `ModalAction::addSecondaryAction(ModalSecondaryAction $action)` attaches it, keyed by name. The submitted form carries a `_secondary_action` field naming which one of the modal's secondary actions runs in place of its primary handler; when absent, empty, or naming a secondary action that was never attached, the primary `handle()` runs as usual. Unlike the primary handler, a secondary action's `execute()` returns directly without going through `executeWithLifecycle()`: the modal's `validateUsing()`, `before()` and `after()` hooks are never called for it.
 
 ## Tooltips
 

@@ -57,7 +57,7 @@ src/
 │   ├── InlineCreateController.php # Turbo Frame endpoint for inline creation in a RelationField
 │   ├── LocaleController.php       # Locale switching via cookie
 │   ├── NotificationController.php # JSON endpoint for notifications (mark as read)
-│   └── ReactiveFormController.php # Endpoint for reactive form partial reloads
+│   └── ReactiveFormController.php # JSON compute endpoint for reactive fields (POST /admin/reactive/compute), guarded by guard_role then the resource's create-or-edit permission (or parent EDIT plus the relation manager's create/edit action)
 │
 ├── Dashboard/
 │   ├── AbstractDashboard.php      # Tag lumine_admin.dashboard: configureWidgets(), configureFilters()
@@ -601,7 +601,7 @@ Each Stimulus controller lives in `assets/controllers/` and follows the `lumine_
 | `lumine_shortcuts` | Global keyboard shortcuts |
 | `lumine_notifications` | Notification panel (polling or Mercure SSE) |
 | `lumine_toast` | Animated flash messages |
-| `lumine_reactive_form` | Partial form reload via Turbo Frame |
+| `lumine_reactive_form` | Evaluates form conditions client-side and calls `/admin/reactive/compute`, guarded by `guard_role` then create/edit, for computed fields (no Turbo Frame) |
 | `lumine_layout` | Sidebar toggle + dark mode |
 | `chart` | Chart.js wrapper (bar, line, pie) |
 
