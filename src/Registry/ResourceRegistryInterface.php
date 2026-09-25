@@ -17,4 +17,7 @@ interface ResourceRegistryInterface
 
     /** @param class-string $class */
     public function getByClass(string $class): ?AbstractResource;
+
+    /** @param class-string $entityClass */
+    public function findByEntityClass(string $entityClass): ?AbstractResource;
 }

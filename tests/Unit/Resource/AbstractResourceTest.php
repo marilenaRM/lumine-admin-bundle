@@ -288,6 +288,48 @@ final class AbstractResourceTest extends TestCase
         self::assertTrue($resource->isSoftDeletable());
     }
 
+    public function testIsEntityDeletedReturnsTrueWhenDeletedAtIsSet(): void
+    {
+        $resource = new class extends AbstractResource {
+            public function getEntityClass(): string { return BklSiblingOne::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+
+        $entity = new BklSiblingOne();
+        $entity->deletedAt = new \DateTimeImmutable();
+
+        self::assertTrue($resource->isEntityDeleted($entity));
+    }
+
+    public function testIsEntityDeletedReturnsFalseWhenDeletedAtIsNull(): void
+    {
+        $resource = new class extends AbstractResource {
+            public function getEntityClass(): string { return BklSiblingOne::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+
+        self::assertFalse($resource->isEntityDeleted(new BklSiblingOne()));
+    }
+
+    public function testIsEntityDeletedReturnsFalseInsteadOfThrowingForASiblingSubclass(): void
+    {
+        // BKL-370: an STI-style hierarchy where BklSiblingOne and BklSiblingTwo both
+        // extend BklSiblingParent, but only BklSiblingOne declares 'deletedAt'. A
+        // resource whose getEntityClass() is BklSiblingOne must not throw when
+        // asked about a BklSiblingTwo instance (a sibling, not an instance of
+        // BklSiblingOne) — e.g. the first row of a mixed-type collection resolved
+        // the resource for a different concrete class than the row being checked.
+        $resource = new class extends AbstractResource {
+            public function getEntityClass(): string { return BklSiblingOne::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+
+        self::assertFalse($resource->isEntityDeleted(new BklSiblingTwo()));
+    }
+
     public function testConfigureFormOptionsReturnsEmptyArrayByDefault(): void
     {
         $resource = $this->bareResource();
@@ -383,4 +425,18 @@ final class InvalidAttributePaginatedResource extends AbstractResource
     public function getEntityClass(): string { return \stdClass::class; }
     public function configureFields(): FieldCollection { return FieldCollection::make(); }
     public function configureActions(): ActionCollection { return ActionCollection::make(); }
+}
+
+// BKL-370: sibling classes for testIsEntityDeletedReturnsFalseInsteadOfThrowingForASiblingSubclass().
+class BklSiblingParent
+{
+}
+
+class BklSiblingOne extends BklSiblingParent
+{
+    public ?\DateTimeImmutable $deletedAt = null;
+}
+
+class BklSiblingTwo extends BklSiblingParent
+{
 }

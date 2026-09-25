@@ -102,6 +102,8 @@ final class MercureResourceSubscriberTest extends TestCase
             public function has(string $slug): bool { return false; }
 
             public function getByClass(string $class): ?AbstractResource { return null; }
+
+            public function findByEntityClass(string $entityClass): ?AbstractResource { return null; }
         };
     }
 

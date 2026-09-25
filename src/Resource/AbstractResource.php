@@ -336,11 +336,28 @@ abstract class AbstractResource implements LoggerAwareInterface
         if ($entity instanceof SoftDeletableInterface) {
             return $entity->getDeletedAt() !== null;
         }
-        $ref = new \ReflectionClass($entity);
+        // Reflect the resource's declared entity class, not $entity's own runtime
+        // class: a classic (non-lazy-ghost) Doctrine proxy's generated class body
+        // carries none of the entity's own properties, so
+        // hasProperty()/getProperty() on it report 'deletedAt' as not existing at
+        // all, even though it is inherited from the real entity class. Reflecting
+        // the real class and reading the value through the (possibly proxied)
+        // $entity instance works for both a plain entity and any proxy of it.
+        $ref = new \ReflectionClass($this->getEntityClass());
         if (!$ref->hasProperty('deletedAt')) {
             return false;
         }
-        return $ref->getProperty('deletedAt')->getValue($entity) !== null;
+        $prop = $ref->getProperty('deletedAt');
+        // getValue() requires $entity to be an instance of the property's
+        // declaring class: under single-table inheritance, this resource's
+        // entity class may not be an ancestor of every row it is asked about
+        // (a sibling subclass under the same parent), and getValue() throws
+        // ReflectionException instead of returning a usable result.
+        if (!$entity instanceof ($prop->getDeclaringClass()->getName())) {
+            return false;
+        }
+
+        return $prop->getValue($entity) !== null;
     }
 
     public function softDelete(object $entity): void
