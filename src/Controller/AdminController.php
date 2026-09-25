@@ -52,6 +52,7 @@ use LumineAdmin\Resource\AbstractResource;
 use LumineAdmin\Resource\ResourceListUrlState;
 use LumineAdmin\Security\AdminAuthorizationSubject;
 use LumineAdmin\Security\AdminPermission;
+use LumineAdmin\Security\LocalRedirectPath;
 use LumineAdmin\Service\ExportService;
 use LumineAdmin\Service\ImportService;
 use Psr\Container\ContainerInterface;
@@ -1820,13 +1821,7 @@ final class AdminController extends AbstractController
 
     private function getLocalRedirectPath(Request $request): ?string
     {
-        $path = $request->query->getString('_redirect');
-
-        if ($path === '' || !str_starts_with($path, '/') || str_starts_with($path, '//') || str_contains($path, "\n") || str_contains($path, "\r")) {
-            return null;
-        }
-
-        return $path;
+        return LocalRedirectPath::sanitize($request->query->getString('_redirect'));
     }
 
     private function shouldDispatch(string $operation): bool

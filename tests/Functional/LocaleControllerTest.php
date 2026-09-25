@@ -8,6 +8,7 @@ use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use LumineAdmin\Controller\LocaleController;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -106,6 +107,34 @@ final class LocaleControllerTest extends WebTestCase
 
         // Protocol-relative target is rejected — falls back to dashboard
         $this->assertResponseRedirects('/admin');
+    }
+
+    #[DataProvider('unsafeTargetProvider')]
+    public function testSwitchLocaleIgnoresUnsafeTarget(string $target): void
+    {
+        $email = 'locale-unsafe-' . md5($target) . '@test.com';
+        $this->client->loginUser($this->createAdminUser('Admin Unsafe', $email));
+        $token = $this->establishSessionAndGetCsrfToken();
+
+        $this->client->request('POST', '/admin/_locale', [
+            'locale' => 'en',
+            '_locale_token' => $token,
+            'target' => $target,
+        ]);
+
+        // Unsafe target is rejected — falls back to dashboard
+        $this->assertResponseRedirects('/admin');
+    }
+
+    public static function unsafeTargetProvider(): array
+    {
+        return [
+            'leading backslash' => ['/\evil.example.com'],
+            'tab before second slash' => ["/\t/evil.example.com"],
+            'newline before second slash' => ["/\n/evil.example.com"],
+            'double backslash unc' => ['\\\\evil.example.com'],
+            'space before second slash' => ['/ /evil.example.com'],
+        ];
     }
 
     public function testSwitchToInvalidLocaleThrowsBadRequest(): void

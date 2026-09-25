@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LumineAdmin\Controller;
 
+use LumineAdmin\Security\LocalRedirectPath;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -48,20 +49,15 @@ final class LocaleController extends AbstractController
     private function resolveRedirectTarget(Request $request): string
     {
         $target = (string) $request->request->get('target', '');
-        if ($this->isSafeLocalRedirectTarget($target)) {
-            return $target;
+        if (($sanitizedTarget = LocalRedirectPath::sanitize($target)) !== null) {
+            return $sanitizedTarget;
         }
 
         $referer = (string) $request->headers->get('referer', '');
-        if ($this->isSafeLocalRedirectTarget($referer)) {
-            return $referer;
+        if (($sanitizedReferer = LocalRedirectPath::sanitize($referer)) !== null) {
+            return $sanitizedReferer;
         }
 
         return $this->generateUrl('admin_dashboard');
-    }
-
-    private function isSafeLocalRedirectTarget(string $target): bool
-    {
-        return str_starts_with($target, '/') && !str_starts_with($target, '//');
     }
 }
