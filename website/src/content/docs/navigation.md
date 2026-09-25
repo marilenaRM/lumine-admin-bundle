@@ -5,7 +5,7 @@ description: Customise the sidebar with groups, external links, separators, and 
 
 ## Overview
 
-By default, all resources are displayed as a flat list in the sidebar, ordered by their `order` attribute. Override `configureNavigation()` in your dashboard to customise the structure.
+By default, all resources are displayed as a flat list in the sidebar, ordered by their `order` attribute. Override `configureNavigation()` in your dashboard to customise the structure. Only the default dashboard's `configureNavigation()` is read for the sidebar.
 
 ## Navigation items
 

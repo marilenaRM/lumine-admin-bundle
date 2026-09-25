@@ -62,7 +62,7 @@ CRUD (Create/Edit/Delete/Show/ForceDelete), Export, Import, **BulkAction** (call
 ### 2.7 Navigation & Dashboards
 
 - `configureNavigation()` : **`NavigationGroup`** (collapsible, ouverture/fermeture au clic, état persisté), `NavigationLink` (externe), **`NavigationDashboard`** (référencer un autre dashboard par FQCN dans la sidebar), `NavigationSeparator` ; catch-all des ressources non groupées.
-- **Multi-dashboards** (`#[AsDashboard]`, BKL-186) : plusieurs dashboards par domaine, `requiredRole`, `default`, slug. `NavigationDashboard` permet d'exposer un dashboard lié dans la sidebar d'un autre.
+- **Multi-dashboards** (`#[AsDashboard]`, BKL-186) : plusieurs dashboards par domaine, `requiredRole`, `default`, slug. `NavigationDashboard` permet d'exposer, depuis la navigation du dashboard par défaut, un lien vers un autre dashboard.
 - Widgets : `StatsCard`, `PieChart`/`LineChart`/`BarChart` (Chart.js v4 via AssetMapper), `AbstractTableWidget`, filtres de dashboard partagés (`DashboardFilters`), `configureListWidgets()` filter-aware sur la liste.
 - **Pages custom** : `#[AsAdminPage]` / `AbstractAdminPage` (route, groupe, rôle).
 

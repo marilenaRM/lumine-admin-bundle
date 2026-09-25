@@ -16,7 +16,22 @@ abstract class AbstractDashboard
      */
     abstract public function configureWidgets(): array;
 
-    /** @return NavigationItemInterface[] */
+    /**
+     * Returns navigation items rendered in the sidebar.
+     *
+     * Only consulted for the **default** dashboard: the one returned by
+     * DashboardRegistry::get() (the first with isDefault():true, or the
+     * first registered dashboard otherwise). A non-default dashboard's
+     * configureNavigation() is never read for the sidebar, even while that
+     * dashboard's own page is being viewed. When two or more dashboards are
+     * registered, an automatic "Dashboards" section already links every
+     * dashboard the current user may access, so a non-default dashboard
+     * remains reachable without this method. A NavigationDashboard item
+     * returned here places an additional link inside the default
+     * dashboard's own navigation, which may duplicate that section.
+     *
+     * @return NavigationItemInterface[]
+     */
     public function configureNavigation(): array
     {
         return [];
