@@ -42,6 +42,8 @@ TextField::make('name')
     ->onlyOnDetail()             // shown on detail view only
 ```
 
+`setSortable()` only takes effect for a field declared this way: the list, its LiveComponent re-render and the export ignore a `sort` value that names an undeclared field, a hidden one, or one restricted by `setPermission()`. Sorting by a related entity's property needs a dotted field, e.g. `TextField::make('customer.name')->setSortable()->hideOnForm()` — the dotted name is not a valid form field name, so it must never reach the form.
+
 ### Conditional fields
 
 Every field accepts `withVisibleWhen(string $watchField, string $op, mixed $value)`, `withDisabledWhen(...)` and `withRequiredWhen(...)` — same signature, one condition of each kind per field.

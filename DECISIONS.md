@@ -747,3 +747,23 @@ Consequences :
 - les copies sont profondes sur un seul niveau : une association inverse d'un enfant copié est toujours réinitialisée, jamais copiée à son tour ;
 - une `OneToOne` du côté propriétaire reste gardée par référence, jamais détachée : répliquer un enregistrement dont une `OneToOne` propriétaire pointe vers un enregistrement déjà lié viole donc l'éventuelle contrainte d'unicité de la colonne de jointure — lacune connue, hors périmètre de BKL-363 ;
 - aucune dépréciation : rien n'est encore publié.
+## DEC-040 - Un tri, chemin de relation compris, n'est honoré que pour un champ déclaré, triable, visible et autorisé
+
+Statut : accepted
+
+Contexte : `AbstractResource::buildFilteredQueryBuilder()` n'appliquait la garde « déclaré dans `configureFields()`, `isSortable()`, non masqué par `hideWhen()` » qu'au tri sur un champ direct ; un tri `sort=relation.champ` ne vérifiait que l'existence de l'association Doctrine `relation` et joignait `$relField` directement dans `ORDER BY`, sans passer par `configureFields()` ni par `setPermission()`. Le même défaut existait dans `buildGenericDataQuery()` pour le tri direct, qui vérifiait `isSortable()`/`hideWhen()` mais pas `setPermission()`. Un `sort=customer.name, e.email` traversait tel quel jusqu'à `QueryBuilder::orderBy()`. `ResourceListComponent::buildQueryBuilder()` transmet son LiveProp `sort` réinscriptible et `AdminController::export()` transmet `?sort=` brut ; les deux ne passent par aucune autre validation (BKL-362).
+
+Alternatives écartées :
+
+- autoriser tout `relation.*` dès qu'une `RelationField` nommée `relation` est déclarée : exposerait en tri toutes les colonnes de l'entité liée, y compris des colonnes jamais destinées à l'index ;
+- faire correspondre `relation.<nameField>` à partir de `RelationField::forEntity()` : introduirait une fonctionnalité que l'interface n'émet jamais, pour un gain nul ;
+- valider dans `ResourceListComponent` et `AdminController` : duplique la règle à deux endroits, et laisse la construction de requête elle-même ouverte à tout appelant direct.
+
+Decision : un nouvel assistant privé `AbstractResource::isSortAllowed(FieldCollection $fields, string $sort): bool` applique la même règle que `FieldCollection::getSortableFields(?Security)` — déclaré, `isSortable()`, non masqué, autorisé par `setPermission()` — au `sort` complet, chemin de relation compris. `buildFilteredQueryBuilder()` ne joint et ne trie sur `rel_<relation>.<sous-champ>` que si `isSortAllowed()` accepte le `sort` dans son intégralité et que `<relation>` est une association Doctrine ; sinon l'ordre retombe sur `<alias racine>.<identifiant> DESC` et aucune jointure n'est ajoutée pour le tri. Le même assistant remplace la vérification inline de `buildGenericDataQuery()` pour le tri direct. La branche de réordonnancement (BKL-331/DEC-029) reste inchangée et prioritaire.
+
+Consequences :
+
+- un `sort=customer.name` non déclaré, ou déclaré sans `setSortable()`, masqué, ou refusé par `setPermission()`, retombe désormais sur l'ordre par défaut au lieu d'être honoré ;
+- pour trier sur une propriété d'une entité liée, il faut désormais déclarer un champ pointé, par exemple `TextField::make('customer.name')->setSortable()->hideOnForm()` ;
+- la correction s'applique à la fois à la liste, à son LiveComponent et à l'export CSV/XLSX, puisque les trois passent par `buildFilteredQueryBuilder()`/`buildGenericDataQuery()` ;
+- le lien d'en-tête de tri de `Table.html.twig` transporte désormais `tab`, et les liens de `Pagination.html.twig` transportent `groupBy`/`groupDir`.

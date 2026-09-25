@@ -1,4 +1,4 @@
-{% props total, perPage, page, resourceSlug, sort, dir, q, filters, showDeleted, tab %}
+{% props total, perPage, page, resourceSlug, sort, dir, q, filters, showDeleted, tab, groupBy = '', groupDir = 'asc' %}
 {% set lastPage = (total / perPage)|round(0, 'ceil') %}
 {% if lastPage > 1 %}
     <div {{ attributes.defaults({class: 'flex items-center justify-between border-t border-ink-200 dark:border-ink-700 px-4 py-3'}) }}>
@@ -8,20 +8,20 @@
         </p>
         <div class="flex items-center gap-1">
             {% if page > 1 %}
-                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page - 1, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted, tab: tab ?: null}) }}"
+                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page - 1, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted, tab: tab ?: null, groupBy: groupBy ?: null, groupDir: groupBy ? groupDir : null}) }}"
                    class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3 py-1.5 text-sm font-medium text-ink-600 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-700 transition-colors">
                     {{ 'pagination.previous'|trans({}, 'LumineAdminBundle') }}
                 </a>
             {% endif %}
             {% for p in max(1, page - 2)..min(lastPage, page + 2) %}
-                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: p, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted, tab: tab ?: null}) }}"
+                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: p, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted, tab: tab ?: null, groupBy: groupBy ?: null, groupDir: groupBy ? groupDir : null}) }}"
                    class="font-tabular rounded-md px-3 py-1.5 text-sm font-medium transition-colors
                           {{ p == page ? 'bg-primary-600 text-white shadow-[var(--shadow-raised)]' : 'border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-ink-600 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-700' }}">
                     {{ p }}
                 </a>
             {% endfor %}
             {% if page < lastPage %}
-                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page + 1, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted, tab: tab ?: null}) }}"
+                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page + 1, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted, tab: tab ?: null, groupBy: groupBy ?: null, groupDir: groupBy ? groupDir : null}) }}"
                    class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3 py-1.5 text-sm font-medium text-ink-600 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-700 transition-colors">
                     {{ 'pagination.next'|trans({}, 'LumineAdminBundle') }}
                 </a>

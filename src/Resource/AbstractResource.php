@@ -457,21 +457,18 @@ abstract class AbstractResource implements LoggerAwareInterface
                 // BKL-331: the reorder field is honored whether or not configureFields() declares it (DEC-029).
                 $qb->orderBy($alias . '.' . $sort, $dir)
                     ->addOrderBy($alias . '.' . $idField, 'ASC');
-            } elseif (str_contains($sort, '.')) {
-                [$relation, $relField] = explode('.', $sort, 2);
-                $meta = $em->getClassMetadata($this->getEntityClass());
-                if ($meta->hasAssociation($relation)) {
-                    $joinAlias = $ensureJoin($relation);
-                    $qb->orderBy($joinAlias . '.' . $relField, $dir);
+            } elseif ($this->isSortAllowed($fields, $sort)) {
+                if (str_contains($sort, '.')) {
+                    [$relation, $relField] = explode('.', $sort, 2);
+                    $meta = $em->getClassMetadata($this->getEntityClass());
+                    if ($meta->hasAssociation($relation)) {
+                        $joinAlias = $ensureJoin($relation);
+                        $qb->orderBy($joinAlias . '.' . $relField, $dir);
+                    } else {
+                        $qb->orderBy($alias . '.' . $idField, 'DESC');
+                    }
                 } else {
-                    $qb->orderBy($alias . '.' . $idField, 'DESC');
-                }
-            } elseif ($fields->has($sort)) {
-                $sortField = $fields->get($sort);
-                if ($sortField->isSortable() && !$sortField->isHidden($this->security)) {
                     $qb->orderBy($alias . '.' . $sort, $dir);
-                } else {
-                    $qb->orderBy($alias . '.' . $idField, 'DESC');
                 }
             } else {
                 $qb->orderBy($alias . '.' . $idField, 'DESC');
@@ -537,12 +534,9 @@ abstract class AbstractResource implements LoggerAwareInterface
             $query->addSort('e.' . $sort, $dir);
             $query->addSort('e.id', 'ASC');
             $applied = true;
-        } elseif ($sort !== '' && !str_contains($sort, '.') && $fields->has($sort)) {
-            $sortField = $fields->get($sort);
-            if ($sortField->isSortable() && !$sortField->isHidden($this->security)) {
-                $query->addSort('e.' . $sort, $dir);
-                $applied = true;
-            }
+        } elseif ($sort !== '' && !str_contains($sort, '.') && $this->isSortAllowed($fields, $sort)) {
+            $query->addSort('e.' . $sort, $dir);
+            $applied = true;
         }
         if (!$applied) {
             $query->addSort('e.id', 'DESC');
@@ -654,6 +648,14 @@ abstract class AbstractResource implements LoggerAwareInterface
     private function isReorderSort(string $sort): bool
     {
         return $this->isReorderable() && $sort === $this->getReorderField();
+    }
+
+    // BKL-362: a sort is honored only for a field declared in configureFields()
+    // that is sortable, not hidden and permission-granted — same rule as
+    // FieldCollection::getSortableFields(), including for a dotted relation path.
+    private function isSortAllowed(FieldCollection $fields, string $sort): bool
+    {
+        return $fields->has($sort) && \in_array($fields->get($sort), $fields->getSortableFields($this->security), true);
     }
 
     /**

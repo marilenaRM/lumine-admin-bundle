@@ -354,6 +354,8 @@ interface SecuredFieldInterface
 
 `$permission` accepts a Symfony role string or a `Symfony\Component\ExpressionLanguage\Expression` instance; any other type throws `\InvalidArgumentException`. Unlike `hideWhen()`, this is a genuine authorization boundary: `FieldCollection::isFieldPermissionGranted()` evaluates the permission and filters restricted fields from `getListFields()`, `getFormFields()`, `getDetailFields()`, `getSearchableFields()` and `getSortableFields()` — they never reach rendering, form binding or submission handling.
 
+The list query and its CSV/XLSX export apply the same rule to the `sort` query parameter, dotted relation paths included: a `sort` is only honored for a field that is declared, sortable, visible and permission-granted.
+
 Field-level permissions apply independently of resource- and record-level authorization; a field can be hidden from a user who otherwise has `LUMINE_ADMIN_EDIT` on the record.
 
 ### Permission Validation Conflict Detection (Dev-Time Diagnostic)
