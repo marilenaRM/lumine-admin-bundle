@@ -272,7 +272,7 @@ Bulk action forms submit to `admin_resource_bulk` with `POST`, selected IDs and 
 BulkDeleteAction::make()->requireRole('ROLE_SUPER_ADMIN')
 ```
 
-It finds each selected entity by ID. Soft-deletable resources are soft-deleted; other resources are removed. Missing IDs are ignored.
+It resolves each selected id through the resource's `findDataItem()`. Soft-deletable resources are soft-deleted; other resources are removed. Missing IDs are ignored.
 
 ### `BulkForceDeleteAction`
 

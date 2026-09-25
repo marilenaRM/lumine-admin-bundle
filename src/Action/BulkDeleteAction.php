@@ -33,10 +33,12 @@ final class BulkDeleteAction implements BulkActionInterface
 
     public function execute(array $ids, DataProviderInterface $dataProvider, AbstractResource $resource): void
     {
-        $class = $resource->getEntityClass();
         $softDeletable = $resource->isSoftDeletable();
+        // Resolve through the resource, like the controller's filter: a resource whose
+        // getEntityIdentifier()/findDataItem() resolve by something other than the primary
+        // key must see the same record here as in the authorization check.
         foreach ($ids as $id) {
-            $entity = $dataProvider->findOne($class, $id);
+            $entity = $resource->findDataItem($id);
             if ($entity === null) {
                 continue;
             }

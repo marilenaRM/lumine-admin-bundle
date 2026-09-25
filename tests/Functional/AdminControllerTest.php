@@ -1193,6 +1193,61 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseRedirects();
     }
 
+    public function testBulkDeleteResolvesIdsThroughTheResourceNotByPrimaryKey(): void
+    {
+        // ArticleResource overrides getEntityIdentifier() to the slug (falling back to
+        // the id) and findDataItem() to resolve by slug first. article1 has no slug, so
+        // its checkbox value is its own id; article2's slug is deliberately set to that
+        // same string, so a naive dataProvider->findOne() by primary key on that value
+        // resolves to article1 instead of the article the checkbox (and the controller's
+        // own authorization) actually pointed at.
+        $article1 = $this->createArticle('No Slug Article');
+        $article2 = $this->createArticleWithSlug('Colliding Slug Article', (string) $article1->getId());
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article');
+        $this->assertResponseIsSuccessful();
+
+        $token = $crawler->filter('form[action*="/bulk/bulk_delete"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/article/bulk/bulk_delete', [
+            '_token' => $token,
+            'ids' => [(string) $article1->getId()],
+        ]);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $reloadedArticle1 = $this->em->getRepository(Article::class)->find($article1->getId());
+        $reloadedArticle2 = $this->em->getRepository(Article::class)->find($article2->getId());
+
+        $this->assertNotNull($reloadedArticle1);
+        $this->assertNull($reloadedArticle1->getDeletedAt());
+        $this->assertNotNull($reloadedArticle2);
+        $this->assertNotNull($reloadedArticle2->getDeletedAt());
+    }
+
+    public function testBulkDeleteWithNonNumericSlugDoesNotReturn500(): void
+    {
+        $article = $this->createArticleWithSlug('Plain Slug Article', 'hello-world');
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article');
+        $this->assertResponseIsSuccessful();
+
+        $token = $crawler->filter('form[action*="/bulk/bulk_delete"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/article/bulk/bulk_delete', [
+            '_token' => $token,
+            'ids' => ['hello-world'],
+        ]);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $reloaded = $this->em->getRepository(Article::class)->find($article->getId());
+        $this->assertNotNull($reloaded);
+        $this->assertNotNull($reloaded->getDeletedAt());
+    }
+
     public function testBulkActionLifecycleCommitsSuccessfulHooks(): void
     {
         $product = $this->createProduct('Bulk lifecycle');
