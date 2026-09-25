@@ -121,11 +121,17 @@ final class AdminControllerReorderTest extends WebTestCase
     }
 
     /**
-     * setUp() truncates with RESTART IDENTITY, so ids are 1, 2, 3 in this
-     * order. Shared by the tests below that need the same Tag A (position
-     * 2), Tag B (position 1), Tag C (position 2) fixture.
+     * setUp() truncates with RESTART IDENTITY, but on PostgreSQL a
+     * GeneratedValue(AUTO) column resolved to a standalone sequence (ORM 2)
+     * is not reset by it, so ids cannot be assumed to be 1, 2, 3. Callers
+     * must read ids from the returned entities. Shared by the tests below
+     * that need the same Tag A (position 2), Tag B (position 1), Tag C
+     * (position 2) fixture, persisted in that order so the tie-break
+     * between A and C relies on A getting the lower id.
+     *
+     * @return array{A: Tag, B: Tag, C: Tag}
      */
-    private function persistTagsAbc(): void
+    private function persistTagsAbc(): array
     {
         $tagA = (new Tag())->setName('Tag A')->setPosition(2);
         $tagB = (new Tag())->setName('Tag B')->setPosition(1);
@@ -134,6 +140,8 @@ final class AdminControllerReorderTest extends WebTestCase
         $this->em->persist($tagB);
         $this->em->persist($tagC);
         $this->em->flush();
+
+        return ['A' => $tagA, 'B' => $tagB, 'C' => $tagC];
     }
 
     /**
@@ -243,23 +251,22 @@ final class AdminControllerReorderTest extends WebTestCase
     {
         $this->client->loginUser($this->createAdminUser());
 
-        $this->persistTagsAbc();
+        $tags = $this->persistTagsAbc();
 
-        // Order is Tag B, Tag A, Tag C. Before BKL-344 (id DESC: C, B, A),
-        // Tag B's links would go to 3 and 1, and Tag C would have no
-        // Previous and a Next to 2.
-        $crawler = $this->client->request('GET', '/admin/tag/2/edit');
+        // Order is Tag B, Tag A, Tag C. Under id DESC, Tag B's Previous
+        // would be Tag C and its Next Tag A; Tag C would have no Previous.
+        $crawler = $this->client->request('GET', sprintf('/admin/tag/%d/edit', $tags['B']->getId()));
         $this->assertResponseIsSuccessful();
         $this->assertSelectorNotExists('a[aria-label="Previous"]');
         $this->assertSame(
-            '/admin/tag/1/edit',
+            sprintf('/admin/tag/%d/edit', $tags['A']->getId()),
             $crawler->filter('a[aria-label="Next"]')->attr('href'),
         );
 
-        $crawler = $this->client->request('GET', '/admin/tag/3/edit');
+        $crawler = $this->client->request('GET', sprintf('/admin/tag/%d/edit', $tags['C']->getId()));
         $this->assertResponseIsSuccessful();
         $this->assertSame(
-            '/admin/tag/1/edit',
+            sprintf('/admin/tag/%d/edit', $tags['A']->getId()),
             $crawler->filter('a[aria-label="Previous"]')->attr('href'),
         );
         $this->assertSelectorNotExists('a[aria-label="Next"]');
