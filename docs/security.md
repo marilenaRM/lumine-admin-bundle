@@ -323,11 +323,19 @@ All generated action endpoints re-evaluate `visibleWhen()` and `disabledWhen()` 
 
 ## Relation Managers
 
-Relation manager routes check the global guard role. Delete routes also require a CSRF token.
+Relation manager routes check the global guard role, then a resource-level permission on the parent: the dedicated list page requires `LUMINE_ADMIN_VIEW` on the parent record; create, edit and delete require `LUMINE_ADMIN_EDIT` on the parent record, the matching action (`create`, `edit` or `delete`) to be configured in the relation manager's `configureActions()`, and that action's `requireRole()` when set. Delete also requires a CSRF token.
 
 Relation managers do not currently have dedicated permission hooks. Register relation managers only for workflows that are safe for every user who can access the parent resource, or enforce stricter rules in entity methods, validators or separate application routes.
 
 For edit and delete, the controller verifies child ownership when Doctrine metadata exposes `mappedBy` or `inversedBy` mapping information from the parent association. This ownership check prevents obvious cross-parent URL tampering in supported mappings, but it is not a complete authorization policy.
+
+## Computed-Field Preview Endpoint
+
+`POST /admin/reactive/compute` (`ReactiveFormController::compute()`) checks the global guard role, then answers only callers who could open a form showing the requested fields (see DEC-042).
+
+Without `relationship`, the caller must pass the create checks of the CRUD matrix (`CreateAction` configured, `LUMINE_ADMIN_CREATE`, its `requireRole()`, its `visibleWhen()`/`disabledWhen()`) or the edit checks at resource level (`EditAction` configured, `LUMINE_ADMIN_EDIT`, its `requireRole()`). With `relationship`, the caller must hold `LUMINE_ADMIN_EDIT` on the parent resource, then pass the relation manager's `CreateAction` or `EditAction` check and its `requireRole()`.
+
+Record-level hooks (`canEditRecord()`, a voter's record-level decision) are not applied: the endpoint receives no record and evaluates only the submitted values. A denied caller gets a 403; an unknown resource gets a 404 JSON response. With `relationship`, a caller without `LUMINE_ADMIN_EDIT` on the parent gets 403 for any relationship name, known or unknown — the relation manager is resolved only after that check, so names cannot be enumerated. An unknown relationship name reaches 404 only for a caller who does hold that parent permission.
 
 ## Field-Level Permissions
 

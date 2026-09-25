@@ -8,6 +8,9 @@ use LumineAdmin\Tests\Application\Entity\Order;
 use LumineAdmin\Tests\Application\Entity\OrderItem;
 use LumineAdmin\Tests\Application\Entity\Quote;
 use LumineAdmin\Tests\Application\Entity\User;
+use LumineAdmin\Tests\Fixtures\Admin\ReactiveForm\ComputeConditionalOrderResource;
+use LumineAdmin\Tests\Fixtures\Admin\ReactiveForm\ComputeGuardedOrderResource;
+use LumineAdmin\Tests\Fixtures\Admin\ReactiveForm\ComputeRoleGatedOrderResource;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -38,6 +41,9 @@ final class ReactiveFormControllerTest extends WebTestCase
         $conn = $this->em->getConnection();
         $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article, media, setting, "order", order_item, note, quote, admin_test_code_named_record RESTART IDENTITY CASCADE');
         $this->em->clear();
+        ComputeGuardedOrderResource::$computeEvaluations = 0;
+        ComputeRoleGatedOrderResource::$computeEvaluations = 0;
+        ComputeConditionalOrderResource::$computeEvaluations = 0;
     }
 
     public function testComputeEndpointReturnsJsonForComputedFields(): void
@@ -565,6 +571,294 @@ final class ReactiveFormControllerTest extends WebTestCase
         );
 
         self::assertResponseStatusCodeSame(400);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertArrayHasKey('error', $data);
+    }
+
+    // BKL-369: guard_role alone let any back-office user evaluate the computed fields
+    // of a resource they may neither create nor edit. Per-field filtering is unaffected.
+    public function testComputeDeniesUserWithoutCreateOrEditPermission(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'admin@test.com', ['ROLE_ADMIN']));
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order-compute-guarded',
+                'formValues' => ['status' => 'pending'],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame(0, ComputeGuardedOrderResource::$computeEvaluations);
+    }
+
+    public function testComputeAllowsCreateOnlyUser(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'creator@test.com', ['ROLE_ADMIN', 'ROLE_COMPUTE_CREATOR']));
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order-compute-guarded',
+                'formValues' => ['status' => 'pending'],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame('computed:pending', $data['results']['cancelledReason']);
+    }
+
+    public function testComputeAllowsEditOnlyUser(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'editor@test.com', ['ROLE_ADMIN', 'ROLE_COMPUTE_EDITOR']));
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order-compute-guarded',
+                'formValues' => ['status' => 'pending'],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame('computed:pending', $data['results']['cancelledReason']);
+    }
+
+    public function testComputeDeniesResourceWithoutCreateOrEditAction(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'noaction@test.com', ['ROLE_ADMIN']));
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'private-product',
+                'formValues' => ['name' => 'Any name'],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testComputeRelationDeniesUserWithoutParentEditPermission(): void
+    {
+        $this->client->loginUser($this->createAdminUser(
+            'Admin',
+            'creator-relation@test.com',
+            ['ROLE_ADMIN', 'ROLE_COMPUTE_CREATOR', 'ROLE_COMPUTE_RELATION_CREATE', 'ROLE_COMPUTE_RELATION_EDIT'],
+        ));
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order-compute-guarded',
+                'relationship' => 'items',
+                'formValues' => ['quantity' => '3', 'unitPrice' => '2.50'],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame(0, ComputeGuardedOrderResource::$computeEvaluations);
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order-compute-guarded',
+                'relationship' => 'nope',
+                'formValues' => [],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testComputeRelationDeniesUserWithoutRelationManagerActionRole(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'editor-relation@test.com', ['ROLE_ADMIN', 'ROLE_COMPUTE_EDITOR']));
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order-compute-guarded',
+                'relationship' => 'items',
+                'formValues' => ['quantity' => '3', 'unitPrice' => '2.50'],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame(0, ComputeGuardedOrderResource::$computeEvaluations);
+    }
+
+    // BKL-369 review: the relation manager's CreateAction and EditAction hold DIFFERENT
+    // roles (see ComputeGuardedOrderItemsRelationManager). Proving that holding only the
+    // create role is enough proves the controller checks create OR edit, not AND.
+    public function testComputeRelationAllowsUserWithParentEditAndCreateActionRole(): void
+    {
+        $this->client->loginUser($this->createAdminUser(
+            'Admin',
+            'editor-allowed-relation-create@test.com',
+            ['ROLE_ADMIN', 'ROLE_COMPUTE_EDITOR', 'ROLE_COMPUTE_RELATION_CREATE'],
+        ));
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order-compute-guarded',
+                'relationship' => 'items',
+                'formValues' => ['quantity' => '3', 'unitPrice' => '2.50'],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame(['subtotal' => '7.50'], $data['results']);
+    }
+
+    // Mirror of the test above, holding only the edit role instead of the create role.
+    public function testComputeRelationAllowsUserWithParentEditAndEditActionRole(): void
+    {
+        $this->client->loginUser($this->createAdminUser(
+            'Admin',
+            'editor-allowed-relation-edit@test.com',
+            ['ROLE_ADMIN', 'ROLE_COMPUTE_EDITOR', 'ROLE_COMPUTE_RELATION_EDIT'],
+        ));
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order-compute-guarded',
+                'relationship' => 'items',
+                'formValues' => ['quantity' => '3', 'unitPrice' => '2.50'],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame(['subtotal' => '7.50'], $data['results']);
+    }
+
+    // BKL-369 review: proves the requireRole() branch of isResourceActionGranted() — the
+    // fixture's CreateAction requires ROLE_COMPUTE_ROLE_X and has no EditAction, so a user
+    // with the voter's create permission but not that role must still be denied.
+    public function testComputeDeniesUserWithoutCreateActionRequiredRole(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'role-gated-denied@test.com', ['ROLE_ADMIN']));
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order-compute-role-gated',
+                'formValues' => ['status' => 'pending'],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame(0, ComputeRoleGatedOrderResource::$computeEvaluations);
+    }
+
+    public function testComputeAllowsUserWithCreateActionRequiredRole(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'role-gated-allowed@test.com', ['ROLE_ADMIN', 'ROLE_COMPUTE_ROLE_X']));
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order-compute-role-gated',
+                'formValues' => ['status' => 'pending'],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame('computed:pending', $data['results']['cancelledReason']);
+    }
+
+    // BKL-369 review: proves the ConditionalActionInterface branch of
+    // isResourceActionGranted() — the fixture's CreateAction is unconditionally hidden
+    // (visibleWhen(false) for a null subject) and has no EditAction.
+    public function testComputeDeniesUserWhenCreateActionIsConditionallyHidden(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'conditional-denied@test.com', ['ROLE_ADMIN']));
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order-compute-conditional',
+                'formValues' => ['status' => 'pending'],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame(0, ComputeConditionalOrderResource::$computeEvaluations);
+    }
+
+    public function testComputeEndpointReturns404ForUnknownResource(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'unknown-resource@test.com', ['ROLE_ADMIN']));
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'does-not-exist',
+                'formValues' => [],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(404);
         $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
         self::assertArrayHasKey('error', $data);
     }

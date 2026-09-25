@@ -787,3 +787,25 @@ Consequences :
 - l'autorisation reste inchangée : seul `guard_role` protège l'endpoint, comme pour `resourceSlug` — aucune vérification supplémentaire liée à la relation elle-même n'est ajoutée ;
 - la boucle de résolution du relation manager est dupliquée entre `AdminController` et `ReactiveFormController` ; c'est assumé tant qu'aucune troisième consommation n'apparaît ;
 - un appelant existant de l'endpoint (sans `relationship`) n'est pas affecté : le comportement est octet pour octet identique.
+
+## DEC-042 - Le endpoint de calcul réactif n'évalue que pour un appelant autorisé à créer ou éditer la ressource (ou la relation)
+
+Statut : accepted
+
+Contexte : `ReactiveFormController::compute()` (route `admin_reactive_compute`, `POST /admin/reactive/compute`) ne vérifiait que `guard_role`. Tout utilisateur back-office pouvait donc évaluer les closures `withComputedFrom()` de n'importe quelle ressource enregistrée, et depuis BKL-366 de n'importe quel relation manager, sur une entrée arbitraire (BKL-369). Le filtrage par champ (`getFormFields()`) est déjà en place et reste inchangé. La charge utile ne transporte ni id d'enregistrement, ni id parent, ni opération : seulement `resourceSlug`, `formValues` et, optionnellement, `relationship`.
+
+Alternatives écartées :
+
+- ajouter `recordId`/`operation` à la charge utile pour affiner la décision : rejeté, la charge est non fiable côté client et la closure calculée ne lit jamais l'enregistrement — un id fourni par le client n'apporterait aucune garantie ;
+- exiger la permission de création ET d'édition : rejeté, cela ferait régresser un utilisateur autorisé à créer seulement, ou à éditer seulement, qui doit rester à 200 (AC3) ;
+- extraire un service d'autorisation partagé avec `AdminController` : rejeté, surface plus grande pour un besoin ponctuel, avec risque d'édition parallèle sur `AdminController` (des tickets parallèles le touchent) ; la ré-application locale des primitives existantes (`AdminPermission`, `AdminAuthorizationSubject`, `Security::isGranted()`) est déjà le patron suivi par `AutocompleteController` et `InlineCreateController`.
+
+Decision : sans `relationship`, l'accès est autorisé si `isResourceActionGranted($resource, 'create', AdminPermission::Create)` OU `isResourceActionGranted($resource, 'edit', AdminPermission::Edit)` — miroir booléen, au niveau ressource (sans enregistrement), de `AdminController::denyUnauthorizedAction()`. Avec `relationship`, l'appelant doit d'abord détenir `LUMINE_ADMIN_EDIT` sur la ressource PARENTE (sinon 403, pour tout nom de relation, connu ou non — le relation manager n'est résolu qu'après, pour empêcher l'énumération des noms), puis passer `isRelationActionGranted($rm, 'create')` OU `isRelationActionGranted($rm, 'edit')` — miroir booléen de `AdminController::denyUnauthorizedRelationAction()`, moins la vérification du parent déjà faite. `guard_role` reste la première vérification ; le filtrage par champ est inchangé. Ce refus amende la conséquence de DEC-041 « l'autorisation reste inchangée : seul `guard_role` protège l'endpoint ».
+
+Consequences :
+
+- un utilisateur qui détient `guard_role` mais ni la création ni l'édition de la ressource reçoit 403, et aucune closure calculée de cette ressource ne s'exécute ;
+- un utilisateur autorisé à créer seulement, ou à éditer seulement, reste à 200 — le filtrage par champ existant est la seule autre restriction ;
+- la vérification a lieu avant tout appel à `configureFields()`/`getFormFields()`/`computeValue()` ;
+- aucun nouveau service, voter, attribut de permission, méthode publique ou clé de configuration n'est ajouté ;
+- écart accepté : `InlineCreateController::denyInlineCreateAccess()` vérifie la permission `Create` du voter et qu'une action `create` est configurée, mais ni `CreateAction::requireRole()` ni sa visibilité/désactivation conditionnelle — les deux vérifications que `isResourceActionGranted()` ajoute ici. Un utilisateur qui échoue à la fois le chemin de création (p. ex. `CreateAction::requireRole()`) et le chemin d'édition au niveau ressource atteint quand même le formulaire d'inline create, simplement sans aperçu en direct : l'endpoint répond 403 et le navigateur l'ignore silencieusement. Un utilisateur qui passe les vérifications d'édition obtient l'aperçu normalement. Suivi par BKL-377.

@@ -174,9 +174,9 @@ Keep entity add/remove methods and Doctrine cascade/orphan-removal settings cons
 
 ## Ownership and Security
 
-All relation routes check `lumine_admin.security.guard_role`. Delete routes also require a valid CSRF token.
+All relation routes check `lumine_admin.security.guard_role`, then a resource-level permission on the parent: the dedicated list page requires `LUMINE_ADMIN_VIEW` on the parent record; create, edit and delete require `LUMINE_ADMIN_EDIT` on the parent record, the matching action (`create`, `edit` or `delete`) to be configured in the relation manager's `configureActions()`, and that action's `requireRole()` when set. Delete also requires a valid CSRF token.
 
-Relation managers do not currently provide dedicated per-relation permission hooks. Use the parent resource guard, entity-level invariants, Symfony security voters outside the bundle workflow, or do not register a relation manager for workflows that require finer authorization.
+Relation managers do not currently provide dedicated per-relation permission hooks beyond the configured action and its `requireRole()`. Use the parent resource guard, entity-level invariants, Symfony security voters outside the bundle workflow, or do not register a relation manager for workflows that require finer authorization.
 
 For edit and delete, the controller verifies that the child belongs to the parent when the parent-side Doctrine association exposes `mappedBy` or `inversedBy` metadata. This prevents cross-parent URL tampering for supported Doctrine mappings, but it is not a complete authorization policy.
 

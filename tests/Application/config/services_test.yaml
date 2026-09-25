@@ -104,6 +104,11 @@ services:
         autowire: true
         autoconfigure: true
 
+    LumineAdmin\Tests\Fixtures\Admin\ReactiveForm\:
+        resource: '../../Fixtures/Admin/ReactiveForm/'
+        autowire: true
+        autoconfigure: true
+
     LumineAdmin\Tests\Functional\TestCrudEventListener:
         public: true
         autoconfigure: true
