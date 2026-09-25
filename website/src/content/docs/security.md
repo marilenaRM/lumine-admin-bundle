@@ -65,6 +65,12 @@ public function canEdit(): bool|string
 
 ---
 
+## Computed-field preview
+
+`POST /admin/reactive/compute` checks the global guard role, then answers only a caller who could open a form showing the requested fields: without `relationship`, the create or edit checks at resource level; with `relationship`, `LUMINE_ADMIN_EDIT` on the parent resource plus the relation manager's create/edit action and its role. It receives no record, so record-level hooks are never applied. See the [full security reference](https://github.com/marilenaRM/lumine-admin-bundle/blob/main/docs/security.md) for details.
+
+---
+
 ## Per-field permissions
 
 ### `hideWhen()`

@@ -73,6 +73,8 @@ MoneyField::make('totalAmount')
 
 A watched field not on the form contributes its stored value. A computed field removed by `hideOnForm()` or a denied `setPermission()` is neither previewed nor written. Single pass: a computed field reading another computed field sees its pre-submit value.
 
+The preview request is answered only for a user allowed to create or edit the resource (or, on a relation-manager form, to edit the parent and use the relation manager's create/edit action); others get no preview. See [Computed-field preview](/security/#computed-field-preview).
+
 ### Layout tag summary
 
 | Method | Index | Form | Detail |
