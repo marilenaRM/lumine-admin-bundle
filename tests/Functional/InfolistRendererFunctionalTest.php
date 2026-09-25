@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace LumineAdmin\Tests\Functional;
 
+use LumineAdmin\Infolist\InfolistRenderer;
+use LumineAdmin\Infolist\TableEntry;
+use LumineAdmin\Infolist\TextEntry;
 use LumineAdmin\Tests\Application\Entity\Article;
 use LumineAdmin\Tests\Application\Entity\ArticleStatus;
 use LumineAdmin\Tests\Application\Entity\Comment;
@@ -117,6 +120,85 @@ final class InfolistRendererFunctionalTest extends WebTestCase
         // TableEntry — comments
         $this->assertSelectorTextContains('body', 'Tester');
         $this->assertSelectorTextContains('body', 'Looks good');
+    }
+
+    public function testTableEntryHidesASoftDeletedComment(): void
+    {
+        $article = $this->createArticle('Comment moderation coverage');
+        $article->addComment((new Comment())->setAuthor('Visible Author')->setContent('Visible content'));
+        $article->addComment(
+            (new Comment())->setAuthor('Deleted Author')->setContent('Deleted content')->setDeletedAt(new \DateTimeImmutable()),
+        );
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/article/{$article->getId()}");
+
+        $this->assertResponseIsSuccessful();
+
+        // Scoped to the infolist's own container (`.max-w-2xl`, unique on this page):
+        // `body` also holds the ArticleCommentsRelationManager table further down the
+        // show page, which BKL-361 already filters, so a `body`-wide assertion would
+        // pass even if the infolist TableEntry itself rendered every row.
+        $this->assertSelectorTextContains('.max-w-2xl', 'Visible Author');
+        $this->assertSelectorTextContains('.max-w-2xl', 'Visible content');
+        $this->assertSelectorTextNotContains('.max-w-2xl', 'Deleted Author');
+        $this->assertSelectorTextNotContains('.max-w-2xl', 'Deleted content');
+    }
+
+    public function testTableEntryOverNonEntityRowsIsNotFiltered(): void
+    {
+        // TableEntry has always accepted rows that are not Doctrine entities
+        // (stdClass, a DTO, a value object): the soft-delete filter added for
+        // BKL-370 must not call getClassMetadata() on such a class, since the
+        // metadata factory throws MappingException for anything it does not
+        // recognize as mapped.
+        /** @var InfolistRenderer $renderer */
+        $renderer = static::getContainer()->get(InfolistRenderer::class);
+
+        $entry = TableEntry::make('lines')
+            ->columns([TextEntry::make('sku')])
+            ->stateUsing(static fn (): array => [(object) ['sku' => 'A1'], (object) ['sku' => 'B2']]);
+
+        $data = $renderer->buildEntry($entry, new \stdClass());
+
+        self::assertSame('table', $data['type']);
+        self::assertCount(2, $data['rows']);
+        self::assertSame('A1', $data['rows'][0][0]['state']);
+        self::assertSame('B2', $data['rows'][1][0]['state']);
+    }
+
+    public function testTableEntryFiltersASoftDeletedCommentLoadedAsADoctrineProxy(): void
+    {
+        // Regression for the fix applied over isTransient(): a Doctrine proxy's
+        // class name (Proxies\__CG__\... when native lazy objects are off, the
+        // default on PHP 8.3/ORM 2.x) is not the mapped entity's own class name,
+        // so filterSoftDeletedRows() must resolve metadata for the *initialized*
+        // object rather than trust the raw ::class of the first row.
+        $article = $this->createArticle('Proxy coverage');
+        $comment = (new Comment())->setAuthor('Deleted Author')->setContent('Deleted content')->setDeletedAt(new \DateTimeImmutable());
+        $article->addComment($comment);
+        $this->em->flush();
+        $commentId = $comment->getId();
+        $this->em->clear();
+
+        $proxy = $this->em->getReference(Comment::class, $commentId);
+        self::assertNotNull($proxy);
+
+        if ($proxy::class === Comment::class) {
+            self::markTestSkipped('Native lazy objects are enabled on this PHP/ORM configuration: getReference() returns the entity class directly, with no distinct proxy class to reproduce this regression against.');
+        }
+
+        $this->em->initializeObject($proxy);
+
+        /** @var InfolistRenderer $renderer */
+        $renderer = static::getContainer()->get(InfolistRenderer::class);
+        $entry = TableEntry::make('rows')
+            ->columns([TextEntry::make('author')])
+            ->stateUsing(static fn (): array => [$proxy]);
+        $data = $renderer->buildEntry($entry, new \stdClass());
+
+        self::assertSame([], $data['rows'], 'A soft-deleted Comment loaded as a Doctrine proxy must be filtered out, like an already-initialized entity.');
     }
 
     public function testArticleShowWithNoOptionalDataUsesPlaceholders(): void

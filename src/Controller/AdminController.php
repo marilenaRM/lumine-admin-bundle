@@ -1261,7 +1261,7 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
-        $childResource = $this->findResourceForEntityClass($this->em->getClassMetadata($child::class)->getName());
+        $childResource = $this->registry->findByEntityClass($this->em->getClassMetadata($child::class)->getName());
         if ($childResource !== null && $childResource->isSoftDeletable()) {
             $childResource->softDelete($child);
         } else {
@@ -1407,17 +1407,6 @@ final class AdminController extends AbstractController
 
     }
 
-    private function findResourceForEntityClass(string $entityClass): ?AbstractResource
-    {
-        foreach ($this->registry->all() as $resource) {
-            if ($resource->getEntityClass() === $entityClass) {
-                return $resource;
-            }
-        }
-
-        return null;
-    }
-
     private function resolveRelationManager(AbstractResource $resource, string $relationship): AbstractRelationManager
     {
         foreach ($resource->configureRelationManagers() as $rmClass) {
@@ -1533,7 +1522,7 @@ final class AdminController extends AbstractController
         }
 
         $realClass = $this->em->getClassMetadata($items[array_key_first($items)]::class)->getName();
-        $childResource = $this->findResourceForEntityClass($realClass);
+        $childResource = $this->registry->findByEntityClass($realClass);
         if ($childResource === null || !$childResource->isSoftDeletable()) {
             return $items;
         }

@@ -98,3 +98,9 @@ services:
         autoconfigure: true
         arguments:
             $em: '@?Doctrine\ORM\EntityManagerInterface'
+
+    LumineAdmin\Infolist\InfolistRenderer:
+        autowire: true
+        autoconfigure: true
+        arguments:
+            $em: '@?Doctrine\ORM\EntityManagerInterface'

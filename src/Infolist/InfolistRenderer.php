@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace LumineAdmin\Infolist;
 
+use Doctrine\ORM\EntityManagerInterface;
 use LumineAdmin\Field\EnumCaseLabel;
+use LumineAdmin\Registry\ResourceRegistryInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -21,6 +23,8 @@ final class InfolistRenderer
     public function __construct(
         private readonly PropertyAccessorInterface $accessor,
         private readonly ?TranslatorInterface $translator = null,
+        private readonly ?ResourceRegistryInterface $registry = null,
+        private readonly ?EntityManagerInterface $em = null,
     ) {
     }
 
@@ -58,6 +62,9 @@ final class InfolistRenderer
             $data['rows'] = $this->buildRows($data['_raw_items'], $data['_schema']);
             unset($data['_raw_items'], $data['_schema']);
         } elseif (isset($data['_raw_rows'], $data['_columns'])) {
+            if (('table' === ($data['type'] ?? null)) && [] !== $data['_raw_rows']) {
+                $data['_raw_rows'] = $this->filterSoftDeletedRows($data['_raw_rows']);
+            }
             $data['rows'] = $this->buildRows($data['_raw_rows'], $data['_columns']);
             unset($data['_raw_rows'], $data['_columns']);
         }
@@ -97,6 +104,47 @@ final class InfolistRenderer
                 $entries,
             );
         }, $rows);
+    }
+
+    /**
+     * Excludes a soft-deleted row from a TableEntry, the same criterion as
+     * AdminController::getRelatedEntities() (BKL-361): a row is excluded only
+     * when its entity has a registered resource and that resource's
+     * isSoftDeletable() is true.
+     *
+     * @param list<mixed> $rows
+     * @return list<mixed>
+     */
+    private function filterSoftDeletedRows(array $rows): array
+    {
+        $firstRow = $rows[array_key_first($rows)];
+        if (null === $this->registry || null === $this->em || !\is_object($firstRow)) {
+            return $rows;
+        }
+
+        // A TableEntry row is not necessarily a Doctrine entity (stdClass, a DTO,
+        // a value object, an enum case are all accepted): getClassMetadata()
+        // throws MappingException on anything the metadata factory does not
+        // recognize, so skip filtering for those instead of letting it throw.
+        // isTransient() is not used here: it resolves the raw class name without
+        // unwrapping a Doctrine proxy (Proxies\__CG__\... when native lazy objects
+        // are off, the default on PHP 8.3/ORM 2.x), so it would wrongly report a
+        // soft-deleted proxy as non-mapped and leave the whole table unfiltered.
+        try {
+            $realClass = $this->em->getClassMetadata($firstRow::class)->getName();
+        } catch (\Doctrine\Persistence\Mapping\MappingException) {
+            return $rows;
+        }
+
+        $childResource = $this->registry->findByEntityClass($realClass);
+        if (null === $childResource || !$childResource->isSoftDeletable()) {
+            return $rows;
+        }
+
+        return array_values(array_filter(
+            $rows,
+            fn (object $row): bool => !$childResource->isEntityDeleted($row),
+        ));
     }
 
     public static function normalizeState(mixed $state): mixed

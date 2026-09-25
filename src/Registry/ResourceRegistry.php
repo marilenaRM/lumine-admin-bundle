@@ -85,4 +85,17 @@ final class ResourceRegistry implements ResourceRegistryInterface
 
         return null;
     }
+
+    /** @param class-string $entityClass */
+    public function findByEntityClass(string $entityClass): ?AbstractResource
+    {
+        $this->initialize();
+        foreach ($this->resources as $resource) {
+            if ($resource->getEntityClass() === $entityClass) {
+                return $resource;
+            }
+        }
+
+        return null;
+    }
 }
