@@ -32,19 +32,22 @@ Stable methods to implement or override:
 - `configureBulkActions(): BulkActionCollection`
 - `configureRowActions(): RowActionCollection`
 - `configureModalActions(): ModalActionCollection`
+- `configureActionGroups(): ActionGroupCollection`
 - `configureRelationManagers(): array`
 - `findDataCollection(): QueryBuilder`
 - `findDataItem(int|string $id): ?object`
 - `configureReplicateFields(): array`
 - `instantiateEntity(): object`
 - `getEntityIdentifier(object $entity): string|int`
-- `canCreate(): bool|string`
+- `canCreate(): bool|string|object`
 - `getEntityLabel(object $entity): string`
-- `canEdit(): bool|string`
-- `canDelete(): bool|string`
-- `canShow(): bool|string`
+- `canEdit(): bool|string|object`
+- `canDelete(): bool|string|object`
+- `canForceDelete(): bool|string|object`
+- `canShow(): bool|string|object`
 - `canEditRecord(object $record): bool`
 - `canDeleteRecord(object $record): bool`
+- `canForceDeleteRecord(object $record): bool`
 - `canShowRecord(object $record): bool`
 - `isGloballySearchable(): bool`
 - `configureGlobalSearchFields(): array`
@@ -126,13 +129,14 @@ Applications may use `make()`, `setLabel()`, `setAlias()`, and `withField()` as 
 
 The action classes in `LumineAdmin\Action` are stable value objects/builders:
 
-- CRUD actions: `CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`, `ReplicateAction`
+- CRUD actions: `CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`, `ForceDeleteAction`, `ReplicateAction`
 - data actions: `ExportAction`, `ImportAction`
-- custom actions: `RowAction`, `BulkAction`, `BulkDeleteAction`, `ModalAction`, `ActionGroup`
+- custom actions: `RowAction`, `BulkAction`, `BulkDeleteAction`, `BulkForceDeleteAction`, `ModalAction`, `ModalSecondaryAction`, `LinkAction`, `ActionGroup`
 - collections/interfaces: `ActionCollection`, `RowActionCollection`, `BulkActionCollection`, `ModalActionCollection`, `ActionGroupCollection`, `ActionInterface`, `BulkActionInterface`, `ConditionalActionInterface`, `LifecycleActionInterface`
+- capability interfaces implemented by the action classes above: `BadgeCapableInterface`, `ColorableActionInterface`, `ExternalUrlActionInterface`, `LabelableActionInterface`, `PlaceableActionInterface`, `ShortcutCapableInterface`, `TooltipActionInterface`, and the `ActionPlacement` enum used as the parameter type of `withPlacement()`
 - business interruption: `ActionInterruptedException`
 
-Applications may use the documented `make()` factory and fluent configuration methods. Subclassing concrete action classes is not supported because the base constructor is final. Custom actions should use the dedicated custom action classes or implement the relevant interface.
+Applications may use the documented `make()` factory and fluent configuration methods. Subclassing concrete action classes is not supported because the base constructor is final. Custom actions should use the dedicated custom action classes or implement the relevant interface. `AbstractAction` (the internal base class of the built-in actions) and the traits in `LumineAdmin\Action` are internal implementation details, not an extension point.
 
 Action roles configured with `requireRole()` are stable. The exact controller orchestration remains internal.
 
@@ -194,10 +198,11 @@ The following navigation classes are stable value objects/builders:
 
 - `NavigationGroup`
 - `NavigationLink`
+- `NavigationDashboard`
 - `NavigationSeparator`
 - `NavigationItemInterface`
 
-Applications may return them from `AbstractDashboard::configureNavigation()`. Resource badge configuration through the protected `setBadge()` and `setBadgeColor()` methods on `AbstractResource` is stable for resource subclasses.
+Applications may return them from `AbstractDashboard::configureNavigation()`. Only the default dashboard's `configureNavigation()` drives the sidebar — the default dashboard is the one `DashboardRegistry::get()` returns (the first with `default: true`, otherwise the first registered); a non-default dashboard's `configureNavigation()` is never read. When two or more dashboards are registered, the sidebar already adds an automatic "Dashboards" section linking every dashboard the current user may access; `NavigationDashboard` lets the default dashboard place a link to another dashboard inside its own navigation, which may duplicate that automatic section. Resource badge configuration through the protected `setBadge()` and `setBadgeColor()` methods on `AbstractResource` is stable for resource subclasses.
 
 ### Relation managers
 
