@@ -53,11 +53,6 @@ final class LocaleController extends AbstractController
             return $sanitizedTarget;
         }
 
-        $referer = (string) $request->headers->get('referer', '');
-        if (($sanitizedReferer = LocalRedirectPath::sanitize($referer)) !== null) {
-            return $sanitizedReferer;
-        }
-
         return $this->generateUrl('admin_dashboard');
     }
 }

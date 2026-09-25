@@ -67,9 +67,9 @@ final class LocaleControllerTest extends WebTestCase
         $this->assertResponseRedirects('/admin/product');
     }
 
-    public function testSwitchLocaleWithRefererRedirectsToReferer(): void
+    public function testSwitchLocaleWithoutTargetIgnoresRefererAndFallsBackToDashboard(): void
     {
-        $this->client->loginUser($this->createAdminUser('Admin Referer', 'locale-referer@test.com'));
+        $this->client->loginUser($this->createAdminUser('Admin NoTarget', 'locale-notarget@test.com'));
         $token = $this->establishSessionAndGetCsrfToken();
 
         $this->client->request('POST', '/admin/_locale', [
@@ -77,7 +77,8 @@ final class LocaleControllerTest extends WebTestCase
             '_locale_token' => $token,
         ], [], ['HTTP_REFERER' => '/admin/article']);
 
-        $this->assertResponseRedirects('/admin/article');
+        // The Referer fallback was removed — no target means the dashboard, never the Referer.
+        $this->assertResponseRedirects('/admin');
     }
 
     public function testSwitchLocaleIgnoresExternalReferer(): void
@@ -90,7 +91,7 @@ final class LocaleControllerTest extends WebTestCase
             '_locale_token' => $token,
         ], [], ['HTTP_REFERER' => 'https://evil.example.com/steal']);
 
-        // External referer is rejected — falls back to dashboard
+        // Referer is never read at all — falls back to dashboard regardless of its value
         $this->assertResponseRedirects('/admin');
     }
 
