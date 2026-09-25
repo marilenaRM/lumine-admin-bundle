@@ -72,6 +72,20 @@ TextField::make('internalNote')
 
 **Warning:** a restricted field's property must have a default value that satisfies all its validation constraints. If the property's default is rejected by its constraints, a user lacking the permission cannot create the entity — the form displays a validation error but no visible field can correct it. See [Permission Validation Conflict Detection](security.md#permission-validation-conflict-detection-dev-time-diagnostic) for the diagnostic mechanism and remedies.
 
+### Sortable columns (`->setSortable()`)
+
+The list, its LiveComponent re-render and the CSV/XLSX export honor a `sort` query value only for a field declared in `configureFields()` that is sortable, not hidden by `hideWhen()` and granted by `setPermission()` — the reorder field of a `reorderable()` resource is the one exception, honored even when undeclared. Any other value, including an undeclared relation path, falls back to the default order.
+
+To sort by a related entity's property, declare a dotted field:
+
+```php
+TextField::make('customer.name')
+    ->setSortable()
+    ->hideOnForm();
+```
+
+Relation sorts need Doctrine and are ignored on the agnostic data-provider path.
+
 ### Toggleable index columns (`->toggleable()`)
 
 Calling `toggleable()` on a field shown on the index adds it to the accessible **Columns** menu:

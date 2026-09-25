@@ -48,7 +48,7 @@ final class RelationJoinTest extends KernelTestCase
 
         $component = $this->createLiveComponent(
             name: 'Admin:ResourceList',
-            data: ['resourceSlug' => 'order'],
+            data: ['resourceSlug' => 'order-by-customer'],
         )->actingAs($admin);
 
         $component->set('sort', 'customer.name');
@@ -70,11 +70,35 @@ final class RelationJoinTest extends KernelTestCase
 
         $component = $this->createLiveComponent(
             name: 'Admin:ResourceList',
-            data: ['resourceSlug' => 'order'],
+            data: ['resourceSlug' => 'order-by-customer'],
         )->actingAs($admin);
 
         $component->set('sort', 'customer.name');
         $component->set('dir', 'DESC');
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('Alice Martin', $html);
+        $this->assertStringContainsString('Zara Dupont', $html);
+        $this->assertLessThan(strpos($html, 'Alice Martin'), strpos($html, 'Zara Dupont'));
+    }
+
+    public function testUndeclaredRelationSortIsIgnored(): void
+    {
+        $admin = $this->createAdminUser();
+        $alice = $this->createUser('Alice Martin', 'alice-rj6@test.com');
+        $zara = $this->createUser('Zara Dupont', 'zara-rj6@test.com');
+        // Alice's order is created first (lower id), Zara's second (higher id):
+        // sorting by customer.name ASC puts Alice first, id DESC puts Zara first.
+        $this->createOrder($alice);
+        $this->createOrder($zara);
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'order'],
+        )->actingAs($admin);
+
+        $component->set('sort', 'customer.name');
+        $component->set('dir', 'ASC');
         $html = $component->render()->toString();
 
         $this->assertStringContainsString('Alice Martin', $html);
@@ -129,7 +153,7 @@ final class RelationJoinTest extends KernelTestCase
 
         $component = $this->createLiveComponent(
             name: 'Admin:ResourceList',
-            data: ['resourceSlug' => 'order'],
+            data: ['resourceSlug' => 'order-by-customer'],
         )->actingAs($admin);
 
         $component->set('sort', 'customer.name');
