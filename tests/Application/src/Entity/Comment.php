@@ -30,6 +30,9 @@ class Comment
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Article $article = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $deletedAt = null;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
@@ -88,4 +91,8 @@ class Comment
         $this->article = $article;
         return $this;
     }
+
+    public function getDeletedAt(): ?\DateTimeImmutable { return $this->deletedAt; }
+
+    public function setDeletedAt(?\DateTimeImmutable $deletedAt): static { $this->deletedAt = $deletedAt; return $this; }
 }

@@ -3073,7 +3073,55 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseRedirects("/admin/article/{$article->getId()}");
 
         $this->em->clear();
-        $this->assertNull($this->em->getRepository(Comment::class)->find($commentId));
+        $deleted = $this->em->getRepository(Comment::class)->find($commentId);
+        $this->assertNotNull($deleted);
+        $this->assertNotNull($deleted->getDeletedAt());
+    }
+
+    public function testRelationDeleteHidesCommentFromRelationTableAndList(): void
+    {
+        $article = $this->createArticle('Article For Delete Hides From List');
+        $comment = $this->createComment($article, 'SoftDeletedAuthor', 'Bye');
+        $commentId = $comment->getId();
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', "/admin/article/{$article->getId()}");
+        $token = $crawler->filter('form[id="rel-del-comments-' . $commentId . '"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', "/admin/article/{$article->getId()}/relation/comments/{$commentId}/delete", [
+            '_token' => $token,
+        ]);
+        $this->assertResponseRedirects("/admin/article/{$article->getId()}");
+
+        $this->client->request('GET', "/admin/article/{$article->getId()}");
+        $this->assertSelectorNotExists('form[id="rel-del-comments-' . $commentId . '"]');
+        $this->assertSelectorTextNotContains('#relation-comments', 'SoftDeletedAuthor');
+
+        $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextNotContains('body', 'SoftDeletedAuthor');
+    }
+
+    public function testRelationDeleteHardDeletesNonSoftDeletableChild(): void
+    {
+        $order = $this->createOrder($this->createAdminUser('Order Owner', 'order-owner@test.com'));
+        $item = $this->createOrderItem($order);
+        $itemId = $item->getId();
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/order');
+
+        $session = $this->client->getRequest()->getSession();
+        $token = 'test_order_item_relation_delete_token';
+        $session->set('_csrf/relation_delete.order.items.' . $itemId, $token);
+        $session->save();
+
+        $this->client->request('POST', "/admin/order/{$order->getId()}/relation/items/{$itemId}/delete", [
+            '_token' => $token,
+        ]);
+        $this->assertResponseRedirects("/admin/order/{$order->getId()}");
+
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(OrderItem::class)->find($itemId));
     }
 
     public function testRelationDeleteInvalidCsrfReturns403(): void
@@ -3230,7 +3278,9 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseRedirects("/admin/article/{$article->getId()}/edit");
 
         $this->em->clear();
-        $this->assertNull($this->em->getRepository(Comment::class)->find($commentId));
+        $deleted = $this->em->getRepository(Comment::class)->find($commentId);
+        $this->assertNotNull($deleted);
+        $this->assertNotNull($deleted->getDeletedAt());
     }
 
     // --- BKL-056: i18n, dark mode, Stimulus ---

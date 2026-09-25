@@ -1261,7 +1261,12 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
-        $this->dataProvider->remove($child);
+        $childResource = $this->findResourceForEntityClass($this->em->getClassMetadata($child::class)->getName());
+        if ($childResource !== null && $childResource->isSoftDeletable()) {
+            $childResource->softDelete($child);
+        } else {
+            $this->dataProvider->remove($child);
+        }
         $this->dataProvider->flush();
         $this->addFlash('success', $this->translator->trans('flash.relation_deleted', [], 'LumineAdminBundle'));
 
@@ -1402,6 +1407,17 @@ final class AdminController extends AbstractController
 
     }
 
+    private function findResourceForEntityClass(string $entityClass): ?AbstractResource
+    {
+        foreach ($this->registry->all() as $resource) {
+            if ($resource->getEntityClass() === $entityClass) {
+                return $resource;
+            }
+        }
+
+        return null;
+    }
+
     private function resolveRelationManager(AbstractResource $resource, string $relationship): AbstractRelationManager
     {
         foreach ($resource->configureRelationManagers() as $rmClass) {
@@ -1505,10 +1521,27 @@ final class AdminController extends AbstractController
     {
         $value = $this->accessor->getValue($parentEntity, $relationship);
         if ($value instanceof \Doctrine\Common\Collections\Collection) {
-            return $value->toArray();
+            $items = $value->toArray();
+        } elseif (is_iterable($value)) {
+            $items = is_array($value) ? $value : iterator_to_array($value);
+        } else {
+            $items = [];
         }
 
-        return is_iterable($value) ? $value : [];
+        if ($items === []) {
+            return $items;
+        }
+
+        $realClass = $this->em->getClassMetadata($items[array_key_first($items)]::class)->getName();
+        $childResource = $this->findResourceForEntityClass($realClass);
+        if ($childResource === null || !$childResource->isSoftDeletable()) {
+            return $items;
+        }
+
+        return array_values(array_filter(
+            $items,
+            fn (object $item): bool => !$childResource->isEntityDeleted($item),
+        ));
     }
 
     private function resolveNavigation(): array

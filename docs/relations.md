@@ -170,7 +170,7 @@ Relation managers rely on Doctrine association metadata:
 - `initializeNewEntity()` runs before form handling, after the parent association has been set.
 - A relation manager must not expose the mapped-by field in `configureFields()`. The controller throws a `LogicException` to prevent users from changing the parent link on create.
 
-Keep entity add/remove methods and Doctrine cascade/orphan-removal settings consistent with the workflow you expose. The bundle persists new children and removes deleted children, but your mapping still controls database constraints and lifecycle behavior.
+Keep entity add/remove methods and Doctrine cascade/orphan-removal settings consistent with the workflow you expose. The bundle persists new children, and a relation-manager delete follows the child's own resource: it soft-deletes when the child resource's `isSoftDeletable()` returns `true`, and hard-removes otherwise — the same rule as the main `delete()` action — but your mapping still controls database constraints and lifecycle behavior. A child entity with no registered resource is always hard-deleted, even if it has a `deletedAt` column. The embedded relation tables on the show and edit pages, and the dedicated relation list page, hide a soft-deleted child the same way; there is no toggle to show it there.
 
 ## Ownership and Security
 
