@@ -1,5 +1,10 @@
 <turbo-frame id="inline-create-frame">
-    {{ form_start(form, {attr: {class: 'p-6 space-y-4'}}) }}
+    {{ form_start(form, {attr: {
+        class: 'p-6 space-y-4',
+        'data-controller': 'lumine-reactive-form',
+        'data-lumine-reactive-form-compute-url-value': path('admin_reactive_compute'),
+        'data-lumine-reactive-form-resource-slug-value': resource.slug,
+    }}) }}
         {{ form_errors(form) }}
         {% for field in formFields %}
             <twig:LumineAdmin:FieldRow :formField="form[field.name]" />

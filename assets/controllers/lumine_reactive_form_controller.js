@@ -10,6 +10,7 @@ export default class extends Controller {
         computeUrl:   { type: String, default: '' },
         debounce:     { type: Number, default: 300 },
         resourceSlug: { type: String, default: '' },
+        relationship: { type: String, default: '' },
     };
 
     #onFormInput  = null;
@@ -140,11 +141,15 @@ export default class extends Controller {
             const match = key.match(/\[([^\]]+)\]$/);
             formValues[match ? match[1] : key] = value;
         }
+        const payload = { resourceSlug: this.resourceSlugValue, formValues };
+        if (this.relationshipValue !== '') {
+            payload.relationship = this.relationshipValue;
+        }
         try {
             const resp = await fetch(this.computeUrlValue, {
                 method:  'POST',
                 headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                body:    JSON.stringify({ resourceSlug: this.resourceSlugValue, formValues }),
+                body:    JSON.stringify(payload),
             });
             if (!resp.ok) return;
             const data = await resp.json();

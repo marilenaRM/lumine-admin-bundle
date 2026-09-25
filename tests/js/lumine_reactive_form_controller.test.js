@@ -347,6 +347,154 @@ describe('lumine_reactive_form_controller', () => {
         vi.useRealTimers();
     });
 
+    // BKL-366: the relation-form preview must evaluate the relation manager's own fields,
+    // not the parent resource's, so the compute request must carry `relationship` when set.
+    it('sends relationship in the compute body when the value is set', async () => {
+        vi.useFakeTimers();
+        const fetchMock = vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({ results: { subtotal: '7.50' } }),
+        });
+        globalThis.fetch = fetchMock;
+
+        const app = Application.start();
+        app.register('lumine-reactive-form', ReactiveFormController);
+
+        const form = document.createElement('form');
+        form.setAttribute('data-controller', 'lumine-reactive-form');
+        form.setAttribute('data-lumine-reactive-form-compute-url-value', '/compute');
+        form.setAttribute('data-lumine-reactive-form-debounce-value', '300');
+        form.setAttribute('data-lumine-reactive-form-relationship-value', 'items');
+        form.innerHTML = `
+            <input name="items[qty]" value="5" />
+            <input name="items[total]"
+                data-reactive-computed="true"
+                data-reactive-watch='["qty"]' />
+        `;
+        document.body.appendChild(form);
+
+        await vi.advanceTimersByTimeAsync(0);
+
+        const qtyInput = form.querySelector('[name$="[qty]"]');
+        qtyInput.value = '10';
+        qtyInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+        await vi.advanceTimersByTimeAsync(300);
+
+        expect(fetchMock).toHaveBeenCalled();
+        const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+        expect(body.relationship).toBe('items');
+
+        app.stop();
+        document.body.innerHTML = '';
+        vi.useRealTimers();
+    });
+
+    // Guard test: keeps the compute body unchanged for the other forms (no relationship
+    // value set); already green on origin/main, like the dialog characterization test below.
+    it('omits relationship from the compute body when the value is empty', async () => {
+        vi.useFakeTimers();
+        const fetchMock = vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({ results: { total: '42.00' } }),
+        });
+        globalThis.fetch = fetchMock;
+
+        const app = Application.start();
+        app.register('lumine-reactive-form', ReactiveFormController);
+
+        const form = document.createElement('form');
+        form.setAttribute('data-controller', 'lumine-reactive-form');
+        form.setAttribute('data-lumine-reactive-form-compute-url-value', '/compute');
+        form.setAttribute('data-lumine-reactive-form-debounce-value', '300');
+        form.innerHTML = `
+            <input name="article[qty]" value="5" />
+            <input name="article[total]"
+                data-reactive-computed="true"
+                data-reactive-watch='["qty"]' />
+        `;
+        document.body.appendChild(form);
+
+        await vi.advanceTimersByTimeAsync(0);
+
+        const qtyInput = form.querySelector('[name$="[qty]"]');
+        qtyInput.value = '10';
+        qtyInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+        await vi.advanceTimersByTimeAsync(300);
+
+        expect(fetchMock).toHaveBeenCalled();
+        const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+        expect('relationship' in body).toBe(false);
+
+        app.stop();
+        document.body.innerHTML = '';
+        vi.useRealTimers();
+    });
+
+    // BKL-366: the inline-create dialog is rendered at body level, outside the create/edit
+    // form, and can carry its own reactive form nested in a turbo-frame. Characterization
+    // test of the mounting context: this already passes on origin/main, since each
+    // controller instance scopes every lookup to `this.element`.
+    it('connects a form injected into a dialog frame after start and keeps it independent from a sibling reactive form', async () => {
+        const app = Application.start();
+        app.register('lumine-reactive-form', ReactiveFormController);
+
+        const outerForm = document.createElement('form');
+        outerForm.setAttribute('data-controller', 'lumine-reactive-form');
+        outerForm.innerHTML = `
+            <div>
+                <select name="form[type]"><option value="post" selected>Post</option><option value="event">Event</option></select>
+            </div>
+            <div data-reactive-wrapper>
+                <input name="form[date]"
+                    data-reactive-visible-when='{"field":"type","op":"eq","value":"event"}' />
+            </div>
+        `;
+        document.body.appendChild(outerForm);
+
+        const flush = () => new Promise((r) => setTimeout(r, 0));
+        await flush();
+
+        const outerWrapper = outerForm.querySelector('[data-reactive-wrapper]');
+        expect(outerWrapper.hidden).toBe(true);
+
+        // Injected after Stimulus start, inside a dialog + turbo-frame, same field names.
+        const dialog = document.createElement('dialog');
+        dialog.innerHTML = `
+            <turbo-frame id="inline-create-frame">
+                <form data-controller="lumine-reactive-form">
+                    <div>
+                        <select name="form[type]"><option value="post">Post</option><option value="event" selected>Event</option></select>
+                    </div>
+                    <div data-reactive-wrapper>
+                        <input name="form[date]"
+                            data-reactive-visible-when='{"field":"type","op":"eq","value":"event"}' />
+                    </div>
+                </form>
+            </turbo-frame>
+        `;
+        document.body.appendChild(dialog);
+
+        await flush();
+
+        const innerForm = dialog.querySelector('form');
+        const innerWrapper = innerForm.querySelector('[data-reactive-wrapper]');
+        expect(innerWrapper.hidden).toBe(false);
+        expect(outerWrapper.hidden).toBe(true);
+
+        const innerSelect = innerForm.querySelector('[name$="[type]"]');
+        innerSelect.value = 'post';
+        innerSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        await flush();
+
+        expect(innerWrapper.hidden).toBe(true);
+        expect(outerWrapper.hidden).toBe(true);
+
+        app.stop();
+        document.body.innerHTML = '';
+    });
+
     describe('turbo:before-cache guard (BKL-346)', () => {
         it('keeps the hydration marker when turbo:before-cache fires without a Turbo visit', async () => {
             const { form, flush, teardown } = mountReactiveForm(`

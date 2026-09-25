@@ -253,7 +253,7 @@ Operators (`current` is `$watchField`'s current form value, `value` is the third
 
 `in`/`nin` compare against the string the browser reads out of the form, so pass string values (`['1', '2']`); an integer list never matches. Any operator string other than the ones above evaluates to `false` — a typo in `$op` hides the field for good, with no validation on either side.
 
-**Where it runs.** The condition is JSON-encoded into the field widget's `data-reactive-visible-when`, `data-reactive-disabled-when` and `data-reactive-required-when` attributes and evaluated only in the browser, by the `lumine-reactive-form` Stimulus controller, on connect and on every `input`/`change` event of the form. That controller is attached to the create page, the edit page and the inline modal CRUD form; relation-manager forms and the inline create form do not carry it, so conditions placed on their fields are ignored. The controller only scans `input`, `select` and `textarea` elements, so a condition on a field that renders as a group of inputs (an expanded `ChoiceField`, a `CollectionField`) is not evaluated.
+**Where it runs.** The condition is JSON-encoded into the field widget's `data-reactive-visible-when`, `data-reactive-disabled-when` and `data-reactive-required-when` attributes and evaluated only in the browser, by the `lumine-reactive-form` Stimulus controller, on connect and on every `input`/`change` event of the form. That controller is attached to every entity form the bundle renders: the create page, the edit page, the inline modal CRUD form, relation-manager create/edit forms and the inline create form. The controller only scans `input`, `select` and `textarea` elements, so a condition on a field that renders as a group of inputs (an expanded `ChoiceField`, a `CollectionField`) is not evaluated.
 
 `$watchField` names another field of the same form. Its current value is read from the browser: a checkbox reads `'1'` when checked and `''` otherwise, a radio group reads the checked value or `''`, anything else reads its `value` string. A watched field absent from the form reads as `''`.
 
@@ -267,7 +267,7 @@ These conditions are UI behaviour, not a security boundary — the same caveat a
 
 ### Computed fields (`->withComputedFrom()`)
 
-A computed field is disabled on the form and its value is calculated from other field values. The browser previews it through a POST request to `/admin/reactive/compute` as the user types. On form submission (create, edit, modal CRUD, relation-manager forms, and inline create), the bundle recomputes the field after submitted values have been mapped to the object and before validation runs, so validation constraints on the computed property see the new value. The result is persisted.
+A computed field is disabled on the form and its value is calculated from other field values. The browser previews it through a POST request to `/admin/reactive/compute` as the user types. On a relation-manager form, that preview evaluates the relation manager's own `configureFields()`, not the parent resource's. On form submission (create, edit, modal CRUD, relation-manager forms, and inline create), the bundle recomputes the field after submitted values have been mapped to the object and before validation runs, so validation constraints on the computed property see the new value. The result is persisted.
 
 The `withComputedFrom()` method takes watched field names and a closure that receives an array keyed by field name:
 

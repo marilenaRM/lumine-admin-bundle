@@ -56,7 +56,7 @@ DateField::make('eventDate')
 
 Operators: `eq`/`neq` (loose comparison), `gt`/`gte`/`lt`/`lte` (numeric), `in`/`nin` (strict match against an array of **string** values — an integer list never matches), `empty`/`not_empty`. Any other operator string evaluates to `false`.
 
-These conditions are evaluated **only in the browser**, by the `lumine-reactive-form` Stimulus controller, on the create page, the edit page and the inline modal CRUD form. The server enforces none of them: hiding a field also clears its value on submit, and a disabled field is simply not submitted — Symfony treats it as empty. Add a validation constraint on the entity if a required-when rule must actually be enforced. Not a security boundary.
+These conditions are evaluated **only in the browser**, by the `lumine-reactive-form` Stimulus controller, on the create page, the edit page, the inline modal CRUD form, relation-manager forms and the inline create form. The server enforces none of them: hiding a field also clears its value on submit, and a disabled field is simply not submitted — Symfony treats it as empty. Add a validation constraint on the entity if a required-when rule must actually be enforced. Not a security boundary.
 
 ### Computed fields
 

@@ -43,7 +43,13 @@
 
     <div class="mx-auto max-w-2xl">
         <div class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)]">
-            {{ form_start(form, {attr: {class: 'divide-y divide-ink-100 dark:divide-ink-700'}}) }}
+            {{ form_start(form, {attr: {
+                class: 'divide-y divide-ink-100 dark:divide-ink-700',
+                'data-controller': 'lumine-reactive-form',
+                'data-lumine-reactive-form-compute-url-value': path('admin_reactive_compute'),
+                'data-lumine-reactive-form-resource-slug-value': resource.slug,
+                'data-lumine-reactive-form-relationship-value': relationship,
+            }}) }}
 
             <div class="space-y-5 p-6">
                 <twig:LumineAdmin:FormFields :fieldSections="fieldSections" :form="form" />

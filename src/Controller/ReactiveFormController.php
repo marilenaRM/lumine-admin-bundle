@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace LumineAdmin\Controller;
 
 use LumineAdmin\Registry\ResourceRegistry;
+use LumineAdmin\Relation\AbstractRelationManager;
+use LumineAdmin\Resource\AbstractResource;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -33,8 +35,9 @@ final class ReactiveFormController extends AbstractController
 
         $resourceSlug = $body['resourceSlug'];
         $formValues = $body['formValues'];
+        $relationship = $body['relationship'] ?? null;
 
-        if (!is_string($resourceSlug) || !is_array($formValues)) {
+        if (!is_string($resourceSlug) || !is_array($formValues) || ($relationship !== null && !is_string($relationship))) {
             return new JsonResponse(['error' => 'Invalid payload types.'], Response::HTTP_BAD_REQUEST);
         }
 
@@ -43,14 +46,40 @@ final class ReactiveFormController extends AbstractController
         }
 
         $resource = $this->registry->getBySlug($resourceSlug);
+
+        if ($relationship !== null) {
+            $rm = $this->resolveRelationManager($resource, $relationship);
+            if ($rm === null) {
+                return new JsonResponse(['error' => sprintf('Relation manager "%s" not found.', $relationship)], Response::HTTP_NOT_FOUND);
+            }
+
+            $fields = $rm->configureFields()->getFormFields($this->sfSecurity);
+        } else {
+            $fields = $resource->configureFields()->getFormFields($this->sfSecurity);
+        }
+
         $results = [];
 
-        foreach ($resource->configureFields()->getFormFields($this->sfSecurity) as $field) {
+        foreach ($fields as $field) {
             if ($field->isComputed()) {
                 $results[$field->getName()] = $field->computeValue($formValues);
             }
         }
 
         return new JsonResponse(['results' => $results]);
+    }
+
+    // Twin of AdminController::resolveRelationManager(), duplicated on purpose (see DEC-041):
+    // this controller has no access to AdminController's private helper.
+    private function resolveRelationManager(AbstractResource $resource, string $relationship): ?AbstractRelationManager
+    {
+        foreach ($resource->configureRelationManagers() as $rmClass) {
+            $rm = new $rmClass();
+            if ($rm->getRelationship() === $relationship) {
+                return $rm;
+            }
+        }
+
+        return null;
     }
 }

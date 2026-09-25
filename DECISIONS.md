@@ -767,3 +767,23 @@ Consequences :
 - pour trier sur une propriété d'une entité liée, il faut désormais déclarer un champ pointé, par exemple `TextField::make('customer.name')->setSortable()->hideOnForm()` ;
 - la correction s'applique à la fois à la liste, à son LiveComponent et à l'export CSV/XLSX, puisque les trois passent par `buildFilteredQueryBuilder()`/`buildGenericDataQuery()` ;
 - le lien d'en-tête de tri de `Table.html.twig` transporte désormais `tab`, et les liens de `Pagination.html.twig` transportent `groupBy`/`groupDir`.
+## DEC-041 - Le endpoint de calcul réactif reçoit une clé `relationship` optionnelle pour évaluer les champs d'un relation manager
+
+Statut : accepted
+
+Contexte : `lumine-reactive-form` n'était monté que sur les formulaires create/edit/modal CRUD de la ressource. Ni le formulaire de relation (`templates/relation/form.html.twig`) ni le formulaire d'inline create (`templates/resource/inline_create_form.html.twig`) ne le montaient, donc `withVisibleWhen()`, `withDisabledWhen()`, `withRequiredWhen()` et l'aperçu de `withComputedFrom()` n'y avaient aucun effet côté client. Pour le formulaire de relation, le simple montage du contrôleur ne suffit pas : le champ calculé appartient au `configureFields()` du relation manager, pas à celui de la ressource parente, donc `ReactiveFormController::compute()` doit pouvoir évaluer le bon jeu de champs (BKL-366).
+
+Alternatives écartées :
+
+- ne pas prévisualiser sur les formulaires de relation et documenter la limitation : rejeté par décision du mainteneur — le ticket demande explicitement de monter le contrôleur, pas de documenter une limite ;
+- passer `relationship` dans la query string de `/admin/reactive/compute` plutôt que dans le corps JSON : rejeté, la requête est un POST JSON et toutes les autres clés (`resourceSlug`, `formValues`) sont déjà dans le corps — mélanger les deux conventions n'apporte rien ;
+- un résolveur public partagé sur `AbstractResource` (ex. `resolveRelationManager()`) au lieu de dupliquer la boucle de résolution : rejeté, ce serait une nouvelle méthode d'extension publique pour un besoin interne à deux contrôleurs, alors que la duplication d'une boucle de 6 lignes est moins coûteuse qu'une nouvelle surface d'API publique à maintenir (voir `docs/public-api.md`).
+
+Decision : le corps JSON de `POST /admin/reactive/compute` accepte une clé optionnelle `relationship` (string). Quand elle est présente, `ReactiveFormController` résout le relation manager de la ressource dont `getRelationship()` correspond, via une méthode privée qui duplique volontairement la boucle de `AdminController::resolveRelationManager()`, et évalue les champs calculés de `$rm->configureFields()` au lieu de ceux de `$resource->configureFields()`. `lumine-reactive-form` gagne une valeur Stimulus `relationship` (défaut `''`), envoyée dans le corps de la requête de calcul uniquement si elle est non vide, pour ne pas changer la charge utile des formulaires existants. `templates/relation/form.html.twig` et `templates/resource/inline_create_form.html.twig` montent désormais le contrôleur comme les autres formulaires d'entité.
+
+Consequences :
+
+- une relation non trouvée répond 404 JSON, un `relationship` non-string répond 400 JSON, exactement comme pour `resourceSlug` ;
+- l'autorisation reste inchangée : seul `guard_role` protège l'endpoint, comme pour `resourceSlug` — aucune vérification supplémentaire liée à la relation elle-même n'est ajoutée ;
+- la boucle de résolution du relation manager est dupliquée entre `AdminController` et `ReactiveFormController` ; c'est assumé tant qu'aucune troisième consommation n'apparaît ;
+- un appelant existant de l'endpoint (sans `relationship`) n'est pas affecté : le comportement est octet pour octet identique.

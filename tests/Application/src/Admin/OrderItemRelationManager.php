@@ -36,6 +36,14 @@ final class OrderItemRelationManager extends AbstractRelationManager
                 ->setLabel('order_item.field.quantity'),
             MoneyField::make('unitPrice')
                 ->setLabel('order_item.field.unit_price'),
+            MoneyField::make('subtotal')
+                ->setLabel('order_item.field.subtotal')
+                ->withComputedFrom(
+                    ['quantity', 'unitPrice'],
+                    static fn (array $v): string => number_format((float) ($v['quantity'] ?? 0) * (float) ($v['unitPrice'] ?? 0), 2, '.', ''),
+                )
+                ->hideOnIndex()
+                ->hideOnDetail(),
         ]);
     }
 
