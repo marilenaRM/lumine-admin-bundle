@@ -336,7 +336,7 @@ final class ArticleResource extends AbstractResource
     public function configureBulkActions(): BulkActionCollection
     {
         return BulkActionCollection::make([
-            BulkDeleteAction::make(),
+            BulkDeleteAction::make()->requiresConfirmation(),
             BulkForceDeleteAction::make(),
             BulkAction::make(
                 'publish',

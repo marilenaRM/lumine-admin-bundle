@@ -809,3 +809,21 @@ Consequences :
 - la vérification a lieu avant tout appel à `configureFields()`/`getFormFields()`/`computeValue()` ;
 - aucun nouveau service, voter, attribut de permission, méthode publique ou clé de configuration n'est ajouté ;
 - écart accepté : `InlineCreateController::denyInlineCreateAccess()` vérifie la permission `Create` du voter et qu'une action `create` est configurée, mais ni `CreateAction::requireRole()` ni sa visibilité/désactivation conditionnelle — les deux vérifications que `isResourceActionGranted()` ajoute ici. Un utilisateur qui échoue à la fois le chemin de création (p. ex. `CreateAction::requireRole()`) et le chemin d'édition au niveau ressource atteint quand même le formulaire d'inline create, simplement sans aperçu en direct : l'endpoint répond 403 et le navigateur l'ignore silencieusement. Un utilisateur qui passe les vérifications d'édition obtient l'aperçu normalement. Suivi par BKL-377.
+## DEC-044 - Le libellé d'une action groupée intégrée se traduit via une interface marqueur, pas via BulkActionInterface
+
+Statut : accepted
+
+Contexte : `BulkDeleteAction` et `BulkForceDeleteAction` retournent une clé du domaine `LumineAdminBundle` (`bulk.delete_selection`, `bulk.force_delete_selection`), mais `templates/components/ResourceList.html.twig` traduisait tout libellé d'action groupée sans domaine forcé, comme pour un `BulkAction` personnalisé — la clé brute s'affichait donc pour les deux actions intégrées (BKL-376).
+
+Alternatives écartées :
+
+- ajouter une méthode (`isBuiltIn()` ou similaire) à `BulkActionInterface` : rupture de compatibilité, `docs/public-api.md` classe `BulkActionInterface` comme point d'extension stable qu'une application peut implémenter directement, et précise déjà qu'aucune méthode n'y est ajoutée pour cette raison ;
+- une méthode concrète (`hasLabelOverride()` ou équivalent), directement sur `BulkDeleteAction` et `BulkForceDeleteAction` — le patron effectivement suivi par BKL-314 sur `ExportAction`/`ImportAction`, deux classes `final` sans interface correspondante qu'une application pourrait implémenter — vérifiée en Twig avec `is defined`, comme la même boucle le fait déjà à `ResourceList.html.twig:618` pour `bulkAction.requiresConfirmationPrompt`. Ne casse aucune compatibilité et n'ajoute aucun type public ;
+- vérifier `bulkAction is instanceof('...BulkDeleteAction') or bulkAction is instanceof('...BulkForceDeleteAction')` directement dans le template, aux deux endroits où le libellé est rendu : évite toute nouvelle interface, mais duplique la liste des deux classes à chaque site de rendu et oublie silencieusement toute future action groupée intégrée qui ne s'y ajouterait pas explicitement.
+
+Decision : une nouvelle interface marqueur additive, `LumineAdmin\Action\BuiltInBulkActionInterface` (aucune méthode), implémentée uniquement par `BulkDeleteAction` et `BulkForceDeleteAction`. Le template la consulte via le test Twig `instanceof` déjà utilisé pour les autres interfaces de capacité (`TooltipActionInterface`, `ShortcutCapableInterface`, etc.) pour choisir le domaine `LumineAdminBundle` ; sans cette interface, le libellé reste traduit sans domaine forcé, comme avant ce correctif pour un `BulkAction` personnalisé. Contrepartie assumée : contrairement à la méthode concrète écartée ci-dessus, cette interface élargit la surface d'API publique stable — une application peut désormais l'implémenter elle-même pour faire traduire son propre libellé dans le domaine du bundle, et elle ne pourra plus être retirée sans rupture de compatibilité. Choisie malgré tout pour suivre le patron `is instanceof(...)` déjà établi pour les autres interfaces de capacité, plutôt que d'introduire une troisième convention (`is defined`) au même endroit du template.
+
+Consequences :
+
+- une future action groupée intégrée du bundle doit implémenter `BuiltInBulkActionInterface` pour voir son libellé traduit dans le domaine `LumineAdminBundle` ;
+- une application implémentant `BulkActionInterface` directement n'est pas affectée : aucune méthode n'a été ajoutée à cette interface.

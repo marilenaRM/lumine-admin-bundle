@@ -1248,6 +1248,40 @@ final class AdminControllerTest extends WebTestCase
         $this->assertNotNull($reloaded->getDeletedAt());
     }
 
+    // --- BKL-376: built-in bulk action labels translate in the LumineAdminBundle domain ---
+
+    public function testBulkDeleteButtonLabelIsTranslatedNotRawKey(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article');
+
+        $this->assertResponseIsSuccessful();
+        $button = $crawler->filter('form[action*="/bulk/bulk_delete"] button');
+        $this->assertStringContainsString('Delete selection', trim($button->text()));
+        $this->assertStringNotContainsString('bulk.delete_selection', trim($button->text()));
+    }
+
+    public function testBulkDeleteConfirmModalLabelParamIsTranslatedNotRawKey(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article');
+
+        $this->assertResponseIsSuccessful();
+        $button = $crawler->filter('form[action*="/bulk/bulk_delete"] button');
+        $confirmLabel = $button->attr('data-lumine-confirm-modal-confirm-label-param');
+        $this->assertSame('Delete selection', $confirmLabel);
+    }
+
+    public function testCustomBulkActionLabelIsUnaffectedByBuiltInBulkActionDomain(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article');
+
+        $this->assertResponseIsSuccessful();
+        $button = $crawler->filter('form[action*="/bulk/publish"] button');
+        $this->assertStringContainsString('Publish', trim($button->text()));
+    }
+
     public function testBulkActionLifecycleCommitsSuccessfulHooks(): void
     {
         $product = $this->createProduct('Bulk lifecycle');
