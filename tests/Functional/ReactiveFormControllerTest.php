@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace LumineAdmin\Tests\Functional;
 
+use LumineAdmin\Tests\Application\Entity\Order;
+use LumineAdmin\Tests\Application\Entity\OrderItem;
 use LumineAdmin\Tests\Application\Entity\Quote;
 use LumineAdmin\Tests\Application\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -420,6 +422,165 @@ final class ReactiveFormControllerTest extends WebTestCase
         self::assertNotNull($quote);
         self::assertSame('1250.00', $quote->getAmount());
         self::assertSame('1500.00', $quote->getTotalAmount());
+    }
+
+    // BKL-366: the inline-create form must mount the same reactive controller as the
+    // create/edit/modal forms, or withVisibleWhen()/withComputedFrom() have no client-side effect.
+    public function testInlineCreateFormMountsReactiveController(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/inline-create/quote');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists(
+            'form[data-controller~="lumine-reactive-form"]'
+            . '[data-lumine-reactive-form-compute-url-value="/admin/reactive/compute"]'
+            . '[data-lumine-reactive-form-resource-slug-value="quote"]'
+        );
+        self::assertSelectorExists('form [data-reactive-visible-when]');
+    }
+
+    // BKL-366: relation-manager create/edit forms must mount the reactive controller too,
+    // scoped to the PARENT resource slug plus the relationship name (the field set to
+    // evaluate belongs to the relation manager, not the parent resource).
+    public function testRelationNewFormMountsReactiveController(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $order = $this->createOrderWithItem();
+
+        $this->client->request('GET', '/admin/order/' . $order->getId() . '/relation/items/new');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists(
+            'form[data-controller~="lumine-reactive-form"]'
+            . '[data-lumine-reactive-form-compute-url-value="/admin/reactive/compute"]'
+            . '[data-lumine-reactive-form-resource-slug-value="order"]'
+            . '[data-lumine-reactive-form-relationship-value="items"]'
+        );
+        self::assertSelectorExists('form [data-reactive-computed="true"]');
+
+        $this->em->remove($order);
+        $this->em->flush();
+    }
+
+    public function testRelationEditFormMountsReactiveController(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $order = $this->createOrderWithItem();
+        $relId = $order->getItems()->first()->getId();
+
+        $this->client->request('GET', '/admin/order/' . $order->getId() . '/relation/items/' . $relId . '/edit');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists(
+            'form[data-controller~="lumine-reactive-form"]'
+            . '[data-lumine-reactive-form-compute-url-value="/admin/reactive/compute"]'
+            . '[data-lumine-reactive-form-resource-slug-value="order"]'
+            . '[data-lumine-reactive-form-relationship-value="items"]'
+        );
+        self::assertSelectorExists('form [data-reactive-computed="true"]');
+
+        $this->em->remove($order);
+        $this->em->flush();
+    }
+
+    // BKL-366: the compute endpoint must evaluate the RELATION MANAGER's own computed
+    // fields (subtotal, from quantity/unitPrice) when a relationship is given, and keep
+    // computing the resource's own fields — with no 'subtotal' in that set — otherwise.
+    public function testComputeEndpointEvaluatesRelationManagerFields(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order',
+                'relationship' => 'items',
+                'formValues' => ['quantity' => '3', 'unitPrice' => '2.50'],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame(['subtotal' => '7.50'], $data['results']);
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order',
+                'formValues' => ['quantity' => '3', 'unitPrice' => '2.50'],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(200);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertArrayNotHasKey('subtotal', $data['results']);
+    }
+
+    public function testComputeEndpointReturns404ForUnknownRelationship(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order',
+                'relationship' => 'nope',
+                'formValues' => [],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(404);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertArrayHasKey('error', $data);
+    }
+
+    public function testComputeEndpointRejectsNonStringRelationship(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request(
+            'POST',
+            '/admin/reactive/compute',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            json_encode([
+                'resourceSlug' => 'order',
+                'relationship' => 42,
+                'formValues' => [],
+            ], \JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(400);
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertArrayHasKey('error', $data);
+    }
+
+    private function createOrderWithItem(): Order
+    {
+        $customer = $this->createAdminUser('Customer', 'customer@test.com', ['ROLE_ADMIN']);
+
+        $order = (new Order())->setCustomer($customer);
+        $item = (new OrderItem())->setOrder($order)->setQuantity(2)->setUnitPrice('10.00');
+        $order->addItem($item);
+
+        $this->em->persist($order);
+        $this->em->flush();
+
+        return $order;
     }
 
     private function createAdminUser(

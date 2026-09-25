@@ -90,6 +90,7 @@ order_item.field.image: Image
 order_item.field.product: Product
 order_item.field.quantity: Quantity
 order_item.field.unit_price: Unit price
+order_item.field.subtotal: Subtotal
 
 # Article
 article.tab.content: Content
