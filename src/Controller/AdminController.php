@@ -922,6 +922,21 @@ final class AdminController extends AbstractController
         // changes a listed association (e.g. clears a collection) is honored.
         foreach ($allowedRelations as $fieldName) {
             if (!$meta->isAssociationInverseSide($fieldName)) {
+                // A listed owning OneToOne (BKL-373): the related record is
+                // copied one level deep, same as a listed inverse association.
+                // Gated on isUniqueOwningOneToOne(): under STI the join column
+                // carries no unique index, so it is left as an ordinary owning
+                // field, kept by reference (see that helper's docblock).
+                if ($this->isUniqueOwningOneToOne($meta, $fieldName)) {
+                    $current = $meta->getFieldValue($clone, $fieldName);
+                    if ($current !== null) {
+                        $this->em->initializeObject($current);
+                        $targetMeta = $this->em->getClassMetadata($meta->getAssociationTargetClass($fieldName));
+                        $copy = $this->createReplicateCopy($current, $targetMeta, []);
+                        $meta->setFieldValue($clone, $fieldName, $copy);
+                    }
+                }
+
                 continue;
             }
 
@@ -943,14 +958,14 @@ final class AdminController extends AbstractController
                 $copies = [];
                 foreach ($originals as $original) {
                     $this->em->initializeObject($original);
-                    $copy = $this->createReplicateCopy($original, $targetMeta, []);
+                    $copy = $this->createReplicateCopy($original, $targetMeta, [], $mappedBy);
                     $targetMeta->setFieldValue($copy, $mappedBy, $clone);
                     $copies[] = $copy;
                 }
                 $meta->setFieldValue($clone, $fieldName, new \Doctrine\Common\Collections\ArrayCollection($copies));
             } elseif ($current !== null) {
                 $this->em->initializeObject($current);
-                $copy = $this->createReplicateCopy($current, $targetMeta, []);
+                $copy = $this->createReplicateCopy($current, $targetMeta, [], $mappedBy);
                 $targetMeta->setFieldValue($copy, $mappedBy, $clone);
                 $meta->setFieldValue($clone, $fieldName, $copy);
             }
@@ -970,6 +985,16 @@ final class AdminController extends AbstractController
         // managed records (M2M owning-collection add()) and persist copies.
         foreach ($allowedRelations as $fieldName) {
             if (!$meta->isAssociationInverseSide($fieldName)) {
+                // A listed owning OneToOne (BKL-373): persist the copy built
+                // above, reading the clone's CURRENT value (a BeforeReplicate
+                // listener may have replaced it).
+                if ($this->isUniqueOwningOneToOne($meta, $fieldName)) {
+                    $current = $meta->getFieldValue($clone, $fieldName);
+                    if ($current !== null) {
+                        $this->dataProvider->persist($current);
+                    }
+                }
+
                 continue;
             }
 
@@ -1022,15 +1047,27 @@ final class AdminController extends AbstractController
 
     /**
      * Shallow-copies $original for replication: a PHP `clone`, every identifier
-     * field reset to null, and every inverse-side association NOT in
-     * $keptInverseFields reset (an empty collection, or null for a single-valued
-     * association such as an inverse OneToOne). Owning-side associations and any
-     * listed inverse association are left as PHP's `clone` produced them — the
-     * caller decides what happens to a listed one (see DEC-039, BKL-363).
+     * field reset to null, every inverse-side association NOT in $keptFields
+     * reset (an empty collection, or null for a single-valued association such
+     * as an inverse OneToOne), and every owning OneToOne NOT in $keptFields and
+     * not $backReferenceField reset or refused (BKL-373) — but only when
+     * isUniqueOwningOneToOne() confirms its join column is actually unique per
+     * the mapping; otherwise it is left untouched, kept by reference like any
+     * other owning association (e.g. under single-table inheritance, where
+     * Doctrine does not mark the join column unique). When it is unique: null
+     * if its current value is null, null if its join column is nullable, or a
+     * \LogicException if the join column is NOT NULL and holds a value —
+     * replicating would otherwise violate that column's unique index on flush.
+     * $backReferenceField is the $mappedBy field a DEC-039 child copy gets
+     * re-pointed to right after this call and must therefore be left untouched
+     * here. Any other owning association (ManyToOne, owning ManyToMany) and
+     * any listed association are left as PHP's `clone` produced them — the
+     * caller decides what happens to a listed one (see DEC-039, BKL-363, and
+     * BKL-373 for owning OneToOne).
      *
-     * @param list<string> $keptInverseFields
+     * @param list<string> $keptFields
      */
-    private function createReplicateCopy(object $original, \Doctrine\ORM\Mapping\ClassMetadata $meta, array $keptInverseFields): object
+    private function createReplicateCopy(object $original, \Doctrine\ORM\Mapping\ClassMetadata $meta, array $keptFields, ?string $backReferenceField = null): object
     {
         $copy = clone $original;
 
@@ -1039,18 +1076,131 @@ final class AdminController extends AbstractController
         }
 
         foreach ($meta->getAssociationNames() as $fieldName) {
-            if (!$meta->isAssociationInverseSide($fieldName) || in_array($fieldName, $keptInverseFields, true)) {
+            if ($meta->isAssociationInverseSide($fieldName)) {
+                if (in_array($fieldName, $keptFields, true)) {
+                    continue;
+                }
+
+                if ($meta->isCollectionValuedAssociation($fieldName)) {
+                    $meta->setFieldValue($copy, $fieldName, new \Doctrine\Common\Collections\ArrayCollection());
+                } else {
+                    $meta->setFieldValue($copy, $fieldName, null);
+                }
+
                 continue;
             }
 
-            if ($meta->isCollectionValuedAssociation($fieldName)) {
-                $meta->setFieldValue($copy, $fieldName, new \Doctrine\Common\Collections\ArrayCollection());
-            } else {
-                $meta->setFieldValue($copy, $fieldName, null);
+            if (in_array($fieldName, $keptFields, true) || $fieldName === $backReferenceField || $meta->isIdentifier($fieldName)) {
+                continue;
             }
+
+            if (!$this->isUniqueOwningOneToOne($meta, $fieldName)) {
+                continue;
+            }
+
+            $current = $meta->getFieldValue($copy, $fieldName);
+            if ($current === null) {
+                continue;
+            }
+
+            if ($this->isNullableJoinColumn($meta, $fieldName)) {
+                $meta->setFieldValue($copy, $fieldName, null);
+
+                continue;
+            }
+
+            throw new \LogicException(sprintf(
+                'Cannot replicate %s: its owning OneToOne association "%s" has a non-nullable join column, so the copy can neither share the related %s (its join column is unique) nor leave it empty. List "%s" in the resource\'s configureReplicateFields() to duplicate the related record; this is only possible on the replicated record itself, not on a record copied as its child.',
+                $meta->getName(),
+                $fieldName,
+                $meta->getAssociationTargetClass($fieldName),
+                $fieldName,
+            ));
         }
 
         return $copy;
+    }
+
+    /**
+     * True if $fieldName is the owning side of a OneToOne on $meta whose join
+     * column is actually unique according to the mapping — the null/copy/
+     * refuse rule (BKL-373) applies only then; an owning OneToOne WITHOUT a
+     * unique join column is left untouched, kept by reference like any other
+     * owning association. This is a mapping fact to read, never an
+     * assumption: an owning OneToOne does not always carry a unique index.
+     *
+     * A single join column is unique when its own `unique` flag is true —
+     * either set explicitly (`#[JoinColumn(unique: true)]`) or by Doctrine
+     * itself, which it does for a OneToOne's single, non-identifier join
+     * column UNLESS the declaring class is single-table-inheritance ("STI"):
+     * ORM 3's ToOneOwningSideMapping::__construct() and ORM 2.17's
+     * ClassMetadataInfo::_validateAndCompleteOneToOneMapping() both guard
+     * that assignment with `! $isInheritanceTypeSingleTable`. A composite
+     * join (several join columns) is never given a per-column `unique` flag;
+     * both ORM versions instead add a table-level constraint named
+     * `<fieldName>_uniq` to `$meta->table['uniqueConstraints']` (same array
+     * shape, same key, on both versions), so that key's presence is what
+     * marks a composite join as unique here.
+     */
+    private function isUniqueOwningOneToOne(\Doctrine\ORM\Mapping\ClassMetadata $meta, string $fieldName): bool
+    {
+        if (!$this->isOwningOneToOne($meta, $fieldName)) {
+            return false;
+        }
+
+        $assoc = $meta->getAssociationMapping($fieldName);
+        $joinColumns = is_array($assoc) ? ($assoc['joinColumns'] ?? []) : $assoc->joinColumns;
+
+        if (count($joinColumns) > 1) {
+            return isset($meta->table['uniqueConstraints'][$fieldName . '_uniq']);
+        }
+
+        foreach ($joinColumns as $joinColumn) {
+            $unique = is_array($joinColumn) ? ($joinColumn['unique'] ?? false) : ($joinColumn->unique ?? false);
+            if ($unique === true) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * True if $fieldName is the owning side of a OneToOne on $meta. Portable
+     * across ORM 2.17 (array mapping) and ORM 3 (mapping object, where
+     * ArrayAccess triggers a deprecation) — see getAssociationOption().
+     */
+    private function isOwningOneToOne(\Doctrine\ORM\Mapping\ClassMetadata $meta, string $fieldName): bool
+    {
+        if ($meta->isAssociationInverseSide($fieldName) || !$meta->isSingleValuedAssociation($fieldName)) {
+            return false;
+        }
+
+        $assoc = $meta->getAssociationMapping($fieldName);
+
+        return is_array($assoc)
+            ? ($assoc['type'] ?? null) === \Doctrine\ORM\Mapping\ClassMetadata::ONE_TO_ONE
+            : $assoc->isOneToOne();
+    }
+
+    /**
+     * True if every join column of the owning association $fieldName on $meta
+     * is nullable. A join column is nullable unless its mapping explicitly
+     * says nullable: false (Doctrine's own default for a JoinColumn).
+     */
+    private function isNullableJoinColumn(\Doctrine\ORM\Mapping\ClassMetadata $meta, string $fieldName): bool
+    {
+        $assoc = $meta->getAssociationMapping($fieldName);
+        $joinColumns = is_array($assoc) ? ($assoc['joinColumns'] ?? []) : $assoc->joinColumns;
+
+        foreach ($joinColumns as $joinColumn) {
+            $nullable = is_array($joinColumn) ? ($joinColumn['nullable'] ?? true) : ($joinColumn->nullable ?? true);
+            if ($nullable === false) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
