@@ -175,7 +175,7 @@ final class InfolistRendererFunctionalTest extends WebTestCase
         // class name (Proxies\__CG__\... when native lazy objects are off, the
         // default on PHP 8.3/ORM 2.x) is not the mapped entity's own class name,
         // so filterSoftDeletedRows() must resolve metadata for the *initialized*
-        // object rather than trust the raw ::class of the first row.
+        // object rather than trust each row's raw ::class.
         $article = $this->createArticle('Proxy coverage');
         $comment = (new Comment())->setAuthor('Deleted Author')->setContent('Deleted content')->setDeletedAt(new \DateTimeImmutable());
         $article->addComment($comment);
@@ -302,6 +302,40 @@ final class InfolistRendererFunctionalTest extends WebTestCase
             return RepeatableEntry::make('items')
                 ->schema([TextEntry::make('value')])
                 ->stateUsing(static fn (): array => ['note', $makeSoftDeletedComment()]);
+        }];
+    }
+
+    #[DataProvider('mixedObjectClassesProvider')]
+    public function testAnObjectRowOfADifferentClassBeforeASoftDeletedEntityIsKeptWhileTheEntityIsFiltered(\Closure $makeEntry): void
+    {
+        // Guards the per-class memo in filterSoftDeletedRows(): a regression that
+        // cached only the first resolved resource (instead of one per $row::class)
+        // would filter this stdClass row too, since it would wrongly reuse the
+        // Comment resource resolved for the following row.
+        /** @var InfolistRenderer $renderer */
+        $renderer = static::getContainer()->get(InfolistRenderer::class);
+        $data = $renderer->buildEntry($makeEntry(), new \stdClass());
+
+        self::assertCount(1, $data['rows']);
+        self::assertSame('x', $data['rows'][0][0]['state']);
+    }
+
+    public static function mixedObjectClassesProvider(): iterable
+    {
+        $makeSoftDeletedComment = static function (): Comment {
+            return (new Comment())->setAuthor('Deleted Author')->setContent('Deleted content')->setDeletedAt(new \DateTimeImmutable());
+        };
+
+        yield 'table' => [static function () use ($makeSoftDeletedComment): TableEntry {
+            return TableEntry::make('items')
+                ->columns([TextEntry::make('value')])
+                ->stateUsing(static fn (): array => [(object) ['value' => 'x'], $makeSoftDeletedComment()]);
+        }];
+
+        yield 'repeatable' => [static function () use ($makeSoftDeletedComment): RepeatableEntry {
+            return RepeatableEntry::make('items')
+                ->schema([TextEntry::make('value')])
+                ->stateUsing(static fn (): array => [(object) ['value' => 'x'], $makeSoftDeletedComment()]);
         }];
     }
 
