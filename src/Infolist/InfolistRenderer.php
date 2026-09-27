@@ -59,14 +59,26 @@ final class InfolistRenderer
 
         // Post-process recursive entries that need row building.
         if (isset($data['_raw_items'], $data['_schema'])) {
-            $data['rows'] = $this->buildRows($data['_raw_items'], $data['_schema']);
-            unset($data['_raw_items'], $data['_schema']);
+            [$rowsKey, $entriesKey] = ['_raw_items', '_schema'];
         } elseif (isset($data['_raw_rows'], $data['_columns'])) {
-            if (('table' === ($data['type'] ?? null)) && [] !== $data['_raw_rows']) {
-                $data['_raw_rows'] = $this->filterSoftDeletedRows($data['_raw_rows']);
+            [$rowsKey, $entriesKey] = ['_raw_rows', '_columns'];
+        } else {
+            $rowsKey = null;
+        }
+
+        if (null !== $rowsKey) {
+            $rows = $data[$rowsKey];
+            if (\in_array($data['type'] ?? null, ['table', 'repeatable'], true) && [] !== $rows) {
+                $filtered = $this->filterSoftDeletedRows($rows);
+                if (\count($filtered) !== \count($rows)) {
+                    // Reflects the child-level exclusion in the entry's own emptiness,
+                    // so the template renders its placeholder rather than an empty list.
+                    $data['empty'] = [] === $filtered;
+                }
+                $rows = $filtered;
             }
-            $data['rows'] = $this->buildRows($data['_raw_rows'], $data['_columns']);
-            unset($data['_raw_rows'], $data['_columns']);
+            $data['rows'] = $this->buildRows($rows, $data[$entriesKey]);
+            unset($data[$rowsKey], $data[$entriesKey]);
         }
 
         if (\array_key_exists('_display_state', $data)) {
@@ -107,7 +119,7 @@ final class InfolistRenderer
     }
 
     /**
-     * Excludes a soft-deleted row from a TableEntry, the same criterion as
+     * Excludes a soft-deleted row from a TableEntry or a RepeatableEntry, the same criterion as
      * AdminController::getRelatedEntities() (BKL-361): a row is excluded only
      * when its entity has a registered resource and that resource's
      * isSoftDeletable() is true.
@@ -143,7 +155,9 @@ final class InfolistRenderer
 
         return array_values(array_filter(
             $rows,
-            fn (object $row): bool => !$childResource->isEntityDeleted($row),
+            // A RepeatableEntry can mix entities with scalars/arrays (unlike a TableEntry);
+            // only the first row must be the soft-deletable entity for filtering to apply.
+            fn (mixed $row): bool => !\is_object($row) || !$childResource->isEntityDeleted($row),
         ));
     }
 

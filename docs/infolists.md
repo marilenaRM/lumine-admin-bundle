@@ -242,7 +242,7 @@ TableEntry::make('items')
     ])
 ```
 
-Use `RepeatableEntry` for card-like structured content and `TableEntry` for compact repeated data with consistent columns. Table state follows the same iterable contract as repeatable state. Both are read-only; editing collections remains the responsibility of form fields such as `CollectionField`. `TableEntry` excludes a soft-deleted row the same way relation tables do: when the row's entity has a registered resource and that resource's `isSoftDeletable()` is true, a row where `isEntityDeleted()` is true is never rendered, and there is no toggle to show it.
+Use `RepeatableEntry` for card-like structured content and `TableEntry` for compact repeated data with consistent columns. Table state follows the same iterable contract as repeatable state. Both are read-only; editing collections remains the responsibility of form fields such as `CollectionField`. `TableEntry` and `RepeatableEntry` both exclude a soft-deleted row the same way relation tables do: when the row's entity has a registered resource and that resource's `isSoftDeletable()` is true, a row where `isEntityDeleted()` is true is never rendered, and there is no toggle to show it. When every row of an entry is excluded this way, the entry shows its empty-state placeholder instead of a header-only table or an empty list.
 
 ## Backward compatibility and migration
 
