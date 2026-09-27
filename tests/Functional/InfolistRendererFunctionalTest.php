@@ -245,20 +245,64 @@ final class InfolistRendererFunctionalTest extends WebTestCase
         yield 'repeatable' => [static fn (): RepeatableEntry => RepeatableEntry::make('comments')->schema([TextEntry::make('author')])];
     }
 
-    public function testRepeatableEntryKeepsANonObjectItemAfterAnEntity(): void
+    #[DataProvider('nonObjectAfterEntityProvider')]
+    public function testANonObjectItemAfterAnEntityIsKept(\Closure $makeEntry): void
     {
-        $softDeletedComment = (new Comment())->setAuthor('Deleted Author')->setContent('Deleted content')->setDeletedAt(new \DateTimeImmutable());
-
         /** @var InfolistRenderer $renderer */
         $renderer = static::getContainer()->get(InfolistRenderer::class);
-        $entry = RepeatableEntry::make('items')
-            ->schema([TextEntry::make('value')])
-            ->stateUsing(static fn (): array => [$softDeletedComment, 'plain']);
-
-        $data = $renderer->buildEntry($entry, new \stdClass());
+        $data = $renderer->buildEntry($makeEntry(), new \stdClass());
 
         self::assertCount(1, $data['rows']);
         self::assertSame('plain', $data['rows'][0][0]['state']);
+    }
+
+    public static function nonObjectAfterEntityProvider(): iterable
+    {
+        $makeSoftDeletedComment = static function (): Comment {
+            return (new Comment())->setAuthor('Deleted Author')->setContent('Deleted content')->setDeletedAt(new \DateTimeImmutable());
+        };
+
+        yield 'table' => [static function () use ($makeSoftDeletedComment): TableEntry {
+            return TableEntry::make('items')
+                ->columns([TextEntry::make('value')])
+                ->stateUsing(static fn (): array => [$makeSoftDeletedComment(), 'plain']);
+        }];
+
+        yield 'repeatable' => [static function () use ($makeSoftDeletedComment): RepeatableEntry {
+            return RepeatableEntry::make('items')
+                ->schema([TextEntry::make('value')])
+                ->stateUsing(static fn (): array => [$makeSoftDeletedComment(), 'plain']);
+        }];
+    }
+
+    #[DataProvider('nonObjectBeforeEntityProvider')]
+    public function testANonObjectItemBeforeASoftDeletedEntityIsKeptWhileTheEntityIsFiltered(\Closure $makeEntry): void
+    {
+        /** @var InfolistRenderer $renderer */
+        $renderer = static::getContainer()->get(InfolistRenderer::class);
+        $data = $renderer->buildEntry($makeEntry(), new \stdClass());
+
+        self::assertCount(1, $data['rows']);
+        self::assertSame('note', $data['rows'][0][0]['state']);
+    }
+
+    public static function nonObjectBeforeEntityProvider(): iterable
+    {
+        $makeSoftDeletedComment = static function (): Comment {
+            return (new Comment())->setAuthor('Deleted Author')->setContent('Deleted content')->setDeletedAt(new \DateTimeImmutable());
+        };
+
+        yield 'table' => [static function () use ($makeSoftDeletedComment): TableEntry {
+            return TableEntry::make('items')
+                ->columns([TextEntry::make('value')])
+                ->stateUsing(static fn (): array => ['note', $makeSoftDeletedComment()]);
+        }];
+
+        yield 'repeatable' => [static function () use ($makeSoftDeletedComment): RepeatableEntry {
+            return RepeatableEntry::make('items')
+                ->schema([TextEntry::make('value')])
+                ->stateUsing(static fn (): array => ['note', $makeSoftDeletedComment()]);
+        }];
     }
 
     public function testRepeatableEntryOverNonEntityRowsIsNotFiltered(): void
