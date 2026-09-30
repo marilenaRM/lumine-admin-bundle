@@ -8,30 +8,29 @@ description: Custom QueryBuilder overrides, custom fields, and extending Abstrac
 Override the default list query to apply permanent conditions (tenant isolation, status pre-filter, etc.):
 
 ```php
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 
 final class ProductResource extends AbstractResource
 {
-    public function findDataCollection(EntityManagerInterface $em): QueryBuilder
+    public function findDataCollection(): QueryBuilder
     {
-        return $em->getRepository(Product::class)
+        return $this->em->getRepository(Product::class)
             ->createQueryBuilder('e')
             ->where('e.inStock = true');   // always filter out-of-stock
     }
 }
 ```
 
-The QueryBuilder must use the alias `e`. Returning a QB (not a `Query`) allows the LiveComponent to layer search, filter, sort, and COUNT on top.
+The bundle detects the root alias of the QueryBuilder you return. Returning a QB (not a `Query`) allows the LiveComponent to layer search, filter, sort, and COUNT on top.
 
 ## Overriding `findDataItem()`
 
 Override for composite identifiers or custom eager-loads:
 
 ```php
-public function findDataItem(EntityManagerInterface $em, int|string $id): ?object
+public function findDataItem(int|string $id): ?object
 {
-    return $em->getRepository(Product::class)
+    return $this->em->getRepository(Product::class)
         ->createQueryBuilder('e')
         ->leftJoin('e.category', 'c')->addSelect('c')
         ->where('e.id = :id')->setParameter('id', $id)

@@ -535,9 +535,9 @@ Row actions generate URLs only. If they point to a protected route, the target r
 Override `configureModalActions()` for record-level forms submitted from the list:
 
 ```php
-use Doctrine\ORM\EntityManagerInterface;
 use LumineAdmin\Action\ModalAction;
 use LumineAdmin\Action\ModalActionCollection;
+use LumineAdmin\DataProvider\DataProviderInterface;
 use LumineAdmin\Field\NumberField;
 
 public function configureModalActions(): ModalActionCollection
@@ -551,7 +551,7 @@ public function configureModalActions(): ModalActionCollection
             ->validateUsing(static fn (object $record): ?string => $record->getPrice() <= 0
                 ? 'A discount requires a positive price.'
                 : null)
-            ->handle(static function (object $record, array $data, EntityManagerInterface $em): void {
+            ->handle(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                 $record->applyDiscount((int) $data['percent']);
             }),
     ]);

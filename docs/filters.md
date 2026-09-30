@@ -60,7 +60,7 @@ TextFilter::make('published_title')
 
 The filter name is the LiveComponent state key and should be unique inside the resource. `FilterCollection` stores filters by name; adding the same name twice replaces the previous filter.
 
-Current implementation limitation: the resource list, counts, exports, search, sort and soft-delete conditions still assume the root Doctrine alias `e`. Keep the default alias unless `findDataCollection()` joins another alias that is available when the filter is applied. The `e` alias requirement is tracked as technical debt and is not intended as a long-term API constraint.
+The resource list, counts, exports, search, sort and soft-delete conditions use the root alias detected from the QueryBuilder returned by `findDataCollection()`. A filter keeping the default alias is rewritten to that detected alias, so `setAlias()` is not needed just because the root alias is not `e`.
 
 ## `TextFilter`
 
@@ -385,8 +385,6 @@ The active filter count displayed in the filter bar counts configured filters, n
 
 Filters are query helpers, not field renderers. They do not automatically infer behavior from `configureFields()`.
 
-Current limitations:
-
 - `TextFilter` should target string-like columns.
 - `BooleanFilter` should target boolean columns.
 - `DateRangeFilter` should target date or datetime columns.
@@ -395,4 +393,4 @@ Current limitations:
 - `QueryBuilderFilter` supports only explicitly configured text, boolean, number, date and single-valued relation fields, with a flat `AND`/`OR` rule list.
 - `SelectFilter::asCollectionRelation()` supports collection-valued associations by adding an inner join on the collection field.
 - `EntityFilter` loads all related entities with `findAll()`; avoid it for very large lookup tables until pagination or async choices are supported.
-- The default query alias is `e`; custom aliases require a matching `findDataCollection()` query and still coexist with current list internals that assume `e`.
+- The root alias is detected from the QueryBuilder returned by `findDataCollection()`; filters keeping the default alias are rewritten to it.
