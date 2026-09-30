@@ -44,6 +44,8 @@ final class TaskDataProvider implements DataProviderInterface
 
     private static int $nextId = 0;
 
+    private static int $flushCount = 0;
+
     /**
      * Separate from `$records === []` on purpose: seeding on an empty store would
      * resurrect a deliberately deleted last record on the following request,
@@ -127,6 +129,7 @@ final class TaskDataProvider implements DataProviderInterface
     public function flush(): void
     {
         // The static store is authoritative and written synchronously by persist()/remove().
+        ++self::$flushCount;
     }
 
     /** @inheritDoc */
@@ -180,8 +183,15 @@ final class TaskDataProvider implements DataProviderInterface
     {
         self::$records = [];
         self::$nextId = 0;
+        self::$flushCount = 0;
         self::$seeded = true;
         self::seed();
+    }
+
+    /** How many times flush() ran since resetForTests(); lets a test observe DataProviderRegistry's dirty set. */
+    public static function flushCount(): int
+    {
+        return self::$flushCount;
     }
 
     /** @return array<int, Task> */

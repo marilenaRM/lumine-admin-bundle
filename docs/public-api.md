@@ -379,7 +379,7 @@ A resource class with no tagged provider falls back to the **fallback provider**
 
 #### `flush()` semantics
 
-`DataProviderRegistry::flush()` flushes every provider that received a `persist()`/`remove()` call since the last `flush()` (the **dirty set**), plus the fallback provider **unconditionally**, even when it received no write in that flush cycle. Tagged providers that are not dirty are never flushed.
+`DataProviderRegistry::flush()` flushes every provider that received a `persist()`/`remove()` call since the last `flush()` (the **dirty set**), plus the fallback provider **unconditionally**, even when it received no write in that flush cycle. Tagged providers that are not dirty are never flushed. The dirty set is cleared by `flush()` and also reset between requests through the `kernel.reset` tag, so under a worker runtime (FrankenPHP, RoadRunner) a request that threw before reaching `flush()` leaves nothing dirty for the next one; PHP-FPM, which rebuilds the container per request, is unaffected.
 
 The unconditional fallback flush exists because several bundle code paths call `flush()` without a prior `persist()`/`remove()` and rely on the underlying ORM's own change tracking — for example the edit submit flow and reorder actions detect in-place property changes through Doctrine's unit of work rather than an explicit `persist()`. If `flush()` only flushed the dirty set, those paths would never reach the fallback provider and Doctrine edits would silently no-op in a multi-provider application.
 

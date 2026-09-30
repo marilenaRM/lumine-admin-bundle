@@ -73,6 +73,8 @@ final class DataProviderRegistryPass implements CompilerPassInterface
             $fallback,
         ]);
         $definition->setPublic(true);
+        // Not autoconfigured: the registry only exists through this pass, so ResetInterface is never auto-tagged.
+        $definition->addTag('kernel.reset', ['method' => 'reset']);
 
         $container->setDefinition(DataProviderRegistry::class, $definition);
 
