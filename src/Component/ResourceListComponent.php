@@ -426,7 +426,8 @@ final class ResourceListComponent
                 continue;
             }
             $action = $actions->get($name);
-            if ($action instanceof PlaceableActionInterface && $action->getPlacement() === ActionPlacement::Header) {
+            // Only export and import can be rendered by the header block; create is always inline.
+            if ($name !== 'create' && $action instanceof PlaceableActionInterface && $action->getPlacement() === ActionPlacement::Header) {
                 continue;
             }
             $states[$name] = [
