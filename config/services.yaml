@@ -60,6 +60,10 @@ services:
         # without doctrine/orm ('@?' injects null when the service is absent).
         arguments:
             $em: '@?Doctrine\ORM\EntityManagerInterface'
+        # BKL-378: src/Navigation/ is excluded from the autoconfigured glob, so ResetInterface is not
+        # auto-tagged; kernel.reset clears the sidebar cache between requests on worker runtimes.
+        tags:
+            - { name: kernel.reset, method: reset }
 
     LumineAdmin\Notification\NotificationStorageInterface:
         alias: LumineAdmin\Notification\SessionNotificationStorage

@@ -18,10 +18,11 @@ use LumineAdmin\Security\AdminPermission;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Lazy;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Lazy]
-final class NavigationResolver
+final class NavigationResolver implements ResetInterface
 {
     private ?array $cache = null;
 
@@ -39,6 +40,12 @@ final class NavigationResolver
     public function resolve(): array
     {
         return $this->cache ??= $this->computeNavigation();
+    }
+
+    /** Clears the per-request sidebar memo so a long-running worker (FrankenPHP, RoadRunner) recomputes it for the next user. */
+    public function reset(): void
+    {
+        $this->cache = null;
     }
 
     /**
