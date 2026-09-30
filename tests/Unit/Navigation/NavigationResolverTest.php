@@ -460,6 +460,44 @@ final class NavigationResolverTest extends TestCase
         self::assertSame(1, $calls);
     }
 
+    public function testResetForcesTheNextResolveToRecomputeBadges(): void
+    {
+        $calls = 0;
+        $resolver = $this->makeResolver([new NavResolverTrackedResource($calls)]);
+
+        $resolver->resolve();
+        $resolver->resolve();
+        self::assertSame(1, $calls, 'The per-request cache must be in place before the reset.');
+
+        $resolver->reset();
+        $resolver->resolve();
+
+        self::assertSame(2, $calls);
+    }
+
+    public function testResetRecomputesNavigationForTheNewSecurityContext(): void
+    {
+        $granted = true;
+        $security = $this->createMock(Security::class);
+        $security->method('isGranted')->willReturnCallback(static function () use (&$granted): bool {
+            return $granted;
+        });
+
+        $resolver = $this->makeResolver([new NavResolverProductResource()], security: $security);
+        $slugs = static fn (array $navigation): array => array_map(
+            static fn (array $entry): string => $entry['resource']->getSlug(),
+            array_merge(...array_column($navigation, 'resources')),
+        );
+
+        self::assertSame(['nav-products'], $slugs($resolver->resolve()));
+
+        $granted = false;
+        self::assertSame(['nav-products'], $slugs($resolver->resolve()), 'Stale pre-state: the previous decision is still served.');
+
+        $resolver->reset();
+        self::assertSame([], $slugs($resolver->resolve()));
+    }
+
     // --- resolveFilterOptions ---
 
     public function testResolveFilterOptionsWithArray(): void
