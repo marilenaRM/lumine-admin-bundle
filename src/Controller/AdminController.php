@@ -368,6 +368,7 @@ final class AdminController extends AbstractController
                 'label'        => $rm->getLabel(),
                 'fields'       => $rm->configureFields()->getListFields($this->sfSecurity),
                 'actions'      => $rm->configureActions(),
+                'actionStates' => $this->buildRelationActionStates($rm, $resource, $entity, $rows),
                 'rows'         => $rows,
             ];
         }
@@ -473,6 +474,11 @@ final class AdminController extends AbstractController
             ];
         }
 
+        $withActionStates = fn (): array => array_map(
+            fn (array $panel): array => $panel + ['actionStates' => $this->buildRelationActionStates($panel['manager'], $resource, $entity, $panel['rows'])],
+            $relationManagers,
+        );
+
         $actionBadges = [];
         foreach ($resource->configureActions()->all() as $action) {
             if ($action instanceof BadgeCapableInterface && $action->hasBadge()) {
@@ -497,7 +503,7 @@ final class AdminController extends AbstractController
                         'navigationGroups' => $this->resolveNavigation(),
                         'redirectPath' => $this->getLocalRedirectPath($request),
                         'hasShowAction' => $hasShowAction,
-                        'relationManagers' => $relationManagers,
+                        'relationManagers' => $withActionStates(),
                         'canDelete' => $canDelete,
                         'canReplicate' => $canReplicate,
                         'actionBadges' => $actionBadges,
@@ -531,7 +537,7 @@ final class AdminController extends AbstractController
             'navigationGroups' => $this->resolveNavigation(),
             'redirectPath' => $this->getLocalRedirectPath($request),
             'hasShowAction' => $hasShowAction,
-            'relationManagers' => $relationManagers,
+            'relationManagers' => $withActionStates(),
             'canDelete' => $canDelete,
             'canReplicate' => $canReplicate,
             'actionBadges' => $actionBadges,
@@ -1273,6 +1279,7 @@ final class AdminController extends AbstractController
             'label' => $rm->getLabel(),
             'fields' => $rm->configureFields()->getListFields($this->sfSecurity),
             'actions' => $actions,
+            'actionStates' => $this->buildRelationActionStates($rm, $resource, $parent, $pagedRows),
             'rows' => $pagedRows,
             'page' => $page,
             'pageCount' => $pageCount,
@@ -1579,6 +1586,49 @@ final class AdminController extends AbstractController
         if ('create' === $actionName) {
             $this->denyConditionalAction($actions->get($actionName));
         }
+    }
+
+    /**
+     * Mirrors denyUnauthorizedRelationAction() and denyConditionalAction() (CSRF aside) so a relation
+     * manager control is rendered only when the request it triggers would pass.
+     *
+     * @param iterable<array-key, object> $rows the exact rows rendered by the template
+     *
+     * @return array{create: array{visible: bool, disabled: bool}, rows: array<array-key, array{edit: bool, delete: bool}>}
+     */
+    private function buildRelationActionStates(AbstractRelationManager $rm, AbstractResource $resource, object $parent, iterable $rows): array
+    {
+        $actions = $rm->configureActions();
+        $parentEditable = $this->isResourceGranted(AdminPermission::Edit, $resource, $parent);
+        $granted = function (string $name) use ($actions, $parentEditable): bool {
+            if (!$parentEditable || !$actions->has($name)) {
+                return false;
+            }
+
+            $requiredRole = $actions->get($name)->getRequiredRole();
+
+            return null === $requiredRole || $this->isGranted($requiredRole);
+        };
+
+        $createVisible = false;
+        $createDisabled = false;
+        if ($granted('create')) {
+            $create = $actions->get('create');
+            $createVisible = !$create instanceof ConditionalActionInterface || $create->isVisible(null);
+            $createDisabled = $createVisible && $create instanceof ConditionalActionInterface && $create->isDisabled(null);
+        }
+
+        $editGranted = $granted('edit');
+        $deleteGranted = $granted('delete');
+        $rowStates = [];
+        foreach ($rows as $key => $row) {
+            $rowStates[$key] = [
+                'edit' => $editGranted && $this->isConditionalActionAvailable($actions->get('edit'), $row),
+                'delete' => $deleteGranted && $this->isConditionalActionAvailable($actions->get('delete'), $row),
+            ];
+        }
+
+        return ['create' => ['visible' => $createVisible, 'disabled' => $createDisabled], 'rows' => $rowStates];
     }
 
     private function resolveRelationManager(AbstractResource $resource, string $relationship): AbstractRelationManager

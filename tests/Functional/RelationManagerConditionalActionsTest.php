@@ -9,11 +9,13 @@ use Doctrine\ORM\Tools\SchemaTool;
 use LumineAdmin\Tests\Application\Entity\Article;
 use LumineAdmin\Tests\Application\Entity\Comment;
 use LumineAdmin\Tests\Application\Entity\User;
+use LumineAdmin\Tests\Fixtures\Admin\RelationManagers\ConditionalActionsArticleResource as ArticleResource;
 use LumineAdmin\Tests\Fixtures\Admin\RelationManagers\ConditionalActionsCommentsRelationManager as Rm;
 use LumineAdmin\Tests\Fixtures\Admin\RelationManagers\ConditionalCreateOnlyCommentsRelationManager as CreateOnlyRm;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * BKL-384: relation manager create/edit/delete must enforce the action's
@@ -51,6 +53,7 @@ final class RelationManagerConditionalActionsTest extends WebTestCase
     {
         Rm::reset();
         CreateOnlyRm::reset();
+        ArticleResource::$recordEditable = true;
         parent::tearDown();
     }
 
@@ -271,6 +274,218 @@ final class RelationManagerConditionalActionsTest extends WebTestCase
         $this->assertNull(CreateOnlyRm::$subject);
     }
 
+    // --- BKL-389: relation manager controls are rendered only when the request they trigger would pass ---
+
+    // AC8: control, with every check passing each surface renders the create link, the edit link and the delete form.
+    #[DataProvider('surfaces')]
+    public function testControlsAreRenderedWhenEveryCheckPasses(string $urlFormat): void
+    {
+        $article = $this->createArticle();
+        $commentId = $this->createComment($article);
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->getSurface($urlFormat, $article);
+
+        $this->assertCount(1, $this->createLinks($crawler));
+        $this->assertNotEmpty($this->createLinks($crawler)->attr('href'));
+        $this->assertCount(0, $this->greyedAdd($crawler));
+        $this->assertCount(1, $this->editLinks($crawler, $commentId));
+        $this->assertCount(1, $this->deleteForms($crawler, $commentId));
+    }
+
+    // AC1: a create action hidden by visibleWhen() leaves neither a link nor a greyed anchor; row controls stay.
+    #[DataProvider('surfaces')]
+    public function testCreateControlIsAbsentWhenCreateIsHidden(string $urlFormat): void
+    {
+        $article = $this->createArticle();
+        $commentId = $this->createComment($article);
+        $this->client->loginUser($this->createAdminUser());
+        Rm::$createVisible = false;
+
+        $crawler = $this->getSurface($urlFormat, $article);
+
+        $this->assertCount(0, $this->createLinks($crawler));
+        $this->assertCount(0, $this->greyedAdd($crawler));
+        $this->assertCount(1, $this->editLinks($crawler, $commentId));
+        $this->assertCount(1, $this->deleteForms($crawler, $commentId));
+    }
+
+    // AC2: a create action disabled by disabledWhen() is a single greyed-out anchor without href.
+    #[DataProvider('surfaces')]
+    public function testCreateControlIsGreyedOutWhenCreateIsDisabled(string $urlFormat): void
+    {
+        $article = $this->createArticle();
+        $this->createComment($article);
+        $this->client->loginUser($this->createAdminUser());
+        Rm::$createDisabled = true;
+
+        $crawler = $this->getSurface($urlFormat, $article);
+
+        $this->assertCount(0, $this->createLinks($crawler));
+        $greyed = $this->greyedAdd($crawler);
+        $this->assertCount(1, $greyed);
+        $this->assertStringContainsString('cursor-not-allowed', (string) $greyed->attr('class'));
+        $this->assertStringContainsString('opacity-50', (string) $greyed->attr('class'));
+    }
+
+    // AC3: the edit link of a row is absent when edit is hidden or disabled; the delete form stays.
+    #[DataProvider('surfacesWithBlockedStates')]
+    public function testEditLinkIsAbsentWhenEditIsHiddenOrDisabled(string $urlFormat, bool $visible, bool $disabled): void
+    {
+        $article = $this->createArticle();
+        $commentId = $this->createComment($article);
+        $this->client->loginUser($this->createAdminUser());
+        Rm::$editVisible = $visible;
+        Rm::$editDisabled = $disabled;
+
+        $crawler = $this->getSurface($urlFormat, $article);
+
+        $this->assertCount(0, $this->editLinks($crawler, $commentId));
+        $this->assertCount(1, $this->deleteForms($crawler, $commentId));
+    }
+
+    // AC4: the delete form of a row is absent when delete is hidden or disabled; the edit link stays.
+    #[DataProvider('surfacesWithBlockedStates')]
+    public function testDeleteFormIsAbsentWhenDeleteIsHiddenOrDisabled(string $urlFormat, bool $visible, bool $disabled): void
+    {
+        $article = $this->createArticle();
+        $commentId = $this->createComment($article);
+        $this->client->loginUser($this->createAdminUser());
+        Rm::$deleteVisible = $visible;
+        Rm::$deleteDisabled = $disabled;
+
+        $crawler = $this->getSurface($urlFormat, $article);
+
+        $this->assertCount(0, $this->deleteForms($crawler, $commentId));
+        $this->assertCount(1, $this->editLinks($crawler, $commentId));
+    }
+
+    // AC5: conditions are evaluated per row, with that row's record.
+    #[DataProvider('surfaces')]
+    public function testEditConditionIsEvaluatedPerRow(string $urlFormat): void
+    {
+        $article = $this->createArticle();
+        $firstId = $this->createComment($article);
+        $secondId = $this->createComment($article);
+        $this->client->loginUser($this->createAdminUser());
+        Rm::$editHiddenForId = $firstId;
+
+        $crawler = $this->getSurface($urlFormat, $article);
+
+        $this->assertCount(0, $this->editLinks($crawler, $firstId));
+        $this->assertCount(1, $this->editLinks($crawler, $secondId));
+    }
+
+    // AC5: the create conditions receive null, the edit and delete conditions a rendered row.
+    #[DataProvider('surfaces')]
+    public function testConditionsReceiveTheExpectedSubjects(string $urlFormat): void
+    {
+        $article = $this->createArticle();
+        $commentId = $this->createComment($article);
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->getSurface($urlFormat, $article);
+
+        $this->assertNull(Rm::$createSubject);
+        $this->assertInstanceOf(Comment::class, Rm::$editSubject);
+        $this->assertSame($commentId, Rm::$editSubject->getId());
+        $this->assertInstanceOf(Comment::class, Rm::$deleteSubject);
+        $this->assertSame($commentId, Rm::$deleteSubject->getId());
+    }
+
+    // AC6: a user lacking the actions' requireRole() sees no control, the rows are still rendered.
+    #[DataProvider('surfaces')]
+    public function testNoControlIsRenderedWithoutTheActionRoles(string $urlFormat): void
+    {
+        $article = $this->createArticle();
+        $commentId = $this->createComment($article);
+        $this->client->loginUser($this->createAdminUser(roles: ['ROLE_ADMIN']));
+
+        $crawler = $this->getSurface($urlFormat, $article);
+
+        $this->assertStringContainsString('Original', $crawler->filter('table')->text());
+        $this->assertCount(0, $this->createLinks($crawler));
+        $this->assertCount(0, $this->greyedAdd($crawler));
+        $this->assertCount(0, $this->editLinks($crawler, $commentId));
+        $this->assertCount(0, $this->deleteForms($crawler, $commentId));
+    }
+
+    // AC7: without LUMINE_ADMIN_EDIT on the parent, the page answers 200 with its rows and no control.
+    #[DataProvider('readOnlySurfaces')]
+    public function testNoControlIsRenderedWhenTheParentIsNotEditable(string $urlFormat): void
+    {
+        $article = $this->createArticle();
+        $commentId = $this->createComment($article);
+        $this->client->loginUser($this->createAdminUser());
+        ArticleResource::$recordEditable = false;
+
+        $crawler = $this->getSurface($urlFormat, $article);
+
+        $this->assertStringContainsString('Original', $crawler->filter('table')->text());
+        $this->assertCount(0, $this->createLinks($crawler));
+        $this->assertCount(0, $this->greyedAdd($crawler));
+        $this->assertCount(0, $this->editLinks($crawler, $commentId));
+        $this->assertCount(0, $this->deleteForms($crawler, $commentId));
+    }
+
+    // AC9: the direct-request guard still answers 403 to a user lacking the edit action's role.
+    public function testRelationEditReturns403WithoutTheEditRole(): void
+    {
+        $article = $this->createArticle();
+        $commentId = $this->createComment($article);
+        $this->client->loginUser($this->createAdminUser(roles: ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_REL_CREATE']));
+
+        $this->client->request('GET', $this->editUrl($article, $commentId));
+
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    // AC9: the direct-request guard still answers 403 to a user lacking the delete action's role.
+    public function testRelationDeleteReturns403WithoutTheDeleteRole(): void
+    {
+        $article = $this->createArticle();
+        $commentId = $this->createComment($article);
+        $this->client->loginUser($this->createAdminUser(roles: ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_REL_CREATE', 'ROLE_REL_EDIT']));
+
+        $this->postDelete($article, $commentId);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertNotNull($this->findComment($commentId));
+        $this->assertNull($this->findComment($commentId)->getDeletedAt());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function surfaces(): iterable
+    {
+        yield 'show' => ['/admin/article-conditional-relation/%d'];
+        yield 'edit' => ['/admin/article-conditional-relation/%d/edit'];
+        yield 'list' => ['/admin/article-conditional-relation/%d/relation/comments'];
+    }
+
+    /**
+     * The edit page itself answers 403 when the parent is not editable.
+     *
+     * @return iterable<string, array{string}>
+     */
+    public static function readOnlySurfaces(): iterable
+    {
+        yield 'show' => ['/admin/article-conditional-relation/%d'];
+        yield 'list' => ['/admin/article-conditional-relation/%d/relation/comments'];
+    }
+
+    /**
+     * @return iterable<string, array{string, bool, bool}>
+     */
+    public static function surfacesWithBlockedStates(): iterable
+    {
+        foreach (self::surfaces() as $surface => [$urlFormat]) {
+            yield $surface.', hidden' => [$urlFormat, false, false];
+            yield $surface.', disabled' => [$urlFormat, true, true];
+        }
+    }
+
     /**
      * @return iterable<string, array{bool, bool}>
      */
@@ -299,6 +514,36 @@ final class RelationManagerConditionalActionsTest extends WebTestCase
     private function editUrl(Article $article, int $commentId): string
     {
         return sprintf('/admin/%s/%d/relation/comments/%d/edit', self::SLUG, $article->getId(), $commentId);
+    }
+
+    private function getSurface(string $urlFormat, Article $article): Crawler
+    {
+        $crawler = $this->client->request('GET', sprintf($urlFormat, $article->getId()));
+        $this->assertResponseStatusCodeSame(200);
+
+        return $crawler;
+    }
+
+    private function createLinks(Crawler $crawler): Crawler
+    {
+        return $crawler->filter('a[href*="/relation/comments/new"]');
+    }
+
+    private function greyedAdd(Crawler $crawler): Crawler
+    {
+        return $crawler
+            ->filter('a[aria-disabled="true"][tabindex="-1"]:not([href])')
+            ->reduce(static fn (Crawler $node): bool => str_contains($node->text(), 'Add'));
+    }
+
+    private function editLinks(Crawler $crawler, int $commentId): Crawler
+    {
+        return $crawler->filter(sprintf('a[href*="/relation/comments/%d/edit"]', $commentId));
+    }
+
+    private function deleteForms(Crawler $crawler, int $commentId): Crawler
+    {
+        return $crawler->filter(sprintf('form[action*="/relation/comments/%d/delete"]', $commentId));
     }
 
     private function formToken(string $url): string
@@ -367,7 +612,7 @@ final class RelationManagerConditionalActionsTest extends WebTestCase
         $comment = (new Comment())
             ->setAuthor('Alice')
             ->setContent('Original')
-            ->setArticle($article);
+            ->setArticle($this->em->getReference(Article::class, $article->getId()));
         $this->em->persist($comment);
         $this->em->flush();
         $id = $comment->getId();
@@ -379,7 +624,7 @@ final class RelationManagerConditionalActionsTest extends WebTestCase
     /**
      * @param list<string> $roles
      */
-    private function createAdminUser(array $roles = ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_REL_CREATE']): User
+    private function createAdminUser(array $roles = ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_REL_CREATE', 'ROLE_REL_EDIT', 'ROLE_REL_DELETE']): User
     {
         $user = (new User())
             ->setName('Admin')

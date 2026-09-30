@@ -6,6 +6,7 @@ namespace LumineAdmin\Tests\Fixtures\Admin\RelationManagers;
 
 use LumineAdmin\Tests\Application\Entity\Article;
 use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\EditAction;
 use LumineAdmin\Action\ShowAction;
 use LumineAdmin\Attribute\AsAdminResource;
 use LumineAdmin\Field\FieldCollection;
@@ -15,6 +16,8 @@ use LumineAdmin\Resource\AbstractResource;
 #[AsAdminResource(label: 'Conditional Relation Articles', slug: 'article-conditional-relation', order: 1016)]
 final class ConditionalActionsArticleResource extends AbstractResource
 {
+    public static bool $recordEditable = true;
+
     public function getEntityClass(): string
     {
         return Article::class;
@@ -31,7 +34,13 @@ final class ConditionalActionsArticleResource extends AbstractResource
     {
         return ActionCollection::make([
             ShowAction::make(),
+            EditAction::make(),
         ]);
+    }
+
+    public function canEditRecord(object $record): bool
+    {
+        return self::$recordEditable;
     }
 
     public function configureRelationManagers(): array
