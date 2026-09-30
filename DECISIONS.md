@@ -869,3 +869,24 @@ Consequences :
 - précise la conséquence de DEC-043 selon laquelle la `ManyToMany` propriétaire « reste liée par référence » : les enregistrements liés restent partagés, mais le conteneur ne l’est plus ;
 - aucun changement observable sans listener ou code d’entité modifiant la collection du clone avant le flush ;
 - s’applique aussi aux enregistrements enfants copiés (DEC-039) et aux cibles `OneToOne` copiées (DEC-043), qui passent par la même méthode.
+## DEC-046 - Un handler de `BulkAction` reçoit la ressource en troisième argument positionnel
+
+Statut : accepted
+
+Contexte : `BulkAction::execute()` reçoit déjà l'`AbstractResource`, mais appelait le handler avec `($ids, $dataProvider)` seulement. Les identifiants soumis sont ceux que rend `getEntityIdentifier()` de la ressource (un slug, par exemple), et non forcément des clés primaires ; un handler ne disposant que du fournisseur de données ne pouvait les résoudre que par clé primaire (`findOne()`), alors que le contrôleur et les actions groupées intégrées passent par `findDataItem()` de la ressource. Le handler de démonstration `publish` d'`ArticleResource` agissait ainsi sur un autre enregistrement que celui autorisé par le contrôleur lorsque le slug d'un article était égal à l'id d'un autre (BKL-371). Les hooks `validateUsing()`/`before()`/`after()` de la même action reçoivent déjà `($ids, $dataProvider, $resource)` via `executeWithLifecycle()`, et des fermetures à deux paramètres y fonctionnent sans problème.
+
+Alternatives écartées :
+
+- détecter l'arité du handler par réflexion (`ReflectionFunction`) et ne passer la ressource qu'aux handlers à trois paramètres : même surface de rupture (un troisième paramètre optionnel d'un autre type ou un handler variadique seraient comptés « 3 ou plus » et recevraient la ressource quand même), pour plus de code et un coût de réflexion à chaque appel ;
+- une méthode dédiée `handleWithResource()` : une seconde API de handler parallèle, et la forme constructeur `BulkAction::make($name, $handler)`, celle de la démonstration, resterait sans accès à la ressource (YAGNI/KISS) ;
+- un paramètre par défaut ou une nouvelle méthode sur `BulkActionInterface` : rupture de compatibilité pour toute application qui implémente l'interface directement, contraire à `docs/public-api.md`.
+
+Decision : `BulkAction::execute()` appelle toujours le handler avec la ressource en troisième argument positionnel : `($this->handler)($ids, $dataProvider, $resource)`. PHP ignore silencieusement les arguments en trop passés à une fonction, fermeture ou méthode utilisateur, donc un handler qui ne déclare que `$ids` et `$dataProvider` continue de fonctionner sans changement. Le précédent est le même mécanisme que `LifecycleActionTrait::executeWithLifecycle()`, qui passe déjà ces trois arguments aux hooks documentés comme stables. Ni `BulkActionInterface`, ni la signature de `execute()`, ni le contrôleur ne changent. Le contrat `(array $ids, DataProviderInterface $dataProvider, AbstractResource $resource)` est documenté dans `docs/actions.md` et `docs/public-api.md` ; le handler de démonstration `publish` résout désormais ses ids par `$resource->findDataItem($id)`.
+
+Consequences :
+
+- les handlers touchés sont des exemples, pas une liste exhaustive : une fonction interne PHP acceptant moins de trois arguments, utilisée directement comme handler, lève une `ArgumentCountError` ; un handler dont le troisième paramètre optionnel a un type incompatible (`?array`, `bool`) lève une `TypeError` ;
+- cas silencieux : un handler dont le troisième paramètre optionnel est sans type, ou typé `mixed`, `object` ou un type parent de la ressource, reçoit la ressource à la place de sa valeur par défaut (par exemple `function (array $ids, DataProviderInterface $dp, $dryRun = false)` voit un `$dryRun` truthy) ;
+- un handler variadique ou lisant `func_get_args()` voit un élément de plus ;
+- aucun de ces cas n'est un handler d'action groupée réaliste : certains sont une erreur franche, d'autres un changement silencieux ;
+- `ModalAction` reste inchangée : son handler ne reçoit toujours pas la ressource.

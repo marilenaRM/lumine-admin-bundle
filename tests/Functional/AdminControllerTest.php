@@ -1226,6 +1226,60 @@ final class AdminControllerTest extends WebTestCase
         $this->assertNotNull($reloadedArticle2->getDeletedAt());
     }
 
+    public function testBulkPublishResolvesIdsThroughTheResourceNotByPrimaryKey(): void
+    {
+        // Same collision as the bulk delete test above: article2's slug equals article1's
+        // id, so the submitted value must resolve to article2 through the resource
+        // (slug first), not to article1 through a primary-key lookup.
+        $article1 = $this->createArticle('No Slug Publish Article');
+        $article2 = $this->createArticleWithSlug('Colliding Slug Publish Article', (string) $article1->getId());
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article');
+        $this->assertResponseIsSuccessful();
+
+        $token = $crawler->filter('form[action*="/bulk/publish"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/article/bulk/publish', [
+            '_token' => $token,
+            'ids' => [(string) $article1->getId()],
+        ]);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $reloadedArticle1 = $this->em->getRepository(Article::class)->find($article1->getId());
+        $reloadedArticle2 = $this->em->getRepository(Article::class)->find($article2->getId());
+
+        $this->assertNotNull($reloadedArticle1);
+        $this->assertSame(ArticleStatus::Draft, $reloadedArticle1->getStatus());
+        $this->assertNull($reloadedArticle1->getPublishedAt());
+        $this->assertNotNull($reloadedArticle2);
+        $this->assertSame(ArticleStatus::Published, $reloadedArticle2->getStatus());
+        $this->assertNotNull($reloadedArticle2->getPublishedAt());
+    }
+
+    public function testBulkPublishWithNonNumericSlugPublishesTheArticle(): void
+    {
+        $article = $this->createArticleWithSlug('Plain Slug Publish Article', 'publish-me');
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article');
+        $this->assertResponseIsSuccessful();
+
+        $token = $crawler->filter('form[action*="/bulk/publish"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/article/bulk/publish', [
+            '_token' => $token,
+            'ids' => ['publish-me'],
+        ]);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $reloaded = $this->em->getRepository(Article::class)->find($article->getId());
+        $this->assertNotNull($reloaded);
+        $this->assertSame(ArticleStatus::Published, $reloaded->getStatus());
+    }
+
     public function testBulkDeleteWithNonNumericSlugDoesNotReturn500(): void
     {
         $article = $this->createArticleWithSlug('Plain Slug Article', 'hello-world');
