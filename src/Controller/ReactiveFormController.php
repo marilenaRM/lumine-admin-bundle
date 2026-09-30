@@ -135,7 +135,7 @@ final class ReactiveFormController extends AbstractController
     // Boolean mirror, at resource level, of AdminController::denyUnauthorizedRelationAction()
     // (see DEC-042), minus the parent-permission check performed by the caller: this endpoint
     // receives no record, so it only checks whether the action is configured on the relation
-    // manager and grants its requireRole().
+    // manager, grants its requireRole() and (for 'create') is not conditionally hidden or disabled.
     private function isRelationActionGranted(AbstractRelationManager $rm, string $actionName): bool
     {
         $actions = $rm->configureActions();
@@ -144,8 +144,19 @@ final class ReactiveFormController extends AbstractController
             return false;
         }
 
-        $requiredRole = $actions->get($actionName)->getRequiredRole();
+        $action = $actions->get($actionName);
+        $requiredRole = $action->getRequiredRole();
+        if ($requiredRole !== null && !$this->isGranted($requiredRole)) {
+            return false;
+        }
 
-        return $requiredRole === null || $this->isGranted($requiredRole);
+        if ('create' === $actionName
+            && $action instanceof ConditionalActionInterface
+            && (!$action->isVisible(null) || $action->isDisabled(null))
+        ) {
+            return false;
+        }
+
+        return true;
     }
 }
