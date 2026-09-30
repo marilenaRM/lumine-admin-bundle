@@ -252,6 +252,45 @@ final class DataProviderRegistryTest extends TestCase
         $registry->flush();
     }
 
+    public function testResetClearsTheDirtySetAfterPersist(): void
+    {
+        $taggedProvider = $this->createMock(DataProviderInterface::class);
+        $fallback = $this->createMock(DataProviderInterface::class);
+        $registry = $this->registryFor($taggedProvider, $fallback);
+
+        $taggedProvider->expects(self::never())->method('flush');
+        $fallback->expects(self::once())->method('flush');
+
+        $registry->persist(new RegistryDtoA());
+        $registry->reset();
+        $registry->flush();
+    }
+
+    public function testResetClearsTheDirtySetAfterRemove(): void
+    {
+        $taggedProvider = $this->createMock(DataProviderInterface::class);
+        $fallback = $this->createMock(DataProviderInterface::class);
+        $registry = $this->registryFor($taggedProvider, $fallback);
+
+        $taggedProvider->expects(self::never())->method('flush');
+
+        $registry->remove(new RegistryDtoA());
+        $registry->reset();
+        $registry->flush();
+    }
+
+    public function testResetWithNothingDirtyIsANoOp(): void
+    {
+        $taggedProvider = $this->createMock(DataProviderInterface::class);
+        $fallback = $this->createMock(DataProviderInterface::class);
+        $registry = $this->registryFor($taggedProvider, $fallback);
+
+        $taggedProvider->expects(self::never())->method(self::anything());
+        $fallback->expects(self::never())->method(self::anything());
+
+        $registry->reset();
+    }
+
     public function testServiceLocatorIsNeverInvokedWhenRoutingToFallback(): void
     {
         $taggedProvider = $this->createMock(DataProviderInterface::class);

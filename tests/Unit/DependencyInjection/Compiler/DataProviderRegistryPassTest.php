@@ -67,6 +67,20 @@ final class DataProviderRegistryPassTest extends TestCase
         self::assertSame('app.old_provider', (string) $fallbackArgument);
     }
 
+    public function testRegistryDefinitionIsTaggedKernelReset(): void
+    {
+        $container = new ContainerBuilder();
+        $container->register('app.alpha_provider', PassFixtureAlphaProvider::class)
+            ->addTag(DataProviderRegistryPass::TAG, ['for' => PassFixtureAlphaDto::class]);
+
+        (new DataProviderRegistryPass())->process($container);
+
+        self::assertSame(
+            [['method' => 'reset']],
+            $container->getDefinition(DataProviderRegistry::class)->getTag('kernel.reset'),
+        );
+    }
+
     public function testTaggedProviderWithInterfaceDefinitionReHomesItAsFallback(): void
     {
         $container = new ContainerBuilder();

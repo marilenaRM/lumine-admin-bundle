@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LumineAdmin\DataProvider;
 
 use Psr\Container\ContainerInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Routes DataProviderInterface calls to a per-resource-class provider.
@@ -17,7 +18,7 @@ use Psr\Container\ContainerInterface;
  * resolved to before the registry was interposed), or throws if none is
  * available.
  */
-final class DataProviderRegistry implements DataProviderInterface
+final class DataProviderRegistry implements DataProviderInterface, ResetInterface
 {
     /** @var array<int, DataProviderInterface> */
     private array $dirty = [];
@@ -84,6 +85,12 @@ final class DataProviderRegistry implements DataProviderInterface
         foreach ($toFlush as $provider) {
             $provider->flush();
         }
+    }
+
+    /** Drops the dirty set so a request that threw before flush() cannot leak it into the next one under a worker runtime. */
+    public function reset(): void
+    {
+        $this->dirty = [];
     }
 
     public function getResourceMetadata(string $resourceClass): ResourceMetadataInterface
