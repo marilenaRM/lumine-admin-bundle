@@ -309,8 +309,8 @@ AbstractResource
  └── configureNavigation(): NavigationGroup|... [optionnel]
  └── canCreate/Edit/Delete/Show(): bool|string   [permission niveau resource]
  └── canEditRecord/canDeleteRecord(entity): bool [permission niveau enregistrement]
- └── findDataCollection(em): QueryBuilder        [optionnel, query de base liste]
- └── findDataItem(em, id): ?object               [optionnel, lookup unitaire]
+ └── findDataCollection(): QueryBuilder          [optionnel, query de base liste]
+ └── findDataItem(id): ?object                   [optionnel, lookup unitaire]
  └── getEntityIdentifier(entity): string|int     [optionnel, default getId()]
  └── getEntityLabel(entity): string              [optionnel, titre dans show/edit]
  └── configureFormOptions(operation): array      [optionnel, validation_groups…]
@@ -393,7 +393,7 @@ LifecycleActionInterface (optionnel, pour BulkAction / ModalAction)
 
 ModalAction
  └── form([Field, …]): static                   # champs du formulaire modal
- └── handle(callable): static                   # (entity, data, em) => void
+ └── handle(callable): static                   # (record, data, dataProvider) => void
  └── skipRecordPermissionCheck(): static        # désactive canEditRecord par défaut
 ```
 
@@ -462,7 +462,7 @@ AbstractRelationManager
 4. ResourceListComponent (LiveComponent PHP)
    ├── LiveProps : page, q, sort, dir, filters, showDeleted, groupBy, groupDir, tab
    ├── render() :
-   │     qb = resource->findDataCollection(em)
+   │     qb = resource->findDataCollection()
    │     qb = resource->buildFilteredQueryBuilder(em, fields, criteria)
    │     paginate(qb)
    │     → render(@LumineAdmin/components/ResourceList.html.twig)
@@ -481,7 +481,7 @@ AdminController::new()
 │   ├── finalizeFileUploads(…)        # move() vers public/uploads/
 │   ├── dispatch(BeforeCreate)
 │   │     ← subscribers applicatifs peuvent stopper la propagation
-│   ├── em->persist(entity) + em->flush()
+│   ├── dataProvider->persist(entity) + dataProvider->flush()
 │   ├── dispatch(AfterCreate)
 │   ├── addFlash('success', …)
 │   └── redirect → list | edit | show | new   (selon _redirect token)
@@ -809,9 +809,9 @@ public function configureModalActions(): ModalActionCollection
                 DateField::make('paidAt')->setLabel('Payment date'),
             ])
             ->requireRole('ROLE_ACCOUNTANT')
-            ->handle(static function (object $record, array $data, EntityManagerInterface $em): void {
+            ->handle(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                 $record->markAsPaid($data['paidAt']);
-                // em->flush() est appelé automatiquement par le contrôleur (transaction)
+                // le contrôleur flush automatiquement (transaction)
             }),
     ]);
 }

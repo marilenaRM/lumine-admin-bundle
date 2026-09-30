@@ -295,15 +295,15 @@ They do not execute code inside the bundle. Authorization belongs to the target 
 Modal actions are record-level forms submitted through generated bundle routes:
 
 ```php
-use Doctrine\ORM\EntityManagerInterface;
 use LumineAdmin\Action\ModalAction;
+use LumineAdmin\DataProvider\DataProviderInterface;
 use LumineAdmin\Field\TextField;
 
 ModalAction::make('cancelOrder')
     ->form([
         TextField::make('reason'),
     ])
-    ->action(static function (object $record, array $data, EntityManagerInterface $em): void {
+    ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
         $record->cancel($data['reason']);
     })
     ->requireRole('ROLE_MANAGER');

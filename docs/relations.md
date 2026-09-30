@@ -143,7 +143,7 @@ final class ArticleCommentsRelationManager extends AbstractRelationManager
 | `initializeNewEntity(object $entity, object $parentEntity, ?UserInterface $user)` | Optional hook called after the new child is linked to the parent and before the form is handled. Use it for server-owned values such as the current author. |
 | `getRelationship()` | Returns the Doctrine association property on the parent entity. The default returns the protected `$relationship` value. |
 | `getLabel()` | Returns the panel label. The default is `ucfirst($relationship)`. |
-| `getRelatedEntityClass(EntityManagerInterface $em, object $parentEntity)` | Resolves the child entity class from Doctrine metadata. Override only for advanced mappings. |
+| `getRelatedEntityClass(ResourceMetadataInterface $metadata)` | Returns the target class of the `$relationship` association, read from the metadata of the parent resource. Override only for advanced mappings. |
 
 The relation manager appears on the parent detail page after the parent fields. The table uses `configureFields()->getListFields()`, so fields hidden on index are not shown in the manager table.
 

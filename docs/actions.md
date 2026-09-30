@@ -114,7 +114,7 @@ Enables the `admin_resource_edit` route and edit links.
 EditAction::make()
 ```
 
-The edit form uses fields visible on forms. On valid submission, the entity manager is flushed and the user is redirected to the resource list.
+The edit form uses fields visible on forms. On valid submission, the data provider is flushed and the user is redirected to the resource list.
 
 ### `DeleteAction`
 
@@ -211,14 +211,14 @@ Effective authorization for the export endpoint is the global guard role, a conf
 `ImportAction` enables CSV import for a resource.
 
 ```php
-use Doctrine\ORM\EntityManagerInterface;
 use LumineAdmin\Action\ImportAction;
+use LumineAdmin\DataProvider\DataProviderInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 
 ImportAction::make()
     ->withColumns(['name', 'email', 'roles'])
     ->withChunkSize(100)
-    ->withHandler(function (array $row, EntityManagerInterface $em): string|TranslatableMessage|null {
+    ->withHandler(function (array $row, DataProviderInterface $provider): string|TranslatableMessage|null {
         if ($row['name'] === '' || $row['email'] === '') {
             return new TranslatableMessage('user.import.error.required_columns');
         }
@@ -226,7 +226,7 @@ ImportAction::make()
         $user = new User();
         $user->setName($row['name']);
         $user->setEmail($row['email']);
-        $em->persist($user);
+        $provider->persist($user);
 
         return null;
     })
@@ -242,9 +242,9 @@ CSV handling:
 | Column mapping | Row values are mapped by position to `withColumns()`. |
 | Short rows | Missing values are padded with empty strings. |
 | Long rows | Extra values beyond configured columns are ignored. |
-| Flush | The entity manager is flushed every `withChunkSize()` successful rows and once at the end. |
+| Flush | The data provider is flushed every `withChunkSize()` successful rows and once at the end. |
 
-The handler receives the mapped row and the entity manager. It should persist or update entities itself. Return `null` for success, or return a string to record a line-level error. Existing string errors remain supported and are passed through the translator, falling back to the original string when no message exists.
+The handler receives the mapped row and the data provider. It should persist or update entities itself. Return `null` for success, or return a string to record a line-level error. Existing string errors remain supported and are passed through the translator, falling back to the original string when no message exists.
 
 For localizable errors, return Symfony's `TranslatableMessage`. It carries the application translation key, parameters and optional domain without translating before the request locale is resolved:
 
@@ -527,7 +527,7 @@ External links always include `rel="noopener noreferrer"` in the rendered HTML.
 
 ## Action Badges
 
-Actions implementing `BadgeCapableInterface` (all built-in actions except `ImportAction` and `ExportAction`) can display a numeric badge. The badge value is either a static integer or a callable that receives the entity manager.
+Actions implementing `BadgeCapableInterface` (all built-in actions except `ImportAction` and `ExportAction`) can display a numeric badge. The badge value is either a static integer or a callable that receives the data provider.
 
 ```php
 EditAction::make()
@@ -539,7 +539,11 @@ For dynamic badge counts, pass a callable:
 
 ```php
 EditAction::make()
-    ->withBadge(fn(EntityManagerInterface $em) => $em->getRepository(Order::class)->countPending())
+    ->withBadge(static function (DataProviderInterface $dataProvider): int {
+        // Receives the DataProviderInterface and must return an int.
+        // An exception thrown here is swallowed and the badge shows 0.
+        return 0;
+    })
     ->withBadgeColor('yellow')
 ```
 
