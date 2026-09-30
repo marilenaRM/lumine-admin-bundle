@@ -21,6 +21,7 @@ use LumineAdmin\Resource\AbstractResource;
 use LumineAdmin\Infolist\InfolistRenderer;
 use LumineAdmin\DataProvider\DataProviderInterface;
 use LumineAdmin\DataProvider\Doctrine\DoctrineOrmDataProvider;
+use LumineAdmin\Security\InlineCreateAccess;
 use LumineAdmin\Service\ExportService;
 use LumineAdmin\Service\ImportService;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -77,6 +78,7 @@ final class AdminControllerDenyUnauthorizedActionTest extends TestCase
             new FieldPermissionValidationGuard($security, null, false),
             new InfolistRenderer(new PropertyAccessor()),
             $this->createMock(ContainerInterface::class),
+            new InlineCreateAccess($security, $registry),
         );
 
         $method = new \ReflectionMethod($controller, 'denyUnauthorizedAction');

@@ -146,6 +146,8 @@ For primary CRUD actions, authorization is checked in this order:
 
 These create entry points apply the Create row: the create page, the inline modal create dialog (`/admin/{resourceSlug}/inline-modal/create`) and the inline-create dialog of `RelationField::withAllowCreate()` (`/admin/inline-create/{resourceSlug}`, GET and POST). All three evaluate `CreateAction::requireRole()` and its `visibleWhen()`/`disabledWhen()` conditions with a `null` subject. Replication (`ReplicateAction`) creates a record too, so it applies the Create row as well, after its own replicate checks; a resource with `ReplicateAction` but no `CreateAction` cannot replicate. Import and relation-manager create follow the checks of their own action instead.
 
+The "+" button that `RelationField::withAllowCreate()` adds next to a relation field (in entity forms, modal action forms and the inline-create dialog itself) applies the same create checks to the target resource, through one shared check: it is rendered only for a user who would get a 200 from that inline-create dialog, and hidden otherwise (missing `CreateAction::requireRole()`, `visibleWhen()` false, `disabledWhen()` true, no `create` action, `canCreate()` denying, missing `LUMINE_ADMIN_CREATE` permission, or an unknown target slug).
+
 Example:
 
 ```php

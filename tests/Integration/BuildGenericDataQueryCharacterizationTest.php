@@ -22,6 +22,7 @@ use LumineAdmin\Navigation\NavigationResolver;
 use LumineAdmin\Page\AdminPageRegistry;
 use LumineAdmin\Registry\ResourceRegistry;
 use LumineAdmin\Resource\AbstractResource;
+use LumineAdmin\Security\InlineCreateAccess;
 use LumineAdmin\Service\ExportService;
 use LumineAdmin\Service\ImportService;
 use LumineAdmin\Tests\Fixtures\InMemoryDataProvider;
@@ -359,6 +360,7 @@ final class BuildGenericDataQueryCharacterizationTest extends TestCase
             new FieldPermissionValidationGuard($security, null, false),
             new InfolistRenderer(new PropertyAccessor()),
             $this->createMock(ContainerInterface::class),
+            new InlineCreateAccess($security, $registry),
         );
         $controller->setContainer($this->minimalContainer());
 

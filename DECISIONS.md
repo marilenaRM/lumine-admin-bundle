@@ -910,3 +910,23 @@ Consequences :
 - rupture de compatibilité pour une ressource déclarant `ReplicateAction` sans `CreateAction` : elle ne peut plus répliquer tant qu'elle ne déclare pas une `CreateAction` que l'utilisateur satisfait ;
 - les 10 fixtures de test de `tests/Fixtures/Admin/Replicate/` déclarant `ReplicateAction` ont reçu une `CreateAction` ;
 - sans `doctrine/orm`, la réponse 403 précède la 501.
+## DEC-048 - Le bouton « + » de `withAllowCreate()` est décidé à la construction du formulaire par un service partagé avec l'endpoint
+
+Statut : accepted
+
+Contexte : depuis BKL-377, `InlineCreateController::denyInlineCreateAccess()` répond 403 à un utilisateur privé de `CreateAction::requireRole()` de la ressource cible, ou dont l'action `create` est masquée/désactivée par `visibleWhen()`/`disabledWhen()`. Le bouton « + » de `RelationField::withAllowCreate()`, lui, était posé sans condition par `getFormOptions()` : l'utilisateur voyait un bouton, l'ouvrait et obtenait un 403 dans la modale (BKL-386).
+
+Alternatives écartées :
+
+- une vérification côté template (`FieldRow.html.twig`, deux branches) : la logique d'autorisation sortirait des services, serait dupliquée sur les branches autocomplétion et sélection simple, et le template n'a pas accès aux vérifications de l'action ;
+- une quatrième copie privée des vérifications dans `AdminController` : c'est la dérive que DEC-042 acceptait à trois exemplaires, et un bouton qui diverge de son endpoint est précisément le défaut à corriger ;
+- une nouvelle méthode sur `FieldInterface` : rupture de compatibilité pour toute implémentation tierce, alors que seul `RelationField` est concerné.
+
+Decision : un service sans état, `LumineAdmin\Security\InlineCreateAccess` (dépendances `Security` et `ResourceRegistry`), porte les vérifications de création dans l'ordre historique de `denyInlineCreateAccess()` (permission `Create` du voter, `canCreate()`, action `create` configurée, son rôle, sa visibilité/désactivation avec un sujet `null`). `denialReason()` renvoie `null` ou le motif du refus ; `InlineCreateController` le transforme en 403, donc l'endpoint et le bouton partagent une seule source. `withoutUnauthorizedInlineCreate()` retire les attributs `data-lumine-inline-create*` des options d'un `RelationField` dont la cible est inconnue ou refusée ; il est appelé dans les trois constructions de formulaire qui rendent un champ : `AdminController::buildEntityForm()`, `AdminController::buildModalActionForm()` et `InlineCreateController::buildInlineCreateForm()`. Rien n'est mémorisé : rien à réinitialiser sous un runtime à workers.
+
+Consequences :
+
+- précise DEC-042 (« pas de service d'autorisation partagé ») pour le seul chemin de création inline : les copies de `AdminController::denyUnauthorizedAction()` et de `ReactiveFormController::isResourceActionGranted()` restent ; `InlineCreateControllerTest::testCreateEntryPointsAgreeOnAccess` garde la page de création, la modale CRUD et l'endpoint inline, mais pas la copie réactive, qui n'est couverte que par ses propres tests (`ReactiveFormControllerTest`), sans garde d'accord avec les autres ;
+- `AdminController` et `InlineCreateController` reçoivent `InlineCreateAccess` en argument de constructeur : un code qui les instancie à la main doit le fournir ;
+- le bouton est absent des trois constructions de formulaire qui rendent un `RelationField` (`AdminController::buildEntityForm()` : création, édition, relation, modale CRUD ; `AdminController::buildModalActionForm()` : formulaire d'une `ModalAction`, dont `getFields()` accepte n'importe quel `FieldInterface` ; `InlineCreateController::buildInlineCreateForm()` : dialogue inline) pour un utilisateur qui recevrait un 403 de l'endpoint ; un slug cible inconnu masque le bouton (l'endpoint répondrait 404) ;
+- le message de l'exception 403 de l'endpoint est désormais celui de `denialReason()` pour les rôles manquants (statut inchangé).
