@@ -8,6 +8,7 @@ use LumineAdmin\Field\FieldPermissionValidationConflictException;
 use LumineAdmin\Tests\Application\Entity\Product;
 use LumineAdmin\Tests\Application\Entity\Tag;
 use LumineAdmin\Tests\Application\Entity\User;
+use LumineAdmin\Tests\Fixtures\Admin\InlineCreate\ConditionalCreateTagResource;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -39,6 +40,12 @@ final class InlineCreateControllerTest extends WebTestCase
         $conn = $this->em->getConnection();
         $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article, media, setting, "order", order_item, note, admin_test_code_named_record RESTART IDENTITY CASCADE');
         $this->em->clear();
+    }
+
+    protected function tearDown(): void
+    {
+        ConditionalCreateTagResource::reset();
+        parent::tearDown();
     }
 
     public function testRedirectsWhenUnauthenticated(): void
@@ -144,11 +151,141 @@ final class InlineCreateControllerTest extends WebTestCase
         $this->assertNull($this->em->getRepository(Product::class)->findOneBy(['name' => 'Inline Form Options Product']));
     }
 
-    public function testReturns403WhenCanCreateIsFalse(): void
+    // Pinning: already 403 on origin/main (the canCreate() check predates BKL-377).
+    #[DataProvider('provideHttpMethods')]
+    public function testReturns403WhenCanCreateIsFalse(string $method): void
     {
         $this->client->loginUser($this->createAdminUser());
-        $this->client->request('GET', '/admin/inline-create/no-create-tag');
+        $this->client->request($method, '/admin/inline-create/no-create-tag');
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    // Pinning: already 403 on origin/main (the "create action configured" check predates BKL-377).
+    #[DataProvider('provideHttpMethods')]
+    public function testDeniesInlineCreateWhenNoCreateActionConfigured(string $method): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request($method, '/admin/inline-create/inline-create-no-create-action-tag');
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    // BKL-377 AC1: CreateAction::requireRole() is enforced on both inline-create routes.
+    #[DataProvider('provideHttpMethods')]
+    public function testDeniesInlineCreateWithoutCreateActionRequiredRole(string $method): void
+    {
+        $name = 'RoleDenied' . $method;
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request($method, '/admin/inline-create/inline-create-role-gated-tag', $method === 'POST' ? ['form' => ['name' => $name]] : []);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertNoTagNamed($name);
+    }
+
+    public function testAllowsInlineCreateWithCreateActionRequiredRole(): void
+    {
+        $this->client->loginUser($this->createAdminUser(roles: ['ROLE_ADMIN', 'ROLE_INLINE_CREATE_TAG']));
+        $crawler = $this->client->request('GET', '/admin/inline-create/inline-create-role-gated-tag');
+        $this->assertResponseStatusCodeSame(200);
+
+        $form = $crawler->filter('form')->form();
+        $form['form[name]'] = 'RoleAllowedTag';
+        $this->client->submit($form);
+
+        $this->assertResponseStatusCodeSame(201);
+        $this->assertNotNull($this->em->getRepository(Tag::class)->findOneBy(['name' => 'RoleAllowedTag']));
+    }
+
+    // BKL-377 AC2: CreateAction::visibleWhen() is enforced on both inline-create routes.
+    #[DataProvider('provideHttpMethods')]
+    public function testDeniesInlineCreateWhenCreateActionHidden(string $method): void
+    {
+        ConditionalCreateTagResource::$visible = false;
+        $name = 'HiddenDenied' . $method;
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request($method, '/admin/inline-create/inline-create-conditional-tag', $method === 'POST' ? ['form' => ['name' => $name]] : []);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertNoTagNamed($name);
+    }
+
+    // BKL-377 AC2: CreateAction::disabledWhen() is enforced on both inline-create routes.
+    #[DataProvider('provideHttpMethods')]
+    public function testDeniesInlineCreateWhenCreateActionDisabled(string $method): void
+    {
+        ConditionalCreateTagResource::$disabled = true;
+        $name = 'DisabledDenied' . $method;
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request($method, '/admin/inline-create/inline-create-conditional-tag', $method === 'POST' ? ['form' => ['name' => $name]] : []);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertNoTagNamed($name);
+    }
+
+    // BKL-377 AC2: the POST is guarded on its own, with a VALID CSRF token from a form rendered
+    // while the action was still available (a CSRF failure cannot explain the 403).
+    public function testDeniesInlineSubmitWhenCreateActionBecomesDisabledAfterFormRendered(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/inline-create/inline-create-conditional-tag');
+        $this->assertResponseStatusCodeSame(200);
+
+        $form = $crawler->filter('form')->form();
+        $form['form[name]'] = 'LateDisabledTag';
+
+        ConditionalCreateTagResource::$disabled = true;
+        $this->client->submit($form);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertNoTagNamed('LateDisabledTag');
+    }
+
+    // BKL-377 AC2: the conditions receive a null subject, as AdminController passes for create.
+    public function testConditionalCreateCallbacksReceiveNullSubject(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/inline-create/inline-create-conditional-tag');
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertNull(ConditionalCreateTagResource::$lastSubject);
+    }
+
+    /**
+     * BKL-377 AC3: the three create entry points evaluate the same checks. The control rows (200)
+     * guard against an always-deny implementation. The /new and inline-modal URLs are pinning:
+     * they already agree on origin/main; only the inline-create URL diverged.
+     *
+     * @param list<string> $roles
+     */
+    #[DataProvider('provideCreateEntryPointRows')]
+    public function testCreateEntryPointsAgreeOnAccess(string $slug, array $roles, string $state, int $expectedStatus): void
+    {
+        ConditionalCreateTagResource::$visible = $state !== 'hidden';
+        ConditionalCreateTagResource::$disabled = $state === 'disabled';
+        $this->client->loginUser($this->createAdminUser(roles: $roles));
+
+        foreach (["/admin/$slug/new", "/admin/$slug/inline-modal/create", "/admin/inline-create/$slug"] as $url) {
+            $this->client->request('GET', $url);
+            $this->assertSame(
+                $expectedStatus,
+                $this->client->getResponse()->getStatusCode(),
+                sprintf('%s should answer %d for slug "%s" in state "%s".', $url, $expectedStatus, $slug, $state),
+            );
+        }
+    }
+
+    /** @return iterable<string, array{string, list<string>, string, int}> */
+    public static function provideCreateEntryPointRows(): iterable
+    {
+        $admin = ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN'];
+
+        yield 'plain resource (control)' => ['tag', $admin, 'default', 200];
+        yield 'role-gated without the role' => ['inline-create-role-gated-tag', $admin, 'default', 403];
+        yield 'role-gated with the role (control)' => ['inline-create-role-gated-tag', [...$admin, 'ROLE_INLINE_CREATE_TAG'], 'default', 200];
+        yield 'conditional visible and enabled (control)' => ['inline-create-conditional-tag', $admin, 'default', 200];
+        yield 'conditional hidden' => ['inline-create-conditional-tag', $admin, 'hidden', 403];
+        yield 'conditional disabled' => ['inline-create-conditional-tag', $admin, 'disabled', 403];
+        yield 'no create action' => ['inline-create-no-create-action-tag', $admin, 'default', 403];
+        yield 'canCreate false' => ['no-create-tag', $admin, 'default', 403];
     }
 
     // BKL-341 AC1: a readOnlyWhen() field renders disabled, as on the full-page create form.
@@ -246,6 +383,12 @@ final class InlineCreateControllerTest extends WebTestCase
     }
 
     // --- Helpers ---
+
+    private function assertNoTagNamed(string $name): void
+    {
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(Tag::class)->findOneBy(['name' => $name]));
+    }
 
     private function createAdminUser(
         string $name = 'Admin',
