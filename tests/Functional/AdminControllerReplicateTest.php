@@ -384,6 +384,116 @@ final class AdminControllerReplicateTest extends WebTestCase
     }
 
     /**
+     * BKL-379: an owning ManyToMany must not share its collection instance
+     * between the original and the clone. A BeforeReplicate listener clearing
+     * the clone's tags must leave the original's join rows alone.
+     */
+    public function testReplicateGivesCloneItsOwnOwningManyToManyCollection(): void
+    {
+        $user = $this->createAdminUser();
+        $tag1 = (new Tag())->setName('Alpha');
+        $tag2 = (new Tag())->setName('Beta');
+        $this->em->persist($tag1);
+        $this->em->persist($tag2);
+        $product = $this->createProduct('Tagged');
+        $product->addTag($tag1)->addTag($tag2);
+        $this->em->flush();
+
+        $id = $product->getId();
+        $tagIds = [$tag1->getId(), $tag2->getId()];
+        sort($tagIds);
+        $this->em->clear();
+
+        // Pre-action state: the original really has both tags.
+        $before = $this->em->getRepository(Product::class)->find($id);
+        $this->assertSame($tagIds, $this->sortedTagIds($before));
+        $this->em->clear();
+
+        $this->client->loginUser($user);
+        $this->client->disableReboot();
+        $dispatcher = static::getContainer()->get(EventDispatcherInterface::class);
+        $ownCollection = null;
+        $listener = static function (BeforeReplicate $event) use (&$ownCollection): void {
+            if ($event->clone instanceof Product) {
+                $ownCollection = $event->clone->getTags() !== $event->original->getTags();
+                $event->clone->getTags()->clear();
+            }
+        };
+        $dispatcher->addListener(BeforeReplicate::class, $listener);
+
+        try {
+            $crawler = $this->client->request('GET', '/admin/replicable-product/' . $id . '/edit');
+            $this->assertResponseIsSuccessful();
+            $token = $crawler->filter('form[action*="/replicate"] input[name="_token"]')->attr('value');
+            $this->assertNotEmpty($token);
+
+            $this->client->request('POST', '/admin/replicable-product/' . $id . '/replicate', ['_token' => $token]);
+        } finally {
+            $dispatcher->removeListener(BeforeReplicate::class, $listener);
+            $this->client->enableReboot();
+        }
+
+        $this->assertTrue($ownCollection, 'The clone must not share the original\'s tag collection instance.');
+
+        $this->em->clear();
+        $products = $this->em->getRepository(Product::class)->findAll();
+        $this->assertCount(2, $products);
+        $original = array_values(array_filter($products, fn (Product $p) => $p->getId() === $id))[0];
+        $clone = array_values(array_filter($products, fn (Product $p) => $p->getId() !== $id))[0];
+
+        $this->assertSame($tagIds, $this->sortedTagIds($original));
+        $this->assertCount(0, $clone->getTags());
+        $this->assertCount(2, $this->em->getRepository(Tag::class)->findAll());
+    }
+
+    /**
+     * BKL-379: without a listener the clone links to the very same related
+     * records, none of them duplicated.
+     */
+    public function testReplicateLinksCloneToSameTagsWithoutListener(): void
+    {
+        $user = $this->createAdminUser();
+        $tag1 = (new Tag())->setName('Alpha');
+        $tag2 = (new Tag())->setName('Beta');
+        $this->em->persist($tag1);
+        $this->em->persist($tag2);
+        $product = $this->createProduct('Tagged');
+        $product->addTag($tag1)->addTag($tag2);
+        $this->em->flush();
+
+        $id = $product->getId();
+        $tagIds = [$tag1->getId(), $tag2->getId()];
+        sort($tagIds);
+        $this->em->clear();
+        $this->client->loginUser($user);
+
+        $crawler = $this->client->request('GET', '/admin/replicable-product/' . $id . '/edit');
+        $this->assertResponseIsSuccessful();
+        $token = $crawler->filter('form[action*="/replicate"] input[name="_token"]')->attr('value');
+        $this->assertNotEmpty($token);
+        $this->client->request('POST', '/admin/replicable-product/' . $id . '/replicate', ['_token' => $token]);
+
+        $this->em->clear();
+        $products = $this->em->getRepository(Product::class)->findAll();
+        $this->assertCount(2, $products);
+        foreach ($products as $p) {
+            $this->assertSame($tagIds, $this->sortedTagIds($p));
+        }
+        $this->assertCount(2, $this->em->getRepository(Tag::class)->findAll());
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function sortedTagIds(Product $product): array
+    {
+        $ids = $product->getTags()->map(static fn (Tag $t) => $t->getId())->toArray();
+        sort($ids);
+
+        return array_values($ids);
+    }
+
+    /**
      * A stopped BeforeReplicate must leave managed records untouched: no
      * clone is created, and a listed inverse ManyToMany's related records
      * keep their original links, since the M2M add() only happens after the
