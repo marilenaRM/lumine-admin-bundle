@@ -6,10 +6,12 @@ namespace LumineAdmin\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Action\ConditionalActionInterface;
 use LumineAdmin\Field\FieldCollection;
 use LumineAdmin\Field\FieldPermissionValidationGuard;
 use LumineAdmin\Form\EventListener\ComputedFieldListener;
 use LumineAdmin\Registry\ResourceRegistry;
+use LumineAdmin\Resource\AbstractResource;
 use LumineAdmin\Security\AdminAuthorizationSubject;
 use LumineAdmin\Security\AdminPermission;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -119,7 +121,14 @@ final class InlineCreateController extends AbstractController
         ], new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY));
     }
 
-    private function denyInlineCreateAccess(object $resource, string $resourceSlug): void
+    /**
+     * Mirrors the create checks of AdminController::denyUnauthorizedAction($resource, 'create')
+     * and ReactiveFormController::isResourceActionGranted() (DEC-042: no shared service).
+     * InlineCreateControllerTest::testCreateEntryPointsAgreeOnAccess guards this copy against
+     * drift from the create page and the inline modal create dialog (BKL-377);
+     * ReactiveFormControllerTest covers the reactive twin.
+     */
+    private function denyInlineCreateAccess(AbstractResource $resource, string $resourceSlug): void
     {
         if (!$this->sfSecurity->isGranted(AdminPermission::Create->value, new AdminAuthorizationSubject($resource))) {
             throw $this->createAccessDeniedException(sprintf(
@@ -137,8 +146,21 @@ final class InlineCreateController extends AbstractController
             $this->denyAccessUnlessGranted($canCreate);
         }
 
-        if (!$resource->configureActions()->has('create')) {
+        $actions = $resource->configureActions();
+        if (!$actions->has('create')) {
             throw $this->createAccessDeniedException(sprintf('Action "create" is not configured for resource "%s".', $resourceSlug));
+        }
+
+        $createAction = $actions->get('create');
+
+        $requiredRole = $createAction->getRequiredRole();
+        if ($requiredRole !== null) {
+            $this->denyAccessUnlessGranted($requiredRole);
+        }
+
+        // Null subject, exactly like AdminController: a create has no record yet.
+        if ($createAction instanceof ConditionalActionInterface && (!$createAction->isVisible(null) || $createAction->isDisabled(null))) {
+            throw $this->createAccessDeniedException(sprintf('Action "create" is not available in the current state for resource "%s".', $resourceSlug));
         }
     }
 

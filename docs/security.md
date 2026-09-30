@@ -144,6 +144,8 @@ For primary CRUD actions, authorization is checked in this order:
 | Delete | `DeleteAction` | `LUMINE_ADMIN_DELETE` | same permission with record |
 | Restore | `DeleteAction` | `LUMINE_ADMIN_RESTORE` | same permission with record |
 
+These three create entry points apply the Create row: the create page, the inline modal create dialog (`/admin/{resourceSlug}/inline-modal/create`) and the inline-create dialog of `RelationField::withAllowCreate()` (`/admin/inline-create/{resourceSlug}`, GET and POST). All three evaluate `CreateAction::requireRole()` and its `visibleWhen()`/`disabledWhen()` conditions with a `null` subject. Replicate, import and relation-manager create follow the checks of their own action instead.
+
 Example:
 
 ```php
