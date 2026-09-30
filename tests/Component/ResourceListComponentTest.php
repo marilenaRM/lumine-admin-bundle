@@ -537,6 +537,49 @@ final class ResourceListComponentTest extends KernelTestCase
         return $article;
     }
 
+    public function testCreateInHeaderWithVisibleWhenFalseIsHidden(): void
+    {
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'user-create-header-hidden'],
+        )->actingAs($this->createAdminUser());
+
+        self::assertFalse($component->component()->getPageActionStates()['create']['visible']);
+        self::assertCount(0, $component->render()->crawler()->filter('a[href="/admin/user-create-header-hidden/new"]'));
+    }
+
+    public function testCreateInHeaderWithDisabledWhenTrueIsDisabled(): void
+    {
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'user-create-header-disabled'],
+        )->actingAs($this->createAdminUser());
+
+        self::assertSame(['visible' => true, 'disabled' => true], $component->component()->getPageActionStates()['create']);
+        self::assertCount(1, $component->render()->crawler()->filter('a[aria-disabled="true"][tabindex="-1"]:not([href])'));
+    }
+
+    public function testCreateInListPlacementKeepsItsUnconditionalState(): void
+    {
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        self::assertSame(['visible' => true, 'disabled' => false], $component->component()->getPageActionStates()['create']);
+    }
+
+    public function testExportAndImportInHeaderStayOutOfThePageActionStates(): void
+    {
+        $states = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'user-header-default-import'],
+        )->actingAs($this->createAdminUser())->component()->getPageActionStates();
+
+        self::assertArrayNotHasKey('export', $states);
+        self::assertArrayNotHasKey('import', $states);
+    }
+
     private function createAdminUser(): User
     {
         $user = (new User())

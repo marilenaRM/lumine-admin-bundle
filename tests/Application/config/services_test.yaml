@@ -19,6 +19,11 @@ services:
         autowire: true
         autoconfigure: true
 
+    LumineAdmin\Tests\Fixtures\Admin\CreateHeader\:
+        resource: '../../Fixtures/Admin/CreateHeader/'
+        autowire: true
+        autoconfigure: true
+
     LumineAdmin\Tests\Fixtures\Admin\ModalActions\:
         resource: '../../Fixtures/Admin/ModalActions/'
         autowire: true
