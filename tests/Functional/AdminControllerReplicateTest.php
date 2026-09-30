@@ -12,6 +12,7 @@ use LumineAdmin\Tests\Application\Entity\Category;
 use LumineAdmin\Tests\Application\Entity\Product;
 use LumineAdmin\Tests\Application\Entity\Tag;
 use LumineAdmin\Tests\Application\Entity\User;
+use LumineAdmin\Tests\Fixtures\Admin\Replicate\CreateGuardedReplicableTagResource;
 use LumineAdmin\Tests\Fixtures\Entity\ReplicaBadge;
 use LumineAdmin\Tests\Fixtures\Entity\ReplicaChild;
 use LumineAdmin\Tests\Fixtures\Entity\ReplicaCompositeKey;
@@ -22,6 +23,7 @@ use LumineAdmin\Tests\Fixtures\Entity\ReplicaStiChild;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -46,11 +48,18 @@ final class AdminControllerReplicateTest extends WebTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        CreateGuardedReplicableTagResource::reset();
         $this->client = static::createClient();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $conn = $this->em->getConnection();
         $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article, media, setting, "order", order_item, note, admin_test_code_named_record, admin_test_replica_record, admin_test_replica_detail, admin_test_replica_badge, admin_test_replica_child, admin_test_replica_sti, admin_test_replica_composite_owner, admin_test_replica_composite_key RESTART IDENTITY CASCADE');
         $this->em->clear();
+    }
+
+    protected function tearDown(): void
+    {
+        CreateGuardedReplicableTagResource::reset();
+        parent::tearDown();
     }
 
     public function testReplicateCreatesNewRecord(): void
@@ -1116,6 +1125,140 @@ final class AdminControllerReplicateTest extends WebTestCase
     }
 
     // --- Helpers ---
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideCreateDeniedStates(): iterable
+    {
+        yield 'canCreate false' => ['canCreate false'];
+        yield 'create role missing' => ['create role missing'];
+        yield 'create action hidden' => ['create action hidden'];
+        yield 'create action disabled' => ['create action disabled'];
+        yield 'no create action' => ['no create action'];
+    }
+
+    #[DataProvider('provideCreateDeniedStates')]
+    public function testReplicateIsDeniedWhenCreateIsNotAllowed(string $state): void
+    {
+        $user = $this->createAdminUser();
+        $tag = $this->createGuardedTag();
+        $id = $tag->getId();
+
+        $this->client->loginUser($user);
+        $crawler = $this->client->request('GET', '/admin/replicate-create-guarded-tag/' . $id . '/edit');
+        $this->assertResponseIsSuccessful();
+        $token = $crawler->filter('form[action*="/replicate"] input[name="_token"]')->attr('value');
+        $this->assertNotEmpty($token);
+
+        $this->applyCreateDeniedState($state);
+
+        $this->client->request('POST', '/admin/replicate-create-guarded-tag/' . $id . '/replicate', ['_token' => $token]);
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->em->clear();
+        $this->assertCount(1, $this->em->getRepository(Tag::class)->findAll());
+    }
+
+    #[DataProvider('provideCreateDeniedStates')]
+    public function testReplicateButtonIsHiddenWhenCreateIsNotAllowed(string $state): void
+    {
+        $user = $this->createAdminUser();
+        $tag = $this->createGuardedTag();
+        $id = $tag->getId();
+
+        $this->client->loginUser($user);
+        $this->applyCreateDeniedState($state);
+
+        foreach (['/edit', ''] as $page) {
+            $this->client->request('GET', '/admin/replicate-create-guarded-tag/' . $id . $page);
+            $this->assertResponseIsSuccessful();
+            $this->assertSelectorNotExists('form[action*="/replicate"]');
+        }
+    }
+
+    public function testReplicateIsAllowedWhenCreateIsAllowed(): void
+    {
+        $user = $this->createAdminUser();
+        $tag = $this->createGuardedTag();
+        $id = $tag->getId();
+
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/admin/replicate-create-guarded-tag/' . $id);
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form[action*="/replicate"]');
+
+        $crawler = $this->client->request('GET', '/admin/replicate-create-guarded-tag/' . $id . '/edit');
+        $this->assertResponseIsSuccessful();
+        $token = $crawler->filter('form[action*="/replicate"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/replicate-create-guarded-tag/' . $id . '/replicate', ['_token' => $token]);
+        $this->assertResponseRedirects();
+
+        $this->em->clear();
+        $this->assertCount(2, $this->em->getRepository(Tag::class)->findAll());
+    }
+
+    public function testReplicateIsAllowedWithCreateActionRequiredRole(): void
+    {
+        CreateGuardedReplicableTagResource::$createRole = 'ROLE_REPLICATE_CREATE';
+        $user = $this->createAdminUser(roles: ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_REPLICATE_CREATE']);
+        $tag = $this->createGuardedTag();
+        $id = $tag->getId();
+
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/admin/replicate-create-guarded-tag/' . $id);
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form[action*="/replicate"]');
+
+        $crawler = $this->client->request('GET', '/admin/replicate-create-guarded-tag/' . $id . '/edit');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form[action*="/replicate"]');
+        $token = $crawler->filter('form[action*="/replicate"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/replicate-create-guarded-tag/' . $id . '/replicate', ['_token' => $token]);
+        $this->assertResponseRedirects();
+
+        $this->em->clear();
+        $this->assertCount(2, $this->em->getRepository(Tag::class)->findAll());
+    }
+
+    public function testReplicateEvaluatesCreateConditionsWithNullSubject(): void
+    {
+        $user = $this->createAdminUser();
+        $tag = $this->createGuardedTag();
+        $id = $tag->getId();
+
+        $this->client->loginUser($user);
+        $crawler = $this->client->request('GET', '/admin/replicate-create-guarded-tag/' . $id . '/edit');
+        $token = $crawler->filter('form[action*="/replicate"] input[name="_token"]')->attr('value');
+
+        CreateGuardedReplicableTagResource::$lastCreateSubject = 'never-called';
+        $this->client->request('POST', '/admin/replicate-create-guarded-tag/' . $id . '/replicate', ['_token' => $token]);
+        $this->assertResponseRedirects();
+
+        $this->assertNull(CreateGuardedReplicableTagResource::$lastCreateSubject);
+    }
+
+    private function applyCreateDeniedState(string $state): void
+    {
+        match ($state) {
+            'canCreate false' => CreateGuardedReplicableTagResource::$canCreate = false,
+            'create role missing' => CreateGuardedReplicableTagResource::$createRole = 'ROLE_REPLICATE_CREATE',
+            'create action hidden' => CreateGuardedReplicableTagResource::$createVisible = false,
+            'create action disabled' => CreateGuardedReplicableTagResource::$createDisabled = true,
+            'no create action' => CreateGuardedReplicableTagResource::$withCreateAction = false,
+        };
+    }
+
+    private function createGuardedTag(): Tag
+    {
+        $tag = (new Tag())->setName('Guarded');
+        $this->em->persist($tag);
+        $this->em->flush();
+
+        return $tag;
+    }
 
     private function createAdminUser(
         string $name = 'Admin',

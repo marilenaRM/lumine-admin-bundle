@@ -391,7 +391,8 @@ final class AdminController extends AbstractController
         $canReplicate = $actions->has('replicate')
             && (null === $actions->get('replicate')->getRequiredRole() || $this->isGranted($actions->get('replicate')->getRequiredRole()))
             && $this->isConditionalActionAvailable($actions->get('replicate'), $entity)
-            && $this->isResourceGranted(AdminPermission::Replicate, $resource, $entity);
+            && $this->isResourceGranted(AdminPermission::Replicate, $resource, $entity)
+            && $this->isCreateActionGranted($resource);
 
         $actionBadges = [];
         foreach ($resource->configureActions()->all() as $action) {
@@ -450,7 +451,8 @@ final class AdminController extends AbstractController
         $canReplicate = $editActions->has('replicate')
             && (null === $editActions->get('replicate')->getRequiredRole() || $this->isGranted($editActions->get('replicate')->getRequiredRole()))
             && $this->isConditionalActionAvailable($editActions->get('replicate'), $entity)
-            && $this->isResourceGranted(AdminPermission::Replicate, $resource, $entity);
+            && $this->isResourceGranted(AdminPermission::Replicate, $resource, $entity)
+            && $this->isCreateActionGranted($resource);
         $rms = array_map(fn (string $class): AbstractRelationManager => new $class(), $resource->configureRelationManagers());
         foreach ($rms as $rm) {
             $this->getRelationAssociationMapping($resource, $rm);
@@ -906,6 +908,7 @@ final class AdminController extends AbstractController
         $entity = $this->findEntityOrThrow($resource, $id);
         $this->denyConditionalAction($actions->get('replicate'), $entity);
         $this->denyResourcePermission(AdminPermission::Replicate, $resource, $entity);
+        $this->denyUnauthorizedAction($resource, 'create');
 
         // BKL-264: replicate relies on Doctrine metadata to reset identifiers/relations.
         if ($this->em === null) {
@@ -1708,6 +1711,16 @@ final class AdminController extends AbstractController
             $permission->value,
             new AdminAuthorizationSubject($resource, $record),
         );
+    }
+
+    private function isCreateActionGranted(AbstractResource $resource): bool
+    {
+        $actions = $resource->configureActions();
+
+        return $actions->has('create')
+            && $this->isResourceGranted(AdminPermission::Create, $resource)
+            && (null === $actions->get('create')->getRequiredRole() || $this->isGranted($actions->get('create')->getRequiredRole()))
+            && $this->isConditionalActionAvailable($actions->get('create'));
     }
 
     private function denyResourcePermission(AdminPermission $permission, AbstractResource $resource, ?object $record = null): void
