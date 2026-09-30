@@ -99,7 +99,9 @@ final class InlineCreateButtonTest extends WebTestCase
         yield 'no create action' => ['inline-create-no-create-action-tag', self::ADMIN, 'default', false];
         yield 'canCreate false' => ['no-create-tag', self::ADMIN, 'default', false];
         yield 'voter denies the create permission' => ['product-locked', self::ADMIN, 'default', false];
-        yield 'canCreate role string without the role' => ['order-compute-guarded', self::ADMIN, 'default', false];
+        // Refused by ResourcePermissionVoter at the LUMINE_ADMIN_CREATE check, before InlineCreateAccess reaches its own
+        // canCreate() role check; that check is pinned in tests/Unit/Security/InlineCreateAccessTest.php.
+        yield 'voter denies: canCreate role string without the role' => ['order-compute-guarded', self::ADMIN, 'default', false];
         yield 'canCreate role string with the role' => ['order-compute-guarded', [...self::ADMIN, 'ROLE_COMPUTE_CREATOR'], 'default', true];
         yield 'unknown slug' => ['unknown-slug-xyz', self::ADMIN, 'default', false];
     }
