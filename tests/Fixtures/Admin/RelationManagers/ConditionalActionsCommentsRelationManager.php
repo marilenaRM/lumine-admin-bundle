@@ -23,12 +23,15 @@ final class ConditionalActionsCommentsRelationManager extends AbstractRelationMa
     public static bool $editVisible = true;
     public static bool $editDisabled = false;
     public static mixed $editSubject = 'never-called';
+    public static ?int $editHiddenForId = null;
 
     public static bool $deleteVisible = true;
     public static bool $deleteDisabled = false;
     public static mixed $deleteSubject = 'never-called';
 
     protected string $relationship = 'comments';
+
+    protected bool $dedicatedPage = true;
 
     public static function reset(): void
     {
@@ -38,6 +41,7 @@ final class ConditionalActionsCommentsRelationManager extends AbstractRelationMa
         self::$editVisible = true;
         self::$editDisabled = false;
         self::$editSubject = 'never-called';
+        self::$editHiddenForId = null;
         self::$deleteVisible = true;
         self::$deleteDisabled = false;
         self::$deleteSubject = 'never-called';
@@ -63,13 +67,15 @@ final class ConditionalActionsCommentsRelationManager extends AbstractRelationMa
                 })
                 ->disabledWhen(static fn (mixed $subject): bool => self::$createDisabled),
             EditAction::make()
+                ->requireRole('ROLE_REL_EDIT')
                 ->visibleWhen(static function (mixed $subject): bool {
                     self::$editSubject = $subject;
 
-                    return self::$editVisible;
+                    return self::$editVisible && !($subject instanceof Comment && $subject->getId() === self::$editHiddenForId);
                 })
                 ->disabledWhen(static fn (mixed $subject): bool => self::$editDisabled),
             DeleteAction::make()
+                ->requireRole('ROLE_REL_DELETE')
                 ->visibleWhen(static function (mixed $subject): bool {
                     self::$deleteSubject = $subject;
 

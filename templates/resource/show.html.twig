@@ -301,9 +301,10 @@
                             {{ 'relation.view_all'|trans({}, 'LumineAdminBundle') }}
                         </a>
                     {% endif %}
-                    {% if rm.actions.has('create') %}
-                        <a href="{{ path('admin_relation_new', {resourceSlug: resource.slug, id: entityId, relationship: rm.relationship}) }}#relation-{{ rm.relationship }}"
-                           class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700 transition">
+                    {% set createState = rm.actionStates.create %}
+                    {% if createState.visible %}
+                        <a {% if createState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_relation_new', {resourceSlug: resource.slug, id: entityId, relationship: rm.relationship}) }}#relation-{{ rm.relationship }}"{% endif %}
+                           class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700 transition {{ createState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
                             {{ 'relation.add'|trans({}, 'LumineAdminBundle') }}
                         </a>
                     {% endif %}
@@ -316,16 +317,16 @@
                         <th scope="col" class="px-4 py-3"><span class="sr-only">{{ 'table.actions_header'|trans({}, 'LumineAdminBundle') }}</span></th>
                     </tr></thead>
                     <tbody class="divide-y divide-ink-100 dark:divide-ink-700">
-                        {% for row in rm.rows %}
+                        {% for key, row in rm.rows %}
                             <tr>
                                 {% for field in rm.fields %}
                                     <td class="px-4 py-3 text-ink-900 dark:text-white">{{ field.renderValue(attribute(row, field.name) is defined ? attribute(row, field.name) : null)|raw }}</td>
                                 {% endfor %}
                                 <td class="px-4 py-3 text-end whitespace-nowrap">
-                                    {% if rm.actions.has('edit') %}
+                                    {% if rm.actionStates.rows[key].edit %}
                                         <a href="{{ path('admin_relation_edit', {resourceSlug: resource.slug, id: entityId, relationship: rm.relationship, relId: row.id}) }}#relation-{{ rm.relationship }}" class="text-primary-600 hover:underline text-sm">{{ 'action.edit'|trans({}, 'LumineAdminBundle') }}</a>
                                     {% endif %}
-                                    {% if rm.actions.has('delete') %}
+                                    {% if rm.actionStates.rows[key].delete %}
                                         <form method="post" action="{{ path('admin_relation_delete', {resourceSlug: resource.slug, id: entityId, relationship: rm.relationship, relId: row.id}) }}" id="rel-del-{{ rm.relationship }}-{{ row.id }}" class="inline">
                                             <input type="hidden" name="_token" value="{{ csrf_token('relation_delete.' ~ resource.slug ~ '.' ~ rm.relationship ~ '.' ~ row.id) }}">
                                             <button type="button"
