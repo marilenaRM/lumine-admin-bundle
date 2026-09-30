@@ -277,15 +277,19 @@ Bulk actions are configured separately from primary actions:
 use LumineAdmin\Action\BulkAction;
 use LumineAdmin\Action\BulkActionCollection;
 use LumineAdmin\Action\BulkDeleteAction;
-use Doctrine\ORM\EntityManagerInterface;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Resource\AbstractResource;
 
 public function configureBulkActions(): BulkActionCollection
 {
     return BulkActionCollection::make([
         BulkDeleteAction::make(),
-        BulkAction::make('publish', function (array $ids, EntityManagerInterface $em): void {
-            foreach ($em->getRepository(Article::class)->findBy(['id' => $ids]) as $article) {
-                $article->publish();
+        BulkAction::make('publish', function (array $ids, DataProviderInterface $dataProvider, AbstractResource $resource): void {
+            foreach ($ids as $id) {
+                $article = $resource->findDataItem($id);
+                if ($article instanceof Article) {
+                    $article->publish();
+                }
             }
         })
             ->setLabel('Publish')
@@ -327,8 +331,11 @@ The handler receives:
 
 | Argument | Type | Description |
 |---|---|---|
-| `$ids` | `array` | Selected submitted IDs. |
-| `$em` | `EntityManagerInterface` | Entity manager used by the bundle. |
+| `$ids` | `array<string>` | Selected submitted identifiers, as rendered by the resource's `getEntityIdentifier()` (they are not necessarily primary keys). |
+| `$dataProvider` | `DataProviderInterface` | The data provider used by the bundle. |
+| `$resource` | `AbstractResource` | The resource the action belongs to. |
+
+Resolve each id with `$resource->findDataItem($id)`, as the built-in bulk actions do. A handler may declare only the first two parameters: the third is passed anyway and ignored, so two-argument handlers written before this change keep working.
 
 Use a stable, URL-safe action name because it becomes the `{action}` route parameter.
 
@@ -357,7 +364,7 @@ ModalAction::make('approveExpense')
 
 `validateUsing()` returns `null` to continue, or a string/`TranslatableInterface` to interrupt with a safe user-facing message. A `before()` hook may also interrupt explicitly by throwing `ActionInterruptedException`. The last callback configured for each hook replaces the previous one.
 
-Callbacks run in this order: `validateUsing()`, `before()`, the handler, then `after()`. Modal callbacks receive the same `$record`, `$data`, `$em` arguments as the modal handler. Bulk callbacks receive the same `$ids`, `$em` arguments as the bulk handler. Authorization, CSRF validation and modal form validation happen before lifecycle callbacks.
+Callbacks run in this order: `validateUsing()`, `before()`, the handler, then `after()`. Modal callbacks receive the same `$record`, `$data`, `$dataProvider` arguments as the modal handler. Bulk callbacks receive the same `$ids`, `$dataProvider`, `$resource` arguments as the bulk handler. Authorization, CSRF validation and modal form validation happen before lifecycle callbacks.
 
 The complete lifecycle and the controller flush run in one Doctrine transaction. An interruption or any exception from the validator, hooks, handler or flush rolls back database writes, including writes from an explicit handler-level `flush()` on the same connection. `after()` means after the handler but before the transaction commit, so an `after()` exception also rolls back the handler. The entity manager is cleared after rollback.
 

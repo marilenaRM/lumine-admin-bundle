@@ -340,10 +340,10 @@ final class ArticleResource extends AbstractResource
             BulkForceDeleteAction::make(),
             BulkAction::make(
                 'publish',
-                function (array $ids, DataProviderInterface $dataProvider): void {
+                function (array $ids, DataProviderInterface $dataProvider, AbstractResource $resource): void {
                     $now = new \DateTimeImmutable();
                     foreach ($ids as $id) {
-                        $article = $dataProvider->findOne(Article::class, $id);
+                        $article = $resource->findDataItem($id);
                         if (!$article instanceof Article) {
                             continue;
                         }

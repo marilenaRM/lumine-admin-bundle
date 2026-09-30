@@ -46,10 +46,11 @@ public function findDataItem(EntityManagerInterface $em, int|string $id): ?objec
 Add business-logic bulk actions via `configureBulkActions()`:
 
 ```php
-use Doctrine\ORM\EntityManagerInterface;
 use LumineAdmin\Action\BulkAction;
 use LumineAdmin\Action\BulkActionCollection;
 use LumineAdmin\Action\BulkDeleteAction;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\Resource\AbstractResource;
 
 public function configureBulkActions(): BulkActionCollection
 {
@@ -57,9 +58,12 @@ public function configureBulkActions(): BulkActionCollection
         BulkDeleteAction::make()->requireRole('ROLE_ADMIN'),
         BulkAction::make('publish')
             ->validateUsing(fn (array $ids): ?string => $ids === [] ? 'Select at least one article.' : null)
-            ->handle(function (array $ids, EntityManagerInterface $em): void {
-                foreach ($em->getRepository(Article::class)->findBy(['id' => $ids]) as $article) {
-                    $article->setPublished(true);
+            ->handle(function (array $ids, DataProviderInterface $dataProvider, AbstractResource $resource): void {
+                foreach ($ids as $id) {
+                    $article = $resource->findDataItem($id);
+                    if ($article instanceof Article) {
+                        $article->setPublished(true);
+                    }
                 }
             })
             ->setLabel('Publish selection')

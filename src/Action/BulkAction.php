@@ -68,7 +68,7 @@ final class BulkAction implements BulkActionInterface, LifecycleActionInterface
     public function execute(array $ids, DataProviderInterface $dataProvider, AbstractResource $resource): void
     {
         $this->executeWithLifecycle(
-            fn () => ($this->handler)($ids, $dataProvider),
+            fn () => ($this->handler)($ids, $dataProvider, $resource),
             $ids,
             $dataProvider,
             $resource,
