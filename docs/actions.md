@@ -67,7 +67,7 @@ For `CreateAction`, `ShowAction`, `EditAction` and `DeleteAction`, `requireRole(
 | `EditAction` | `LUMINE_ADMIN_EDIT` | same permission with the record |
 | `DeleteAction` | `LUMINE_ADMIN_DELETE` | same permission with the record |
 
-`ReplicateAction` does not fit this table: it has no resource-level vote taken without a record. `requireRole()` runs first (before the CSRF check, the record lookup and `visibleWhen()`/`disabledWhen()`), and `LUMINE_ADMIN_REPLICATE` is voted exactly once, with the record, last — see [`ReplicateAction`](#replicateaction) below.
+`ReplicateAction` does not fit this table: it has no resource-level vote taken without a record. `requireRole()` runs first (before the CSRF check, the record lookup and `visibleWhen()`/`disabledWhen()`), and `LUMINE_ADMIN_REPLICATE` is voted exactly once, with the record, last among the replicate checks — see [`ReplicateAction`](#replicateaction) below. Since replication creates a record, it then also applies the Create row: `CreateAction` configured, `LUMINE_ADMIN_CREATE`, its `requireRole()` and its `visibleWhen()`/`disabledWhen()` with a `null` subject.
 
 The global `lumine_admin.security.guard_role` is always checked before resource actions.
 
@@ -146,7 +146,7 @@ ReplicateAction::make()
 
 Requires `doctrine/orm`: without an entity manager the route answers HTTP 501.
 
-The controller checks, in order: `lumine_admin.security.guard_role`; that the `replicate` action is configured for the resource (403 otherwise); `requireRole()`; the CSRF token (`replicate.<slug>.<id>`, 403 on mismatch); the record lookup (404); `visibleWhen()`/`disabledWhen()` (403 when denied); and the `LUMINE_ADMIN_REPLICATE` permission checked with the record.
+The controller checks, in order: `lumine_admin.security.guard_role`; that the `replicate` action is configured for the resource (403 otherwise); `requireRole()`; the CSRF token (`replicate.<slug>.<id>`, 403 on mismatch); the record lookup (404); `visibleWhen()`/`disabledWhen()` (403 when denied); the `LUMINE_ADMIN_REPLICATE` permission checked with the record; then the create checks: `CreateAction` configured, `LUMINE_ADMIN_CREATE` (`canCreate()`), `CreateAction::requireRole()`, and its `visibleWhen()`/`disabledWhen()` evaluated with a `null` subject (403 when any fails; a resource with `ReplicateAction` but no `CreateAction` cannot replicate). The Duplicate button on the edit and detail pages is hidden when these checks fail. Without `doctrine/orm`, the 501 answer comes only after them.
 
 On success it dispatches `BeforeReplicate` (see [Configuration: events](configuration.md#events)) — a stopped `BeforeReplicate` redirects to the original's edit page without creating anything — then persists and flushes the clone, dispatches `AfterReplicate` (the clone now has its generated identifier), flashes `flash.replicated` and redirects to the clone's edit page.
 

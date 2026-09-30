@@ -890,3 +890,23 @@ Consequences :
 - un handler variadique ou lisant `func_get_args()` voit un élément de plus ;
 - aucun de ces cas n'est un handler d'action groupée réaliste : certains sont une erreur franche, d'autres un changement silencieux ;
 - `ModalAction` reste inchangée : son handler ne reçoit toujours pas la ressource.
+
+## DEC-047 - La réplication applique aussi les contrôles de création
+
+Statut : accepted
+
+Contexte : `AdminController::replicate()` persiste un nouvel enregistrement mais ne vérifiait que le rôle de garde, la configuration de `ReplicateAction`, son `requireRole()`, le jeton CSRF, l'existence de l'enregistrement, ses `visibleWhen()`/`disabledWhen()` et la permission `LUMINE_ADMIN_REPLICATE`. Le votant associe cette permission à `canEdit()`/`canEditRecord()`, jamais à `canCreate()`. Un utilisateur autorisé à modifier et à répliquer créait donc des enregistrements alors que `canCreate()` le refusait, ou que la `CreateAction` était réservée à un rôle, masquée ou désactivée. Tous les autres points d'entrée de création (page de création, modale CRUD, création en ligne) appliquent ces contrôles (BKL-383).
+
+Alternatives écartées :
+
+- (a) comportement voulu, clos par la seule documentation : rejeté par l'utilisateur le 2026-09-30 ;
+- (b) version souple, n'exigeant que `canCreate()` et n'appliquant le rôle et les conditions de la `CreateAction` que si elle est configurée : rejetée, car retirer la `CreateAction` est la manière habituelle de désactiver la création et les autres points d'entrée traitent déjà une action non configurée comme un refus ;
+- (c) un service d'autorisation partagé : rejeté conformément à DEC-042.
+
+Decision : `replicate()` appelle `denyUnauthorizedAction($resource, 'create')` après ses propres contrôles (permission `LUMINE_ADMIN_REPLICATE` comprise). Le bouton de duplication des pages d'édition et de détail applique les mêmes contrôles via `isCreateActionGranted()`, avec un sujet `null` pour les conditions de la `CreateAction`.
+
+Consequences :
+
+- rupture de compatibilité pour une ressource déclarant `ReplicateAction` sans `CreateAction` : elle ne peut plus répliquer tant qu'elle ne déclare pas une `CreateAction` que l'utilisateur satisfait ;
+- les 10 fixtures de test de `tests/Fixtures/Admin/Replicate/` déclarant `ReplicateAction` ont reçu une `CreateAction` ;
+- sans `doctrine/orm`, la réponse 403 précède la 501.

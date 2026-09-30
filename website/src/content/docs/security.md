@@ -63,6 +63,8 @@ public function canEdit(): bool|string
 
 `$this->security` is automatically injected into every resource. Resource-level checks run before `->requireRole()` when both are set.
 
+Duplicating a record with `ReplicateAction` creates one, so it also requires `canCreate()` and the `CreateAction` checks (configured, `requireRole()`, `visibleWhen()`/`disabledWhen()`); a resource without a `CreateAction` cannot replicate.
+
 ---
 
 ## Computed-field preview

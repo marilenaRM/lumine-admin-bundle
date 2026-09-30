@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LumineAdmin\Tests\Fixtures\Admin\Replicate;
 
 use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
 use LumineAdmin\Action\EditAction;
 use LumineAdmin\Action\ReplicateAction;
 use LumineAdmin\Attribute\AsAdminResource;
@@ -31,6 +32,7 @@ final class ReplicaStiChildResource extends AbstractResource
     public function configureActions(): ActionCollection
     {
         return ActionCollection::make([
+            CreateAction::make(),
             EditAction::make(),
             ReplicateAction::make(),
         ]);
