@@ -1370,6 +1370,7 @@ final class AdminController extends AbstractController
             ?? throw $this->createNotFoundException();
 
         $this->assertChildBelongsToParent($resource, $rm, $child, $parent);
+        $this->denyConditionalAction($rm->configureActions()->get('edit'), $child);
 
         $rmFields = $rm->configureFields();
         $form = $this->buildEntityForm($rmFields, $child);
@@ -1423,6 +1424,7 @@ final class AdminController extends AbstractController
             ?? throw $this->createNotFoundException();
 
         $this->assertChildBelongsToParent($resource, $rm, $child, $parent);
+        $this->denyConditionalAction($rm->configureActions()->get('delete'), $child);
 
         if (!$this->isCsrfTokenValid('relation_delete.' . $resourceSlug . '.' . $relationship . '.' . $relId, $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
@@ -1572,6 +1574,9 @@ final class AdminController extends AbstractController
             $this->denyAccessUnlessGranted($requiredRole);
         }
 
+        if ('create' === $actionName) {
+            $this->denyConditionalAction($actions->get($actionName));
+        }
     }
 
     private function resolveRelationManager(AbstractResource $resource, string $relationship): AbstractRelationManager
