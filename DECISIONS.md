@@ -850,3 +850,22 @@ Consequences :
 - la `ManyToMany` propriétaire n'est pas affectée : elle reste liée par référence comme avant ;
 - une `OneToOne` propriétaire dont le mapping ne la marque pas unique (typiquement, mais pas exclusivement, sous héritage `SINGLE_TABLE`) reste, elle aussi, liée par référence, listée ou non : la duplication ne peut alors jamais provoquer la violation que cette décision corrige par ailleurs ;
 - une jointure composite (plusieurs colonnes) unique via la contrainte de table `<nomChamp>_uniq` suit désormais la même règle qu'une jointure à une seule colonne, au lieu d'être traitée comme non unique et de régresser vers le 500 de contrainte SQL que cette décision corrige.
+
+## DEC-045 - Une `ManyToMany` propriétaire répliquée reçoit sa propre collection, liée aux mêmes enregistrements
+
+Statut : accepted
+
+Contexte : `AdminController::createReplicateCopy()` produit le clone par un `clone` PHP superficiel. Une `ManyToMany` propriétaire (par exemple `Product::$tags`) gardait donc la même instance de `Collection` que l’original jusqu’au `flush()` : un listener `BeforeReplicate` qui vidait ou modifiait la collection du clone (`$event->clone->getTags()->clear()`) vidait aussi celle de l’original, dont les lignes de jointure étaient supprimées au flush. DEC-043 qualifiait cette association de « liée par référence », ce qui masquait le partage du conteneur.
+
+Alternatives écartées :
+
+- implémenter `__clone()` sur les entités, ou demander aux applications de cloner la collection dans leurs listeners : reporte sur chaque consommateur un défaut du framework, et irait à l’encontre de l’esprit de `docs/actions.md`, qui précise déjà, pour la copie des enregistrements listés (`OneToMany`), qu’aucun `__clone()` n’est nécessaire ;
+- reporter la copie du conteneur dans `replicate()` : `createReplicateCopy()` est le point de passage unique des copies racine, enfant (DEC-039) et `OneToOne` copiée (DEC-043), et le listener ne voit le clone qu’après lui.
+
+Decision : dans `createReplicateCopy()`, toute association côté propriétaire à valeur de collection (donc une `ManyToMany`) reçoit, quel que soit le contenu de `$keptFields`, une nouvelle `ArrayCollection` construite à partir de `toArray()` de la collection courante lorsque celle-ci est une `Collection`. Les éléments restent partagés par référence : aucun enregistrement lié n’est dupliqué, seul le conteneur est nouveau. La valeur est lue et écrite via `ClassMetadata::getFieldValue()`/`setFieldValue()`, sans réflexion sur la classe runtime (un proxy classique de l’ORM 2 masque les propriétés). Aucune API publique n’est modifiée ; `createReplicateCopy()` reste privée.
+
+Consequences :
+
+- précise la conséquence de DEC-043 selon laquelle la `ManyToMany` propriétaire « reste liée par référence » : les enregistrements liés restent partagés, mais le conteneur ne l’est plus ;
+- aucun changement observable sans listener ou code d’entité modifiant la collection du clone avant le flush ;
+- s’applique aussi aux enregistrements enfants copiés (DEC-039) et aux cibles `OneToOne` copiées (DEC-043), qui passent par la même méthode.

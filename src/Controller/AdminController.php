@@ -1060,10 +1060,12 @@ final class AdminController extends AbstractController
      * replicating would otherwise violate that column's unique index on flush.
      * $backReferenceField is the $mappedBy field a DEC-039 child copy gets
      * re-pointed to right after this call and must therefore be left untouched
-     * here. Any other owning association (ManyToOne, owning ManyToMany) and
-     * any listed association are left as PHP's `clone` produced them — the
-     * caller decides what happens to a listed one (see DEC-039, BKL-363, and
-     * BKL-373 for owning OneToOne).
+     * here. An owning ManyToMany gets its own new ArrayCollection holding the
+     * SAME related records, whatever $keptFields holds (BKL-379): PHP's `clone`
+     * would otherwise share the container with the original. A ManyToOne is
+     * kept by reference, and any listed association is left as PHP's `clone`
+     * produced it — the caller decides what happens to a listed one (see
+     * DEC-039, BKL-363, and BKL-373 for owning OneToOne).
      *
      * @param list<string> $keptFields
      */
@@ -1085,6 +1087,18 @@ final class AdminController extends AbstractController
                     $meta->setFieldValue($copy, $fieldName, new \Doctrine\Common\Collections\ArrayCollection());
                 } else {
                     $meta->setFieldValue($copy, $fieldName, null);
+                }
+
+                continue;
+            }
+
+            // Owning + collection-valued is a ManyToMany: PHP's shallow clone
+            // shares the container with the original, so give the copy its own
+            // holding the same related records (BKL-379).
+            if ($meta->isCollectionValuedAssociation($fieldName)) {
+                $current = $meta->getFieldValue($copy, $fieldName);
+                if ($current instanceof \Doctrine\Common\Collections\Collection) {
+                    $meta->setFieldValue($copy, $fieldName, new \Doctrine\Common\Collections\ArrayCollection($current->toArray()));
                 }
 
                 continue;
