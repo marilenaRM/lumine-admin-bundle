@@ -18,6 +18,7 @@ use LumineAdmin\Page\AdminPageRegistry;
 use LumineAdmin\Registry\ResourceRegistry;
 use LumineAdmin\Resource\AbstractResource;
 use LumineAdmin\Infolist\InfolistRenderer;
+use LumineAdmin\Security\InlineCreateAccess;
 use LumineAdmin\Service\ExportService;
 use LumineAdmin\DataProvider\DataProviderInterface;
 use LumineAdmin\DataProvider\Doctrine\DoctrineOrmDataProvider;
@@ -83,6 +84,7 @@ final class AdminControllerBadgeCacheTest extends TestCase
             new FieldPermissionValidationGuard($security, null, false),
             new InfolistRenderer(new PropertyAccessor()),
             $this->createMock(ContainerInterface::class),
+            new InlineCreateAccess($security, $registry),
         );
 
         $resolveNavigation = new \ReflectionMethod($controller, 'resolveNavigation');

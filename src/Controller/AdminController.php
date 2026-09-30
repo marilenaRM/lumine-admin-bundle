@@ -52,6 +52,7 @@ use LumineAdmin\Resource\AbstractResource;
 use LumineAdmin\Resource\ResourceListUrlState;
 use LumineAdmin\Security\AdminAuthorizationSubject;
 use LumineAdmin\Security\AdminPermission;
+use LumineAdmin\Security\InlineCreateAccess;
 use LumineAdmin\Security\LocalRedirectPath;
 use LumineAdmin\Service\ExportService;
 use LumineAdmin\Service\ImportService;
@@ -108,6 +109,7 @@ final class AdminController extends AbstractController
         private readonly InfolistRenderer $infolistRenderer,
         #[AutowireLocator('lumine_admin.widget')]
         private readonly ContainerInterface $widgetLocator,
+        private readonly InlineCreateAccess $inlineCreateAccess,
         private readonly ?IconRendererInterface $iconRenderer = null,
     ) {}
 
@@ -2003,7 +2005,7 @@ final class AdminController extends AbstractController
         ]);
 
         foreach ($fields as $field) {
-            $builder->add($field->getName(), $field->getFormType(), $field->getFormOptions());
+            $builder->add($field->getName(), $field->getFormType(), $this->inlineCreateAccess->withoutUnauthorizedInlineCreate($field, $field->getFormOptions()));
         }
 
         return $builder->getForm();
@@ -2022,7 +2024,7 @@ final class AdminController extends AbstractController
 
         $formFields = $collection->getFormFields($this->sfSecurity);
         foreach ($formFields as $field) {
-            $options = $field->getFormOptions();
+            $options = $this->inlineCreateAccess->withoutUnauthorizedInlineCreate($field, $field->getFormOptions());
             if ($field->isReadOnly($this->sfSecurity)) {
                 $options['disabled'] = true;
             }
