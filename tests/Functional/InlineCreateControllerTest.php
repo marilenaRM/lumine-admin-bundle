@@ -14,6 +14,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 final class InlineCreateControllerTest extends WebTestCase
 {
@@ -286,6 +287,33 @@ final class InlineCreateControllerTest extends WebTestCase
         yield 'conditional disabled' => ['inline-create-conditional-tag', $admin, 'disabled', 403];
         yield 'no create action' => ['inline-create-no-create-action-tag', $admin, 'default', 403];
         yield 'canCreate false' => ['no-create-tag', $admin, 'default', 403];
+        yield 'canCreate role string without the role (default voter)' => ['order-compute-guarded', $admin, 'default', 403];
+        yield 'canCreate role string with the role (control)' => ['order-compute-guarded', [...$admin, 'ROLE_COMPUTE_CREATOR'], 'default', 200];
+        yield 'application voter grants create over a canCreate() role' => ['inline-create-voter-granted-tag', $admin, 'default', 200];
+    }
+
+    /**
+     * BKL-395 (DEC-049): with the default voter, the inline path denies a canCreate() role the user lacks with the
+     * create page's own message; pinning test, InlineCreateAccess has no canCreate() check of its own.
+     */
+    #[DataProvider('provideCanCreateRoleDenialRequests')]
+    public function testDefaultVoterDeniesACanCreateRoleWithTheCreatePageMessage(string $method, string $url): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->catchExceptions(false);
+
+        $this->expectException(AccessDeniedException::class);
+        $this->expectExceptionMessage('Access denied for admin permission "LUMINE_ADMIN_CREATE" on resource "order-compute-guarded".');
+
+        $this->client->request($method, $url);
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function provideCanCreateRoleDenialRequests(): iterable
+    {
+        yield 'create page' => ['GET', '/admin/order-compute-guarded/new'];
+        yield 'inline GET' => ['GET', '/admin/inline-create/order-compute-guarded'];
+        yield 'inline POST' => ['POST', '/admin/inline-create/order-compute-guarded'];
     }
 
     // BKL-341 AC1: a readOnlyWhen() field renders disabled, as on the full-page create form.

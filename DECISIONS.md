@@ -930,3 +930,24 @@ Consequences :
 - `AdminController` et `InlineCreateController` reçoivent `InlineCreateAccess` en argument de constructeur : un code qui les instancie à la main doit le fournir ;
 - le bouton est absent des trois constructions de formulaire qui rendent un `RelationField` (`AdminController::buildEntityForm()` : création, édition, relation, modale CRUD ; `AdminController::buildModalActionForm()` : formulaire d'une `ModalAction`, dont `getFields()` accepte n'importe quel `FieldInterface` ; `InlineCreateController::buildInlineCreateForm()` : dialogue inline) pour un utilisateur qui recevrait un 403 de l'endpoint ; un slug cible inconnu masque le bouton (l'endpoint répondrait 404) ;
 - le message de l'exception 403 de l'endpoint est désormais celui de `denialReason()` pour les rôles manquants (statut inchangé).
+
+## DEC-049 - Le votant est le seul juge de `canCreate()`, création inline comprise
+
+Statut : accepted
+
+Contexte : `InlineCreateAccess::denialReason()`, source unique de l'endpoint `/admin/inline-create/{resourceSlug}` et du bouton « + » de `RelationField::withAllowCreate()`, évaluait `canCreate()` lui-même (refus si `false`, refus si le rôle renvoyé n'est pas accordé), en plus de la permission `LUMINE_ADMIN_CREATE`. La page de création (`AdminController::denyUnauthorizedAction()`) et le bouton `isCreateActionGranted()` n'ont pas cette étape : ils s'en remettent au votant, et `ResourcePermissionVoter` associe `LUMINE_ADMIN_CREATE` à `canCreate()`. Avec le votant par défaut, l'étape inline est donc inatteignable. Avec un votant d'application qui accorde `LUMINE_ADMIN_CREATE` sur une ressource dont `canCreate()` renvoie un rôle (ou `false`), un utilisateur sans ce rôle ouvrait `/new` et créait, alors que le « + » était masqué et que l'endpoint inline répondait 403. Cela contredisait la docstring de `InlineCreateAccess` (« les contrôles sont ceux de la page de création »), qui renvoyait à DEC-048. Défaut relevé à la revue de BKL-391 (BKL-395).
+
+Alternatives écartées :
+
+- (a) ajouter l'étape `canCreate()` à la page de création et à ses points d'entrée voisins (modale CRUD de création inline, réplication via `denyUnauthorizedAction()`, boutons « Nouveau » et de duplication via `isCreateActionGranted()`) : rejeté par l'utilisateur le 2026-10-01, car le hook deviendrait une seconde autorité qu'un votant d'application ne pourrait plus lever, contrairement à `docs/security.md` (les votants d'application remplacent les hooks de ressource du votant de repli) ;
+- (b) ne retirer que la branche du rôle et garder `canCreate() === false` : rejeté, même divergence pour un votant qui accorde sur `false`.
+
+Decision : `InlineCreateAccess::denialReason()` n'évalue `canCreate()` que par la décision `LUMINE_ADMIN_CREATE` du votant. Les autres vérifications (action `create` configurée, son `requireRole()`, ses `visibleWhen()`/`disabledWhen()` avec un sujet `null`) et leur ordre sont inchangés.
+
+Consequences :
+
+- avec le votant par défaut, ni le statut ni le message ne changent (403 pour `false` ou un rôle manquant, bouton masqué) : le votant refusait déjà ces cas avant l'étape retirée, qui n'était donc jamais atteinte ;
+- avec un votant d'application qui accorde, le dialogue inline et le bouton suivent désormais `/new` ;
+- amende DEC-048 : son ordre historique perd l'étape `canCreate()`, et l'affirmation de la docstring de `InlineCreateAccess` selon laquelle les contrôles sont ceux de la page de création vaut désormais pour l'ensemble des contrôles, seul leur ordre différant, ce qui touche le message et jamais l'issue ;
+- les tests unitaires de BKL-391 qui épinglaient la branche retirée sont remplacés ;
+- `grep -rn "canCreate()" src` ne trouve plus l'appel que dans `AbstractResource` et `ResourcePermissionVoter`.
