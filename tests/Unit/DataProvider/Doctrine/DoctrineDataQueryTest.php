@@ -118,8 +118,8 @@ final class DoctrineDataQueryTest extends TestCase
         $query->where(new Comparison('e.name', Operator::Contains, '100%_ready\\soon'));
 
         $param = $this->soleParameterName();
-        self::assertSame(\sprintf('LOWER(e.name) LIKE LOWER(:%s)', $param), $this->whereClauses[0]);
-        self::assertSame(['%100\\%\\_ready\\\\soon%', null], $this->parameters[$param]);
+        self::assertSame(\sprintf('LOWER(e.name) LIKE LOWER(:%s) ESCAPE \'!\'', $param), $this->whereClauses[0]);
+        self::assertSame(['%100!%!_ready\\soon%', null], $this->parameters[$param]);
     }
 
     public function testNotContainsUsesNotLike(): void
@@ -128,7 +128,7 @@ final class DoctrineDataQueryTest extends TestCase
         $query->where(new Comparison('e.name', Operator::NotContains, 'foo'));
 
         $param = $this->soleParameterName();
-        self::assertSame(\sprintf('LOWER(e.name) NOT LIKE LOWER(:%s)', $param), $this->whereClauses[0]);
+        self::assertSame(\sprintf('LOWER(e.name) NOT LIKE LOWER(:%s) ESCAPE \'!\'', $param), $this->whereClauses[0]);
         self::assertSame(['%foo%', null], $this->parameters[$param]);
     }
 
@@ -138,8 +138,8 @@ final class DoctrineDataQueryTest extends TestCase
         $query->where(new Comparison('e.name', Operator::StartsWith, '50%'));
 
         $param = $this->soleParameterName();
-        self::assertSame(\sprintf('LOWER(e.name) LIKE LOWER(:%s)', $param), $this->whereClauses[0]);
-        self::assertSame(['50\\%%', null], $this->parameters[$param]);
+        self::assertSame(\sprintf('LOWER(e.name) LIKE LOWER(:%s) ESCAPE \'!\'', $param), $this->whereClauses[0]);
+        self::assertSame(['50!%%', null], $this->parameters[$param]);
     }
 
     public function testEndsWithPattern(): void
@@ -148,8 +148,8 @@ final class DoctrineDataQueryTest extends TestCase
         $query->where(new Comparison('e.name', Operator::EndsWith, '_x'));
 
         $param = $this->soleParameterName();
-        self::assertSame(\sprintf('LOWER(e.name) LIKE LOWER(:%s)', $param), $this->whereClauses[0]);
-        self::assertSame(['%\\_x', null], $this->parameters[$param]);
+        self::assertSame(\sprintf('LOWER(e.name) LIKE LOWER(:%s) ESCAPE \'!\'', $param), $this->whereClauses[0]);
+        self::assertSame(['%!_x', null], $this->parameters[$param]);
     }
 
     public function testInComparison(): void

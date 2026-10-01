@@ -109,7 +109,7 @@ final class GlobalSearchComponent
 
                 $orX = $qb->expr()->orX();
                 foreach ($fields as $i => $field) {
-                    $orX->add(sprintf('LOWER(e.%s) LIKE LOWER(:term_%d)', $field, $i));
+                    $orX->add(sprintf('LOWER(e.%s) LIKE LOWER(:term_%d) %s', $field, $i, LikePattern::ESCAPE_CLAUSE));
                     $qb->setParameter(sprintf('term_%d', $i), LikePattern::contains($term));
                 }
                 $qb->andWhere($orX);

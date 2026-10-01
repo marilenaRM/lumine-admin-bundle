@@ -461,7 +461,7 @@ abstract class AbstractResource implements LoggerAwareInterface
         if ($q !== '' && $searchableFields !== []) {
             $conditions = [];
             foreach ($searchableFields as $field) {
-                $conditions[] = sprintf('LOWER(%s.%s) LIKE LOWER(:q)', $alias, $field->getName());
+                $conditions[] = sprintf('LOWER(%s.%s) LIKE LOWER(:q) %s', $alias, $field->getName(), LikePattern::ESCAPE_CLAUSE);
             }
             $qb->andWhere(implode(' OR ', $conditions))->setParameter('q', LikePattern::contains($q));
         }

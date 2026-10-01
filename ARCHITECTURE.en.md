@@ -267,7 +267,7 @@ src/
 │   └── SoftDeletableInterface.php # softDelete(entity), restore(entity), isEntityDeleted(entity)
 │
 ├── Doctrine/
-│   └── LikePattern.php            # Escapes % and _ in LIKE values
+│   └── LikePattern.php            # Escapes %, _ and ! in LIKE values (ESCAPE '!')
 │
 ├── DataCollector/
 │   └── AdminDataCollector.php     # Symfony Profiler: loaded resources, queries

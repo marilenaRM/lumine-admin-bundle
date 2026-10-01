@@ -99,7 +99,7 @@ final class AutocompleteController extends AbstractController
 
             if ($q !== '') {
                 $qb
-                    ->andWhere(sprintf('LOWER(%s.%s) LIKE LOWER(:q)', $alias, $field))
+                    ->andWhere(sprintf('LOWER(%s.%s) LIKE LOWER(:q) %s', $alias, $field, LikePattern::ESCAPE_CLAUSE))
                     ->setParameter('q', LikePattern::contains($q));
             }
 

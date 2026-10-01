@@ -170,6 +170,31 @@ final class ResourceListComponentTest extends KernelTestCase
         $this->assertStringNotContainsString('SKUXA', $underscoreHtml);
     }
 
+    public function testLiveSearchTreatsEscapeCharacterAndBackslashAsLiterals(): void
+    {
+        $this->createProduct('Live Bang a!b');
+        $this->createProduct('Live Bang a!!b');
+        $this->createProduct('Live Path a\\b');
+        $this->createProduct('Live Path ab');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('q', 'a!b');
+        $bangHtml = $component->render()->toString();
+
+        $this->assertStringContainsString('Live Bang a!b', $bangHtml);
+        $this->assertStringNotContainsString('Live Bang a!!b', $bangHtml);
+
+        $component->set('q', 'a\\b');
+        $backslashHtml = $component->render()->toString();
+
+        $this->assertStringContainsString('Live Path a\\b', $backslashHtml);
+        $this->assertStringNotContainsString('Live Path ab', $backslashHtml);
+    }
+
     public function testLiveSortAsc(): void
     {
         $this->createProduct('Zebra');
@@ -369,6 +394,31 @@ final class ResourceListComponentTest extends KernelTestCase
 
         $this->assertStringContainsString('Filter SKU_A', $underscoreHtml);
         $this->assertStringNotContainsString('Filter SKUXA', $underscoreHtml);
+    }
+
+    public function testTextFilterTreatsEscapeCharacterAndBackslashAsLiterals(): void
+    {
+        $this->createProduct('Filter Bang a!b');
+        $this->createProduct('Filter Bang a!!b');
+        $this->createProduct('Filter Path a\\b');
+        $this->createProduct('Filter Path ab');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('filters', ['name' => 'a!b']);
+        $bangHtml = $component->render()->toString();
+
+        $this->assertStringContainsString('Filter Bang a!b', $bangHtml);
+        $this->assertStringNotContainsString('Filter Bang a!!b', $bangHtml);
+
+        $component->set('filters', ['name' => 'a\\b']);
+        $backslashHtml = $component->render()->toString();
+
+        $this->assertStringContainsString('Filter Path a\\b', $backslashHtml);
+        $this->assertStringNotContainsString('Filter Path ab', $backslashHtml);
     }
 
     public function testBooleanFilterFiltersResults(): void

@@ -120,10 +120,11 @@ final class DoctrineDataQuery implements DataQueryInterface
             $this->queryBuilder->setParameter($param, LikePattern::contains((string) $comparison->value));
 
             return \sprintf(
-                'LOWER(%s) %s LOWER(:%s)',
+                'LOWER(%s) %s LOWER(:%s) %s',
                 $ref,
                 $comparison->operator === Operator::NotContains ? 'NOT LIKE' : 'LIKE',
                 $param,
+                LikePattern::ESCAPE_CLAUSE,
             );
         }
 
@@ -134,7 +135,7 @@ final class DoctrineDataQuery implements DataQueryInterface
                 : LikePattern::endsWith((string) $comparison->value);
             $this->queryBuilder->setParameter($param, $pattern);
 
-            return \sprintf('LOWER(%s) LIKE LOWER(:%s)', $ref, $param);
+            return \sprintf('LOWER(%s) LIKE LOWER(:%s) %s', $ref, $param, LikePattern::ESCAPE_CLAUSE);
         }
 
         $param = $this->nextParameterName($comparison->field);

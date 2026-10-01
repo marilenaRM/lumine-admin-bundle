@@ -970,3 +970,22 @@ Consequences :
 - la forme chaîne doit être acceptée par `findDataItem()` (vrai pour `find()` de Doctrine sur une clé mappée avec les types `uuid`/`ulid` de Symfony ; un fournisseur de données non Doctrine doit l'accepter dans `findOne()`) ;
 - un identifiant `BackedEnum` ou un autre objet non `Stringable` lève toujours une `TypeError` ;
 - le précédent/suivant compare déjà par `strval` et les identifiants voisins, des objets `Uid` hydratés par Doctrine, sont convertis par le générateur d'URL.
+## DEC-051 - Les `LIKE` construits par `LikePattern` déclarent `ESCAPE '!'`
+
+Statut : accepted
+
+Contexte : toutes les recherches insensibles à la casse du bundle (recherche de liste, filtre texte, recherche globale, autocomplétion de relation) sont de la forme `LOWER(x) LIKE LOWER(:p)`, avec une valeur produite par `LikePattern`, qui échappait `%`, `_` et l'antislash par un antislash. Aucune requête ne déclarait de clause `ESCAPE` : l'échappement ne tenait que là où l'antislash est le caractère d'échappement par défaut (PostgreSQL, MySQL). Sur SQLite et SQL Server, une recherche contenant `%`, `_` ou un antislash ne trouvait rien (BKL-394).
+
+Alternatives écartées :
+
+- l'antislash comme caractère d'échappement explicite : il s'écrit différemment dans un littéral SQL selon la plateforme (échappement par antislash de MySQL, `standard_conforming_strings` de PostgreSQL, `quote()` du pilote), et la suite PostgreSQL ne verrait pas une clause oubliée, puisque PostgreSQL retombe sur l'antislash par défaut ;
+- `AbstractPlatform::escapeStringForLike()` de DBAL : il exige la plateforme à chaque point d'appel, alors que `LikePattern` est une classe statique sans dépendance, appelée depuis cinq sites.
+
+Decision : `LikePattern` échappe `%`, `_` et `!` par `!` (un `!` devient `!!`, l'antislash reste littéral) et expose `LikePattern::ESCAPE_CLAUSE` (`ESCAPE '!'`). Chaque `LIKE` construit à partir de `LikePattern` se termine par cette constante : recherche de liste (`AbstractResource`), autocomplétion (`AutocompleteController`), recherche globale (`GlobalSearchComponent`), `Contains`/`NotContains`/`StartsWith`/`EndsWith` de `DoctrineDataQuery`. Le caractère `!` ne s'écrit que dans `LikePattern`. La suite PostgreSQL prouve la recherche de liste, le filtre texte (`Contains`), la recherche globale et l'autocomplétion : sans la clause, PostgreSQL retombe sur l'antislash et les tests de `!` et d'antislash échouent. Aucun test PostgreSQL n'atteint le fragment `StartsWith`/`EndsWith` de `DoctrineDataQuery` ; il est gardé par les assertions de chaîne exacte de `DoctrineDataQueryTest` (`testStartsWithPattern`, `testEndsWithPattern`) et par les cas `%` et `_` de `DoctrineDataQuerySqliteLikeTest`.
+
+Consequences :
+
+- un `!` saisi est doublé dans le motif ; l'antislash n'est plus échappé ;
+- la classe de caractères `[` de SQL Server n'est pas échappée : Oracle rejette un caractère d'échappement suivi d'autre chose que `%`, `_` ou lui-même ; limite documentée et acceptée ;
+- rupture de compatibilité pour un DQL d'application qui réutilise la sortie de `LikePattern` : il doit ajouter `LikePattern::ESCAPE_CLAUSE`, sinon `!` n'est plus interprété comme échappement sous PostgreSQL et MySQL ;
+- `DoctrineDataQuery::addCriteria()` avec les opérateurs bruts `LIKE`/`NOT LIKE` est inchangé : l'appelant construit son motif.
