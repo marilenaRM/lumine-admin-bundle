@@ -14,6 +14,7 @@ use LumineAdmin\Resource\AbstractResource;
 use LumineAdmin\Security\AdminAuthorizationSubject;
 use LumineAdmin\Security\InlineCreateAccess;
 use LumineAdmin\Tests\Application\Entity\Category;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 
@@ -60,37 +61,45 @@ final class InlineCreateAccessTest extends TestCase
     }
 
     /**
-     * The role check on canCreate() is unreachable through the real ResourcePermissionVoter (see the functional
-     * matrix of InlineCreateButtonTest): it only matters when another voter grants LUMINE_ADMIN_CREATE, so it is pinned here.
+     * InlineCreateAccess has no canCreate() check of its own: the voter (ResourcePermissionVoter, or an application
+     * voter that overrides it) is the only judge, exactly like the create page (DEC-049). The role returned by
+     * canCreate() is therefore never asked here, and a false is not a denial by itself.
      */
-    public function testDeniesWhenTheCanCreateRoleIsNotGranted(): void
+    #[DataProvider('provideCanCreateValues')]
+    public function testTheVoterIsTheOnlyJudgeOfCanCreate(bool|string $canCreate): void
     {
         $calls = [];
-        $resource = $this->resourceWithCanCreateRole();
 
-        $reason = (new InlineCreateAccess($this->security($calls, false), new ResourceRegistry([])))->denialReason($resource);
+        $reason = (new InlineCreateAccess($this->security($calls, true), new ResourceRegistry([])))
+            ->denialReason($this->resourceWithCanCreate($canCreate));
 
-        self::assertSame('Access denied: the role "ROLE_INLINE_CREATE_TAG" is required to create resource "category".', $reason);
-        self::assertSame(['LUMINE_ADMIN_CREATE', 'ROLE_INLINE_CREATE_TAG'], array_column($calls, 'attribute'));
-        self::assertInstanceOf(AdminAuthorizationSubject::class, $calls[0]['subject']);
-        self::assertSame($resource, $calls[0]['subject']->resource);
+        self::assertNull($reason);
+        self::assertSame(['LUMINE_ADMIN_CREATE'], array_column($calls, 'attribute'));
     }
 
     /**
-     * Positive twin of the test above (the role check is unreachable through the real voter, see the functional matrix):
-     * proves the rest of the chain passes, so the sibling's denial can only come from the canCreate() role branch.
+     * @return iterable<string, array{bool|string}>
      */
-    public function testAllowsWhenTheCanCreateRoleIsGranted(): void
+    public static function provideCanCreateValues(): iterable
+    {
+        yield 'role string' => ['ROLE_INLINE_CREATE_TAG'];
+        yield 'false' => [false];
+    }
+
+    /**
+     * Pinning test: the denial message is the create page's (AdminController::denyResourcePermission()), and the
+     * chain stops at the voter.
+     */
+    public function testAVoterDenialNamesThePermissionAndTheResource(): void
     {
         $calls = [];
-        $resource = $this->resourceWithCanCreateRole();
 
-        $reason = (new InlineCreateAccess($this->security($calls, true), new ResourceRegistry([])))->denialReason($resource);
+        $reason = (new InlineCreateAccess($this->security($calls, false), new ResourceRegistry([])))
+            ->denialReason($this->resourceWithCanCreate(true));
 
-        self::assertNull($reason);
-        self::assertSame(['LUMINE_ADMIN_CREATE', 'ROLE_INLINE_CREATE_TAG'], array_column($calls, 'attribute'));
+        self::assertSame('Access denied for admin permission "LUMINE_ADMIN_CREATE" on resource "category".', $reason);
+        self::assertSame(['LUMINE_ADMIN_CREATE'], array_column($calls, 'attribute'));
         self::assertInstanceOf(AdminAuthorizationSubject::class, $calls[0]['subject']);
-        self::assertSame($resource, $calls[0]['subject']->resource);
     }
 
     private function access(): InlineCreateAccess
@@ -99,35 +108,36 @@ final class InlineCreateAccessTest extends TestCase
     }
 
     /**
-     * Its create action has no required role, so only the canCreate() role branch can produce the role denial.
+     * Its create action has no required role and no condition, so only the voter and canCreate() can be at play.
      */
-    private function resourceWithCanCreateRole(): AbstractResource
+    private function resourceWithCanCreate(bool|string $canCreate): AbstractResource
     {
-        return new class extends AbstractResource {
+        return new class($canCreate) extends AbstractResource {
+            public function __construct(private readonly bool|string $canCreate)
+            {
+                parent::__construct();
+            }
+
             public function getEntityClass(): string { return Category::class; }
             public function configureFields(): FieldCollection { return FieldCollection::make(); }
             public function configureActions(): ActionCollection { return ActionCollection::make([CreateAction::make()]); }
-            public function canCreate(): bool|string|object { return 'ROLE_INLINE_CREATE_TAG'; }
+            public function canCreate(): bool|string|object { return $this->canCreate; }
         };
     }
 
     /**
-     * Grants LUMINE_ADMIN_CREATE, answers $roleGranted for the role, and records every isGranted() call.
+     * Answers $createGranted for LUMINE_ADMIN_CREATE, denies every other attribute, and records every isGranted() call.
      *
      * @param list<array{attribute: mixed, subject: mixed}> $calls
      */
-    private function security(array &$calls, bool $roleGranted): Security
+    private function security(array &$calls, bool $createGranted): Security
     {
         $security = $this->createMock(Security::class);
         $security->method('isGranted')->willReturnCallback(
-            static function (mixed $attribute, mixed $subject = null) use (&$calls, $roleGranted): bool {
+            static function (mixed $attribute, mixed $subject = null) use (&$calls, $createGranted): bool {
                 $calls[] = ['attribute' => $attribute, 'subject' => $subject];
 
-                return match ($attribute) {
-                    'LUMINE_ADMIN_CREATE' => true,
-                    'ROLE_INLINE_CREATE_TAG' => $roleGranted,
-                    default => false,
-                };
+                return $attribute === 'LUMINE_ADMIN_CREATE' && $createGranted;
             },
         );
 

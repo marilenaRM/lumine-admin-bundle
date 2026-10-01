@@ -18,9 +18,13 @@ use Symfony\Bundle\SecurityBundle\Security;
  * RelationField::withAllowCreate() from the same answer (create/edit/relation forms and modal CRUD through
  * AdminController::buildEntityForm(), modal action forms through AdminController::buildModalActionForm(),
  * and InlineCreateController::buildInlineCreateForm()), so the button and the endpoint cannot disagree.
- * The checks are those of the create page, in the same order (see DEC-048). This partially supersedes
- * DEC-042's "no shared authorization service" for the inline-create path only; the other create entry
- * points keep their own copies.
+ * The checks are those of the create page (AdminController::denyUnauthorizedAction()): the voter's
+ * LUMINE_ADMIN_CREATE decision, the only place the resource's canCreate hook is evaluated (by ResourcePermissionVoter, or by an
+ * application voter that overrides it; DEC-049), the "create" action being configured, its requireRole(), and its
+ * visibleWhen()/disabledWhen() with a null subject. Only the order differs (the voter is asked before the action
+ * is looked up), which changes the denial message when several checks fail, never the outcome (see DEC-048).
+ * This partially supersedes DEC-042's "no shared authorization service" for the inline-create path only; the
+ * other create entry points keep their own copies.
  *
  * Stateless on purpose: nothing is memoised, so there is nothing to reset on worker runtimes.
  */
@@ -42,14 +46,6 @@ final class InlineCreateAccess
 
         if (!$this->security->isGranted(AdminPermission::Create->value, new AdminAuthorizationSubject($resource))) {
             return sprintf('Access denied for admin permission "%s" on resource "%s".', AdminPermission::Create->value, $slug);
-        }
-
-        $canCreate = $resource->canCreate();
-        if ($canCreate === false) {
-            return sprintf('Creation is not allowed for resource "%s".', $slug);
-        }
-        if (is_string($canCreate) && !$this->security->isGranted($canCreate)) {
-            return sprintf('Access denied: the role "%s" is required to create resource "%s".', $canCreate, $slug);
         }
 
         $actions = $resource->configureActions();
