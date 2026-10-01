@@ -39,7 +39,7 @@ public function configureFilters(): FilterCollection
 }
 ```
 
-The list page renders the filter bar only when `configureFilters()` returns at least one filter.
+The list page renders the filter bar only when `configureFilters()` returns at least one filter. Its presentation is chosen with `getFilterLayout()`: see [Filter Layout](#filter-layout).
 
 ## Common Filter API
 
@@ -380,6 +380,27 @@ FilterCollection::make([
 This means a row must match every active filter. Empty filters are skipped and do not affect the query. Range filters are considered active when at least one bound is filled.
 
 The active filter count displayed in the filter bar counts configured filters, not individual range endpoints. For example, a `DateRangeFilter` with both `from` and `to` values counts as one active filter.
+
+## Filter Layout
+
+`AbstractResource::getFilterLayout(): FilterLayout` chooses how the filter bar is presented on the resource list page. It returns `FilterLayout::Inline` by default. Override it to return another case of `LumineAdmin\Filter\FilterLayout`:
+
+```php
+use LumineAdmin\Filter\FilterLayout;
+
+public function getFilterLayout(): FilterLayout
+{
+    return FilterLayout::CollapsiblePanel;
+}
+```
+
+| Case | Rendering |
+|---|---|
+| `FilterLayout::Inline` (default) | A bordered card above the table. The "Filters" label, the active filter count badge and every filter input share one wrapping row. |
+| `FilterLayout::CollapsiblePanel` | A bordered card above the table. Its header holds the "Filters" label, the active filter count badge and a toggle button. The inputs and the **Reset filters** button sit in a body that is rendered collapsed, so the badge is the only sign of active filters until the panel is opened. The toggle's accessible label switches between "Collapse filters" and "Expand filters". |
+| `FilterLayout::AboveContent` | A tinted card above the table. A header row shows a filter icon, the "Filters" label and the active filter count badge, with the inputs on a row below. |
+
+The layout only changes how the bar is laid out. The filters, their URL state, the active filter count and the reset behavior are identical in the three layouts, and the bar is still rendered only when `configureFilters()` returns at least one filter. The layout is a property of the resource: there is no configuration key or per-user switch for it. Dashboard filters (`DashboardFilter`) are not affected.
 
 ## Limitations
 

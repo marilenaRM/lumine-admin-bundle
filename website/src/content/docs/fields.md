@@ -317,3 +317,14 @@ EntityFilter::make('category')->setChoiceLabel('name')
 ### Filter UI
 
 When `configureFilters()` returns at least one filter, a filter bar is rendered above the table with an active filter count badge, a **Reset filters** button, and URL persistence.
+
+By default the filter bar is a single bordered card above the table. A resource can change its presentation by overriding `getFilterLayout()` and returning one of three `FilterLayout` cases: `Inline` (the default), `CollapsiblePanel` (a card with a toggle; the inputs are collapsed until opened, and the active filter count stays visible in the header) or `AboveContent` (a tinted card with the inputs below its header). The layout only changes the presentation, never the filtering.
+
+```php
+use LumineAdmin\Filter\FilterLayout;
+
+public function getFilterLayout(): FilterLayout
+{
+    return FilterLayout::CollapsiblePanel;
+}
+```

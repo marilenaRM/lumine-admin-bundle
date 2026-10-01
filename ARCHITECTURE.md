@@ -135,7 +135,7 @@ src/
 │   ├── FilterInterface.php        # applyTo(QueryBuilder, value): void
 │   ├── AbstractFilter.php         # Base : label, field, alias, withAlias() clone-pattern
 │   ├── FilterCollection.php
-│   ├── FilterLayout.php           # Disposition (horizontal / vertical)
+│   ├── FilterLayout.php           # Disposition de la barre de filtres (inline / panneau repliable / au-dessus du contenu)
 │   ├── TextFilter.php
 │   ├── BooleanFilter.php
 │   ├── DateRangeFilter.php

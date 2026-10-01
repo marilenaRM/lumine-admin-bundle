@@ -28,6 +28,7 @@ Stable methods to implement or override:
 - `configureInfolist(): ?Infolist`
 - `configureActions(): ActionCollection`
 - `configureFilters(): FilterCollection`
+- `getFilterLayout(): FilterLayout`
 - `configureListWidgets(): array`
 - `configureBulkActions(): BulkActionCollection`
 - `configureRowActions(): RowActionCollection`
@@ -118,8 +119,11 @@ The filter classes in `LumineAdmin\Filter` are stable value objects/builders:
 - `QueryBuilderFilter`
 - `FilterCollection`
 - `FilterInterface`
+- `FilterLayout` (enum with the cases `Inline`, `CollapsiblePanel` and `AboveContent`)
 
 Applications may use `make()`, `setLabel()`, `setAlias()`, and `withField()` as documented. `new()` is deprecated in favour of `make()` and emits an `E_USER_DEPRECATED` notice. The default filter alias is `e`; when a filter keeps that default the bundle automatically rewrites it to the resource's detected root alias before applying it. Calling `setAlias()` explicitly overrides this rewrite and the provided alias is used as-is. Custom filters may implement `FilterInterface` or extend `AbstractFilter`.
+
+Applications may override `AbstractResource::getFilterLayout()` to return one of the `FilterLayout` cases; the method signature, the case names and the `Inline` default are covered by backward compatibility, see [Filter Layout](filters.md#filter-layout). The backing string values of the cases and the markup rendered for each layout are not covered: they are presentation details.
 
 `FilterInterface::apply(DataQueryInterface $query, mixed $value): void` is a stable public contract. Custom filter implementations receive an ORM-agnostic `DataQueryInterface` rather than a Doctrine `QueryBuilder` directly, allowing the same filter class to be reused across different data providers. The bundle's built-in filters build neutral criteria expressions (see the [Criteria model](#criteria-model) below) and call `DataQueryInterface::where()`; they no longer assume a Doctrine implementation.
 
@@ -137,6 +141,8 @@ The action classes in `LumineAdmin\Action` are stable value objects/builders:
 - business interruption: `ActionInterruptedException`
 
 Applications may use the documented `make()` factory and fluent configuration methods. Subclassing concrete action classes is not supported because the base constructor is final. Custom actions should use the dedicated custom action classes or implement the relevant interface. `AbstractAction` (the internal base class of the built-in actions) and the traits in `LumineAdmin\Action` are internal implementation details, not an extension point.
+
+`ImportAction::withColumnMapping(array<string, string> $mapping)` and `getColumnMapping()` are covered like the other fluent methods of `ImportAction`, together with the semantics documented in [Mapping columns by CSV header](actions.md#mapping-columns-by-csv-header): a non-empty mapping takes precedence over `withColumns()`, headers are matched exactly, and headers absent from the mapping are ignored.
 
 Action roles configured with `requireRole()` are stable. The exact controller orchestration remains internal.
 

@@ -238,8 +238,8 @@ CSV handling:
 
 | Step | Behavior |
 |---|---|
-| Header row | The first CSV row is skipped. |
-| Column mapping | Row values are mapped by position to `withColumns()`. |
+| Header row | The first CSV row is always read as the header. It is skipped when values are mapped by position, and used to select columns when `withColumnMapping()` is set. |
+| Column mapping | Without `withColumnMapping()`, row values are mapped by position to `withColumns()`. With it, they are selected by header name: see [Mapping columns by CSV header](#mapping-columns-by-csv-header). |
 | Short rows | Missing values are padded with empty strings. |
 | Long rows | Extra values beyond configured columns are ignored. |
 | Flush | The data provider is flushed every `withChunkSize()` successful rows and once at the end. |
@@ -260,7 +260,7 @@ Errors shown to the user include:
 
 | Error source | Result |
 |---|---|
-| Missing columns or handler | `ImportAction is not properly configured...` |
+| Missing handler, or neither `withColumns()` nor `withColumnMapping()` | `ImportAction is not properly configured...` |
 | Invalid or missing uploaded file | `No valid file uploaded.` |
 | Handler returns a string or `TranslatableMessage` | Localized `Line N: message` |
 | Handler throws an exception | `Line N: exception message` |
@@ -268,6 +268,40 @@ Errors shown to the user include:
 | Final flush fails | `Final flush failed: message` |
 
 Import requires the action to be configured. Authorization checks the global guard role, `LUMINE_ADMIN_IMPORT` and the action `requireRole()`.
+
+### Mapping columns by CSV header
+
+`withColumnMapping(array $mapping)` selects CSV columns by header name instead of by position. It suits files whose columns are reordered, carry extra columns, or use headers that differ from the keys your handler expects. `$mapping` is an `array<string, string>`: each key is a header exactly as written in the first row of the CSV, each value is the key under which that cell is passed to the handler in `$row`. The default is an empty array, which keeps the positional behavior of `withColumns()`; `getColumnMapping()` returns the configured array.
+
+```php
+ImportAction::make()
+    ->withColumnMapping(['Nom' => 'name', 'Courriel' => 'email'])
+    ->withHandler(function (array $row, DataProviderInterface $provider): ?string {
+        $user = new User();
+        $user->setName($row['name']);
+        $user->setEmail($row['email']);
+        $provider->persist($user);
+
+        return null;
+    })
+```
+
+With this file, the handler receives `['name' => 'Alice', 'email' => 'alice@example.com']` for the first data row; the `ExtraColumn` column is ignored:
+
+```text
+Nom,Courriel,ExtraColumn
+Alice,alice@example.com,ignored
+```
+
+Rules:
+
+- A non-empty mapping takes precedence over `withColumns()`: row values come only from the mapping, and `withColumns()` is no longer required. A handler is still required. When both are set, `withColumns()` only feeds the expected-columns hint of the import page; when only the mapping is set, that hint is not displayed.
+- Headers are matched exactly: case and surrounding whitespace matter. A UTF-8 byte-order mark, which the bundle's own CSV export and Excel's "CSV UTF-8" format write at the start of the file, is not stripped: it becomes part of the first header, so a mapping key for the first column does not match such a file.
+- A CSV column whose header is not a key of the mapping is ignored.
+- A mapped header that is missing from the file is not reported: its key is simply absent from `$row`. Read optional keys defensively (`$row['email'] ?? null`) or return a line-level error from the handler.
+- A row shorter than the header gives an empty string for the missing cells. Values are the strings read from the CSV.
+- If two headers are mapped to the same key, the right-most column of the file wins.
+- The bundle does not check the mapped keys against the entity. The handler decides what to do with `$row`.
 
 ## Bulk Actions
 
