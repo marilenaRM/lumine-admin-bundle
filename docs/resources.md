@@ -369,6 +369,8 @@ public function configureFilters(): FilterCollection
 
 Filters are applied to the query returned by `findDataCollection()`. The default filter alias is `e`; filters keeping that default are automatically rewritten to the detected root alias of the resource query before being applied. Call `setAlias()` explicitly on a filter to use a specific alias and bypass the rewrite.
 
+Override `getFilterLayout()` to change how the filter bar is presented (inline, collapsible panel or above the content); see [Filter Layout](filters.md#filter-layout).
+
 `QueryBuilderFilter` is opt-in and exposes only resource-whitelisted fields and built-in operators. Browser state is validated against that configuration and values are parameterized before Doctrine executes the query. See the [Filter reference](filters.md#querybuilderfilter) for its supported types and limits.
 
 ### List Widgets
