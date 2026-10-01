@@ -89,6 +89,30 @@ final class AutocompleteControllerTest extends WebTestCase
         $this->assertSame('JavaScript', $data['results'][0]['label']);
     }
 
+    public function testTreatsLikeSpecialCharactersAsLiterals(): void
+    {
+        foreach (['100% off', '100X off', 'SKU_A', 'SKUXA', 'a!b', 'a!!b', 'a\\b', 'ab'] as $name) {
+            $this->createTag($name);
+        }
+
+        $this->client->loginUser($this->createAdminUser());
+
+        $expectations = [
+            '100%' => ['100% off'],
+            'SKU_' => ['SKU_A'],
+            'a!b' => ['a!b'],
+            'a\\b' => ['a\\b'],
+        ];
+
+        foreach ($expectations as $term => $labels) {
+            $this->client->request('GET', '/admin/autocomplete/tag/name?q=' . rawurlencode((string) $term));
+
+            $this->assertResponseIsSuccessful();
+            $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+            $this->assertSame($labels, array_column($data['results'], 'label'), sprintf('Term "%s"', $term));
+        }
+    }
+
     public function testReturnsAllWhenQueryEmpty(): void
     {
         $this->createTag('A');

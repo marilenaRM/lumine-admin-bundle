@@ -228,7 +228,7 @@ By default, fields also drive the detail page. Override `configureInfolist()` to
 
 Index fields marked with `toggleable()` appear in the list's **Columns** menu. The browser stores hidden field names per resource; this client preference does not change server-side search, sorting, filtering or exports. Without JavaScript or usable client storage, the server-rendered fallback shows all authorized list fields.
 
-Searchable fields use a case-insensitive `LIKE` query. User-entered `%` and `_` characters are escaped and matched literally instead of acting as SQL wildcards.
+Searchable fields use a case-insensitive `LIKE` query with an explicit `ESCAPE '!'` clause. User-entered `%` and `_` characters are escaped and matched literally instead of acting as SQL wildcards, whatever the database platform.
 
 For the complete field list, see the [Field reference](fields.md).
 
@@ -624,7 +624,7 @@ public function configureGlobalSearchFields(): array
 }
 ```
 
-Global search queries the configured fields with a case-insensitive `LIKE`, independently of the database collation. It excludes soft-deleted records, limits each resource to five results and links results to `admin_resource_show`. The first configured field is used as the result label.
+Global search queries the configured fields with a case-insensitive `LIKE`, independently of the database collation. User-entered `%` and `_` characters match literally, as in the list search. It excludes soft-deleted records, limits each resource to five results and links results to `admin_resource_show`. The first configured field is used as the result label.
 
 Global search checks `LUMINE_ADMIN_LIST` for each resource and `LUMINE_ADMIN_VIEW` for each returned record.
 

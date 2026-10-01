@@ -106,6 +106,29 @@ final class GlobalSearchComponentTest extends KernelTestCase
         $this->assertStringNotContainsString('Global SKUXA', $underscoreHtml);
     }
 
+    public function testTreatsEscapeCharacterAndBackslashAsLiterals(): void
+    {
+        $this->createProduct('Global Bang a!b');
+        $this->createProduct('Global Bang a!!b');
+        $this->createProduct('Global Path a\\b');
+        $this->createProduct('Global Path ab');
+
+        $component = $this->createLiveComponent(name: 'Admin:GlobalSearch', data: [])
+            ->actingAs($this->createAdminUser());
+
+        $component->set('query', 'a!b');
+        $bangHtml = $component->render()->toString();
+
+        $this->assertStringContainsString('Global Bang a!b', $bangHtml);
+        $this->assertStringNotContainsString('Global Bang a!!b', $bangHtml);
+
+        $component->set('query', 'a\\b');
+        $backslashHtml = $component->render()->toString();
+
+        $this->assertStringContainsString('Global Path a\\b', $backslashHtml);
+        $this->assertStringNotContainsString('Global Path ab', $backslashHtml);
+    }
+
     public function testFindsArticleByTitle(): void
     {
         $this->createArticle('GlobalSearchTestArticleXYZ');
