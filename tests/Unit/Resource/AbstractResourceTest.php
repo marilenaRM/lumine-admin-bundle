@@ -408,6 +408,95 @@ final class AbstractResourceTest extends TestCase
         self::assertFalse($resource->isEntityDeleted(new BklSiblingTwo()));
     }
 
+    public function testSoftDeleteWritesDeletedAtOnADoctrineProxySubclassInstance(): void
+    {
+        // BKL-392: a Doctrine proxy is a subclass of the entity and cannot see the
+        // parent's private 'deletedAt'; the write must reflect the declared class.
+        $resource = $this->bklSoftDeletableResource();
+        $entity = new BklSoftDeletableProxy();
+
+        $resource->softDelete($entity);
+
+        self::assertInstanceOf(\DateTimeImmutable::class, $entity->getDeletedAt());
+    }
+
+    public function testRestoreResetsDeletedAtOnADoctrineProxySubclassInstance(): void
+    {
+        $resource = $this->bklSoftDeletableResource();
+        $entity = new BklSoftDeletableProxy();
+        $resource->softDelete($entity);
+
+        $resource->restore($entity);
+
+        self::assertNull($entity->getDeletedAt());
+    }
+
+    public function testIsEntityDeletedFollowsSoftDeleteAndRestoreOnADoctrineProxySubclassInstance(): void
+    {
+        $resource = $this->bklSoftDeletableResource();
+        $entity = new BklSoftDeletableProxy();
+
+        $resource->softDelete($entity);
+        self::assertTrue($resource->isEntityDeleted($entity));
+
+        $resource->restore($entity);
+        self::assertFalse($resource->isEntityDeleted($entity));
+    }
+
+    public function testSoftDeleteAndRestoreStillWorkOnAPlainEntityWithoutTheInterface(): void
+    {
+        $resource = $this->bklSoftDeletableResource();
+        $entity = new BklSoftDeletable();
+
+        $resource->softDelete($entity);
+        self::assertInstanceOf(\DateTimeImmutable::class, $entity->getDeletedAt());
+        self::assertTrue($resource->isEntityDeleted($entity));
+
+        $resource->restore($entity);
+        self::assertNull($entity->getDeletedAt());
+        self::assertFalse($resource->isEntityDeleted($entity));
+    }
+
+    public function testSoftDeleteAndRestoreStillUseTheInterfaceWhenImplemented(): void
+    {
+        $resource = $this->bklSoftDeletableResource();
+        $entity = new BklInterfaceSoftDeletable();
+
+        $resource->softDelete($entity);
+        self::assertInstanceOf(\DateTimeImmutable::class, $entity->getDeletedAt());
+        self::assertTrue($resource->isEntityDeleted($entity));
+
+        $resource->restore($entity);
+        self::assertNull($entity->getDeletedAt());
+    }
+
+    public function testSoftDeleteAndRestoreStillThrowWhenTheEntityClassHasNoDeletedAtProperty(): void
+    {
+        $resource = new class extends AbstractResource {
+            public function getEntityClass(): string { return BklSiblingTwo::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+
+        try {
+            $resource->softDelete(new BklSiblingTwo());
+            self::fail('softDelete() must throw ReflectionException.');
+        } catch (\ReflectionException) {
+        }
+
+        $this->expectException(\ReflectionException::class);
+        $resource->restore(new BklSiblingTwo());
+    }
+
+    private function bklSoftDeletableResource(): AbstractResource
+    {
+        return new class extends AbstractResource {
+            public function getEntityClass(): string { return BklSoftDeletable::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+    }
+
     public function testConfigureFormOptionsReturnsEmptyArrayByDefault(): void
     {
         $resource = $this->bareResource();
@@ -517,4 +606,36 @@ class BklSiblingOne extends BklSiblingParent
 
 class BklSiblingTwo extends BklSiblingParent
 {
+}
+
+// BKL-392: private 'deletedAt' without SoftDeletableInterface, and a subclass standing in for a Doctrine proxy.
+class BklSoftDeletable
+{
+    private ?\DateTimeImmutable $deletedAt = null;
+
+    public function getDeletedAt(): ?\DateTimeImmutable
+    {
+        return $this->deletedAt;
+    }
+}
+
+class BklSoftDeletableProxy extends BklSoftDeletable
+{
+}
+
+class BklInterfaceSoftDeletable implements SoftDeletableInterface
+{
+    private ?\DateTimeImmutable $deletedAt = null;
+
+    public function getDeletedAt(): ?\DateTimeImmutable
+    {
+        return $this->deletedAt;
+    }
+
+    public function setDeletedAt(?\DateTimeImmutable $deletedAt): static
+    {
+        $this->deletedAt = $deletedAt;
+
+        return $this;
+    }
 }

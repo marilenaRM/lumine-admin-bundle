@@ -7,6 +7,7 @@ namespace LumineAdmin\Resource;
 use Doctrine\Inflector\InflectorFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Doctrine\Persistence\Proxy;
 use LumineAdmin\Action\ActionCollection;
 use LumineAdmin\Action\ActionGroupCollection;
 use LumineAdmin\Action\BulkActionCollection;
@@ -387,7 +388,7 @@ abstract class AbstractResource implements LoggerAwareInterface
             $entity->setDeletedAt(new \DateTimeImmutable());
             return;
         }
-        (new \ReflectionClass($entity))->getProperty('deletedAt')->setValue($entity, new \DateTimeImmutable());
+        $this->writeDeletedAt($entity, new \DateTimeImmutable());
     }
 
     public function restore(object $entity): void
@@ -396,7 +397,18 @@ abstract class AbstractResource implements LoggerAwareInterface
             $entity->setDeletedAt(null);
             return;
         }
-        (new \ReflectionClass($entity))->getProperty('deletedAt')->setValue($entity, null);
+        $this->writeDeletedAt($entity, null);
+    }
+
+    private function writeDeletedAt(object $entity, ?\DateTimeImmutable $value): void
+    {
+        // Reflect the declared entity class: a Doctrine proxy is a subclass that cannot
+        // see the parent's private property (same reason as isEntityDeleted()). An
+        // uninitialized proxy is loaded first, or its lazy load would overwrite the write.
+        if ($entity instanceof Proxy && !$entity->__isInitialized()) {
+            $entity->__load();
+        }
+        (new \ReflectionClass($this->getEntityClass()))->getProperty('deletedAt')->setValue($entity, $value);
     }
 
     public function countDataCollection(): int
