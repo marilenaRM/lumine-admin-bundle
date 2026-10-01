@@ -13,7 +13,7 @@ lumine_admin:
     rtl_locales: ['ar', 'he', 'fa', 'ur']   # default
 ```
 
-`rtl_locales` defaults to `['ar', 'he', 'fa', 'ur']` (Arabic, Hebrew, Persian, Urdu) and does not need to be a subset of `locales` — a locale can be marked RTL without being exposed in the language switcher (e.g. set via `AdminLocaleListener`/application logic rather than the switcher). The base layout (`templates/layout.html.twig`) exposes the configured list as the `admin.rtl_locales` Twig global and computes `dir` locally: `{% set text_direction = app.request.locale in admin.rtl_locales ? 'rtl' : 'ltr' %}`, then `<html lang="{{ app.request.locale }}" dir="{{ text_direction }}">`. This mirrors the existing `admin.locales` pattern already used a few lines below for the language switcher, rather than introducing a separate PHP-side direction resolver.
+`rtl_locales` defaults to `['ar', 'he', 'fa', 'ur']` (Arabic, Hebrew, Persian, Urdu) and does not need to be a subset of `locales` — a locale can be marked RTL without being exposed in the language switcher (e.g. set by the application's own locale logic rather than the switcher). The base layout (`templates/layout.html.twig`) exposes the configured list as the `admin.rtl_locales` Twig global and computes `dir` locally: `{% set text_direction = app.request.locale in admin.rtl_locales ? 'rtl' : 'ltr' %}`, then `<html lang="{{ app.request.locale }}" dir="{{ text_direction }}">`. This mirrors the existing `admin.locales` pattern already used a few lines below for the language switcher, rather than introducing a separate PHP-side direction resolver.
 
 Applications with a fully custom locale list only need to list the RTL ones they actually enable; the default already covers the four most common RTL admin locales.
 
