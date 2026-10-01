@@ -64,7 +64,7 @@ Applications may register Symfony voters for these attributes and subjects. The 
 
 Applications that use a persistence layer other than Doctrine ORM should register a custom `DataProviderInterface` implementation rather than overriding `findDataCollection()`. See the [Data Provider](#data-provider) section below.
 
-Generated record routes accept any non-slash identifier segment. `findDataItem()` accepts `int|string`, so resources may resolve numeric IDs, UUIDs, slugs or other string identifiers as long as the value does not contain `/`. Generated record links use `getEntityIdentifier()` so resources whose Doctrine primary key is not named `id`, or whose public admin identifier is a slug, should override it.
+Generated record routes accept any non-slash identifier segment. `findDataItem()` accepts `int|string`, so resources may resolve numeric IDs, UUIDs, slugs or other string identifiers as long as the value does not contain `/`. Generated record links use `getEntityIdentifier()` so resources whose Doctrine primary key is not named `id`, or whose public admin identifier is a slug, should override it. The default returns a `Stringable` identifier, such as a Symfony `Uuid`, as its string form.
 
 `AsAdminResource` is a stable attribute for declaring label, slug, icon, order, and per-page metadata.
 

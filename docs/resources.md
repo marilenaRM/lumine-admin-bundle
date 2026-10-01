@@ -192,7 +192,7 @@ public function getEntityLabel(object $entity): string
 
 ### `getEntityIdentifier()`
 
-Generated record links use `getEntityIdentifier(object $entity)` when building detail, edit, delete, restore, modal and relation URLs. The default implementation calls `getId()`. Override it when the public admin identifier is stored in another property, such as a UUID, code or slug:
+Generated record links use `getEntityIdentifier(object $entity)` when building detail, edit, delete, restore, modal and relation URLs. The default implementation calls `getId()`: an `int` or `string` identifier is returned as is, and an object identifier with `__toString()` (a Symfony `Uuid` or `Ulid`, for example) is returned as its string form. That string comes back from the route to `findDataItem()`, and Doctrine's default `find()` accepts it for a primary key mapped with Symfony's `uuid` or `ulid` Doctrine type, so such an entity needs no override. Override the method when the public admin identifier is stored in another property than the primary key, such as a code, a slug or a UUID column that is not the primary key, or when the entity has no `getId()` (a primary key under another name, such as `code`):
 
 ```php
 public function getEntityIdentifier(object $entity): string|int
