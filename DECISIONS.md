@@ -951,3 +951,22 @@ Consequences :
 - amende DEC-048 : son ordre historique perd l'étape `canCreate()`, et l'affirmation de la docstring de `InlineCreateAccess` selon laquelle les contrôles sont ceux de la page de création vaut désormais pour l'ensemble des contrôles, seul leur ordre différant, ce qui touche le message et jamais l'issue ;
 - les tests unitaires de BKL-391 qui épinglaient la branche retirée sont remplacés ;
 - `grep -rn "canCreate()" src` ne trouve plus l'appel que dans `AbstractResource` et `ResourcePermissionVoter`.
+## DEC-050 - `getEntityIdentifier()` renvoie la forme chaîne d'un identifiant `Stringable`
+
+Statut : accepted
+
+Contexte : `getEntityIdentifier()` (typé `string|int`, fichier en `strict_types`) renvoyait `getId()` tel quel ; un identifiant `Uuid`/`Ulid` de Symfony levait une `TypeError` sur tout chemin qui construit une URL ou un identifiant d'enregistrement : la liste, show, edit, la redirection après création, la réplication, la création inline, l'autocomplétion, le journal d'audit et le précédent/suivant, alors que les routes `{id}` (`[^/]+`) acceptent sa forme chaîne (BKL-393).
+
+Alternatives écartées :
+
+- (a) documenter que seuls les identifiants scalaires sont pris en charge : rejeté par l'utilisateur le 2026-10-01 ;
+- (b) tout convertir en chaîne : changerait le type JSON de l'`id` des réponses d'autocomplétion et de création inline pour les identifiants entiers ;
+- (c) dépendre de `symfony/uid` et tester `AbstractUid` : nouvelle dépendance pour un test que `\Stringable` couvre sans elle.
+
+Decision : la méthode convertit un identifiant `\Stringable` avec `(string)` ; `int` et `string` passent inchangés ; la signature ne change pas.
+
+Consequences :
+
+- la forme chaîne doit être acceptée par `findDataItem()` (vrai pour `find()` de Doctrine sur une clé mappée avec les types `uuid`/`ulid` de Symfony ; un fournisseur de données non Doctrine doit l'accepter dans `findOne()`) ;
+- un identifiant `BackedEnum` ou un autre objet non `Stringable` lève toujours une `TypeError` ;
+- le précédent/suivant compare déjà par `strval` et les identifiants voisins, des objets `Uid` hydratés par Doctrine, sont convertis par le générateur d'URL.

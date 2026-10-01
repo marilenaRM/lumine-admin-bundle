@@ -149,6 +149,84 @@ final class AbstractResourceTest extends TestCase
         self::assertSame('#42', $resource->getEntityLabel($entity));
     }
 
+    public function testGetEntityIdentifierCastsStringableIdentifierToString(): void
+    {
+        $resource = $this->bareResource();
+        $entity = new class {
+            public function getId(): object
+            {
+                return new class {
+                    public function __toString(): string
+                    {
+                        return '0190f3a1-7c2e-7d4b-9a1e-3b5c6d7e8f90';
+                    }
+                };
+            }
+        };
+
+        self::assertSame('0190f3a1-7c2e-7d4b-9a1e-3b5c6d7e8f90', $resource->getEntityIdentifier($entity));
+    }
+
+    public function testGetEntityIdentifierKeepsIntIdentifier(): void
+    {
+        $resource = $this->bareResource();
+        $entity = new class {
+            public function getId(): int
+            {
+                return 42;
+            }
+        };
+
+        self::assertSame(42, $resource->getEntityIdentifier($entity));
+    }
+
+    public function testGetEntityIdentifierKeepsStringIdentifier(): void
+    {
+        $resource = $this->bareResource();
+        $entity = new class {
+            public function getId(): string
+            {
+                return 'code-064';
+            }
+        };
+
+        self::assertSame('code-064', $resource->getEntityIdentifier($entity));
+    }
+
+    public function testGetEntityIdentifierThrowsWithoutIdentifier(): void
+    {
+        $resource = $this->bareResource();
+        $entity = new class {
+            public function getId(): ?int
+            {
+                return null;
+            }
+        };
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('has no identifier.');
+
+        $resource->getEntityIdentifier($entity);
+    }
+
+    public function testGetEntityLabelFallsBackToStringableIdentifier(): void
+    {
+        $resource = $this->bareResource();
+        $entity = new class {
+            public function getId(): object
+            {
+                return new class {
+                    public function __toString(): string
+                    {
+                        return '0190f3a1-7c2e-7d4b-9a1e-3b5c6d7e8f90';
+                    }
+                };
+            }
+        };
+
+        self::assertSame('#0190f3a1-7c2e-7d4b-9a1e-3b5c6d7e8f90', $resource->getEntityLabel($entity));
+    }
+
     public function testResolveBadgeReturnsZeroWithoutCallback(): void
     {
         $resource = $this->bareResource();

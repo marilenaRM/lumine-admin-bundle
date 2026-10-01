@@ -296,9 +296,15 @@ abstract class AbstractResource implements LoggerAwareInterface
         return new $entityClass();
     }
 
+    /**
+     * The default reads getId(); a Stringable identifier, such as a Symfony Uuid or Ulid, is returned
+     * as its string form, which is what findDataItem() later receives from the route.
+     */
     public function getEntityIdentifier(object $entity): string|int
     {
-        return $entity->getId() ?? throw new \LogicException(sprintf('Entity "%s" has no identifier.', $entity::class));
+        $id = $entity->getId() ?? throw new \LogicException(sprintf('Entity "%s" has no identifier.', $entity::class));
+
+        return $id instanceof \Stringable ? (string) $id : $id;
     }
 
     public function getEntityLabel(object $entity): string
