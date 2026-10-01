@@ -10,7 +10,7 @@ For the route-name, template, and backward compatibility contract, see the [Publ
 composer require marilenarm/lumine-admin-bundle
 ```
 
-The package requires Symfony, Doctrine ORM and Symfony UX LiveComponent. Install the frontend/runtime packages expected by the bundled UI templates in your application:
+The package requires Symfony and Symfony UX LiveComponent; Doctrine ORM is optional (required for the Doctrine data providers and built-in query features). Install the frontend/runtime packages expected by the bundled UI templates in your application:
 
 ```bash
 composer require symfony/asset symfony/asset-mapper symfony/ux-live-component symfonycasts/tailwind-bundle
@@ -493,8 +493,8 @@ though the rest of the bundle does not.
 The bundle package requires:
 
 - PHP 8.3+
-- Symfony FrameworkBundle, TwigBundle, Form, Security, Validator and Translation 6.4 or 7.x
-- Doctrine ORM 2.17+ or 3.x with DoctrineBundle 2.11+
+- Symfony FrameworkBundle, TwigBundle, Form, Security, Validator and Translation 6.4, 7.x or 8.x
+- Doctrine ORM 2.17+ or 3.x with DoctrineBundle 2.11+ _(optional — required for Doctrine data providers and built-in query features)_
 - Symfony UX LiveComponent
 
 The consuming application must also provide the frontend/runtime integration used by the templates. These packages are not direct bundle requirements:

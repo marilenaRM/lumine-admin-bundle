@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/marilenaRM/lumine-admin-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/marilenaRM/lumine-admin-bundle/actions/workflows/ci.yml)
 [![PHP](https://img.shields.io/badge/PHP-%3E%3D8.3-8892BF)](https://php.net)
-[![Symfony](https://img.shields.io/badge/Symfony-6.4%7C7.x-000000)](https://symfony.com)
+[![Symfony](https://img.shields.io/badge/Symfony-6.4%7C7.x%7C8.x-000000)](https://symfony.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Modern Symfony admin panel — auto-generated CRUD from annotated Resource classes.
@@ -178,7 +178,7 @@ Open **`/admin`** — done.
 | Navigation | `configureNavigation()` — group sidebar resources via `NavigationGroup`, add external links via `NavigationLink`, insert dividers via `NavigationSeparator`; `setBadge(callable)` adds a live counter badge on any resource link |
 | Maker | `make:admin:resource` — interactive, autocomplete entity names |
 | Dark mode | Toggle in navbar, persisted to `localStorage` |
-| i18n | EN + FR translations bundled |
+| i18n | 20 locales bundled, including right-to-left Arabic — see [shipped locales](docs/configuration.md#locales-shipped-with-the-bundle) |
 | Export | CSV export (built-in); Excel `.xlsx` export when `phpoffice/phpspreadsheet` is installed — active filters applied, formula-injection safe |
 | Soft delete | Implement `SoftDeletableInterface` (or add a `deletedAt` property) — delete moves entities to trash, "Show deleted" toggle in list, Restore button per row |
 | Security | Global guard, prioritized Symfony voters for resources/records, per-action role override |
@@ -190,7 +190,7 @@ Open **`/admin`** — done.
 Bundle package:
 
 - PHP 8.3+
-- Symfony 6.4 | 7.x
+- Symfony 6.4 | 7.x | 8.x
 - Doctrine ORM 2.17+ | 3.x _(optional — required for Doctrine data providers and built-in query features)_
 - `symfony/ux-live-component`
 
