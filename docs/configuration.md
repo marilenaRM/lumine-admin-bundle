@@ -189,10 +189,22 @@ The `LumineAdminBundle` translation domain (`translations/LumineAdminBundle.*.ya
 | `pt` | Portuguese |
 | `nl` | Dutch |
 | `pl` | Polish |
+| `ar` | Arabic (right-to-left) |
+| `cs` | Czech |
+| `da` | Danish |
+| `el` | Greek |
+| `fi` | Finnish |
+| `hu` | Hungarian |
+| `ja` | Japanese |
+| `ko` | Korean |
+| `ru` | Russian |
+| `tr` | Turkish |
+| `uk` | Ukrainian |
+| `zh_CN` | Chinese (Simplified) |
 
 `en` is the reference locale: every other locale file is guaranteed, by an automated test, to expose the exact same set of translation keys — no missing or extra keys, and no empty values. Add any of these codes to `lumine_admin.locales` to expose them in the language switcher; no further setup is required.
 
-None of the shipped locales are right-to-left; enabling a RTL locale in `lumine_admin.locales` (or via `AdminLocaleListener`) requires contributing its `LumineAdminBundle.<locale>.yaml` translation file first (see below). See [RTL support](rtl.md) for the `rtl_locales` option and the logical-properties migration.
+`ar` is the one shipped right-to-left locale, and it is in the default `rtl_locales`, so once `ar` is in `lumine_admin.locales`, selecting it in the language switcher renders the admin with `dir="rtl"` without further setup. The other default right-to-left codes (`he`, `fa`, `ur`) have no shipped translation file: enabling one of them in `lumine_admin.locales` requires contributing its `LumineAdminBundle.<locale>.yaml` translation file first (see below). See [RTL support](rtl.md) for the `rtl_locales` option and the logical-properties migration.
 
 ### `rtl_locales`
 
@@ -206,7 +218,7 @@ Locale codes rendered right-to-left. When the current admin locale (`app.request
 
 To add a new locale to the bundle:
 
-1. Copy `translations/LumineAdminBundle.en.yaml` to `translations/LumineAdminBundle.<locale>.yaml` (e.g. `LumineAdminBundle.ja.yaml`).
+1. Copy `translations/LumineAdminBundle.en.yaml` to `translations/LumineAdminBundle.<locale>.yaml` (e.g. `LumineAdminBundle.sv.yaml`).
 2. Translate every value, keeping the key on the left untouched — the key tree must stay identical to the `en` file.
 3. Preserve placeholders exactly as written (`%count%`, `%label%`, `%field%`, `__item__`, etc.) — only translate the surrounding text.
 4. YAML quoting: wrap any value containing an apostrophe (`'`) in double quotes (`"..."`) instead of single quotes, since an unescaped `'` inside single-quoted YAML breaks parsing. Values without an apostrophe can use single or no quotes, matching the style of the surrounding file.
