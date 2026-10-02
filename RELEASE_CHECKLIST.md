@@ -2,7 +2,7 @@
 
 Derniere mise a jour : 2026-06-08
 
-Cette checklist doit etre verte avant de tagger une release publique stabilisee. Les commandes PHP/Composer/Symfony/PHPUnit doivent etre executees via Docker conformement a `AGENTS.md`.
+Cette checklist doit etre verte avant de tagger une release publique stabilisee. Les commandes PHP/Composer/Symfony/PHPUnit doivent etre executees via Docker conformement a [`CONTRIBUTING.md`](CONTRIBUTING.md#requirements).
 
 ## 1. Sources de verite
 
@@ -10,7 +10,7 @@ Cette checklist doit etre verte avant de tagger une release publique stabilisee.
 - [ ] `ROADMAP.md` contient les jalons actifs.
 - [ ] `DECISIONS.md` contient les decisions mainteneur durables.
 - [ ] Les anciens backlogs sont marques comme historiques.
-- [ ] `.codex/roadmap.md` ou les instructions agent pointent vers la roadmap courante.
+- [ ] Si des instructions agent sont versionnees, elles pointent vers `ROADMAP.md`.
 
 ## 2. Validation locale
 
@@ -35,7 +35,7 @@ Cette checklist doit etre verte avant de tagger une release publique stabilisee.
 ## 4. Composer et dependances
 
 - [x] `composer.json` requirements correspondent au README.
-- [ ] `app/composer.json` reste coherent avec le bundle teste.
+- [ ] Le `composer.json` de l'app de demo (depot `lumine-admin-app`) reste coherent avec le bundle teste.
 - [x] Doctrine ORM supporte dans README correspond a la contrainte Composer.
 - [x] `symfony/asset` et `symfony/asset-mapper` sont soit requis, soit documentes comme requirements d'application.
 - [x] `symfony/ux-live-component` est documente comme requirement.

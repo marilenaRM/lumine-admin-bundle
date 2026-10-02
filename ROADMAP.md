@@ -27,7 +27,7 @@ Livrables :
 - `BACKLOG.md` remplace par un backlog operationnel courant;
 - `ROADMAP.md`, `DECISIONS.md`, `RELEASE_CHECKLIST.md` crees;
 - anciens backlogs marques comme historiques;
-- `.codex/roadmap.md` ou instructions projet realignees.
+- instructions agent eventuelles realignees sur `ROADMAP.md`.
 
 Critere de sortie :
 
