@@ -73,8 +73,10 @@ TextFilter::make('name')
 It filters on:
 
 ```sql
-LOWER(e.name) LIKE LOWER(:filter_name) ESCAPE '!'
+LOWER(e.name) LIKE LOWER(:criteria_<hash>_<n>) ESCAPE '!'
 ```
+
+The parameter name is generated: `<hash>` is eight hexadecimal characters derived from the field reference and `<n>` is the number of parameters already bound to the query, so the exact name varies from one query to another. `e` is the default filter alias, replaced by the resource's root alias when that differs.
 
 The submitted value is wrapped in `%...%`. Case handling is explicit and does not depend on the database collation. Use it for string columns such as names, titles, slugs or email addresses.
 Literal `%`, `_` and `!` characters entered by the user are escaped with `!` before the query is executed, and the condition declares `ESCAPE '!'`, so they match literally whatever the database platform instead of acting as SQL wildcards.

@@ -279,7 +279,7 @@ public function configureFilters(): FilterCollection
 
 ### TextFilter
 
-Appends `WHERE e.field LIKE :val` (prefix/suffix wildcard).
+Appends `LOWER(e.field) LIKE LOWER(:param) ESCAPE '!'`, a case-insensitive *contains* match: the value is wrapped in `%...%` and its `%`, `_` and `!` characters are escaped.
 
 ```php
 TextFilter::make('name')->setLabel('Name')
