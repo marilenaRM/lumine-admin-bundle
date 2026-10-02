@@ -214,7 +214,7 @@ RelationField::forEntity('comments', Comment::class, 'content')
 
 ### CollectionField
 
-Inline editing for OneToMany collections with Symfony's `CollectionType` and Alpine.js UI (Add / Remove buttons, `data-prototype`).
+Inline editing for OneToMany collections with Symfony's `CollectionType` and a Stimulus controller (Add / Remove buttons, `data-prototype`).
 
 ```php
 CollectionField::forType('phoneNumbers', PhoneNumberType::class)

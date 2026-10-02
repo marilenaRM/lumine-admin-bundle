@@ -1,7 +1,7 @@
 # LumineAdminBundle — Technical Architecture
 
 > Quick onboarding reference for new contributors.
-> Stack: PHP 8.3+, Symfony 7.x, Doctrine ORM 3.x, Symfony UX (LiveComponent, Stimulus, Turbo), Tailwind CSS v4.
+> Stack: PHP 8.3+, Symfony 6.4 | 7.x | 8.x, Doctrine ORM 2.17+ | 3.x (optional), Symfony UX (LiveComponent, Stimulus, Turbo), Tailwind CSS v4.
 
 ---
 
