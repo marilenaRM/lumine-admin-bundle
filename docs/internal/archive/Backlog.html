@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SensioLabs Admin Bundle — Product Backlog</title>
+<title>Lumine Admin Bundle — Product Backlog</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -98,7 +98,7 @@ const STORIES = [
    role:'développeur intégrant le bundle',
    goal:'une arborescence src/ conforme aux conventions Symfony (PSR-4)',
    value:'le bundle soit compatible Symfony Flex dès l\'installation',
-   ac:['src/ contient Controller/, DependencyInjection/, Fields/, Registry/, Maker/, Forms/, Attributes/','AdminBundle.php extends AbstractBundle','composer.json autoload PSR-4 SensioLabs\\AdminBundle\\','Enregistrable dans config/bundles.php'],
+   ac:['src/ contient Controller/, DependencyInjection/, Fields/, Registry/, Maker/, Forms/, Attributes/','AdminBundle.php extends AbstractBundle','composer.json autoload PSR-4 LumineAdmin\\','Enregistrable dans config/bundles.php'],
    tech:'AbstractBundle · PSR-4 · Symfony Flex skeleton'},
   {id:'US-002',epicId:'E1',sprint:1,sp:5,priority:'Critical',
    title:'Configuration YAML via ConfigTreeBuilder',
@@ -587,7 +587,7 @@ const OverviewTab = () => {
                   fontSize:'0.85rem',fontWeight:800,color:m.color,fontFamily:MONO,flexShrink:0}}>{m.ini}</div>
                 <div>
                   <div style={{fontWeight:700,color:C.text,fontSize:'0.88rem'}}>{m.role}</div>
-                  <div style={{fontSize:'0.72rem',color:m.color,marginTop:1}}>SensioLabs Admin Bundle</div>
+                  <div style={{fontSize:'0.72rem',color:m.color,marginTop:1}}>Lumine Admin Bundle</div>
                 </div>
               </div>
               <div style={{display:'flex',flexDirection:'column',gap:4,marginBottom:12}}>
@@ -841,7 +841,7 @@ function App() {
               <span style={{fontFamily:MONO,fontSize:'0.7rem',fontWeight:800,color:C.purple}}>SL</span>
             </div>
             <div>
-              <span style={{fontWeight:700,fontSize:'0.88rem',color:C.text}}>SensioLabs Admin Bundle</span>
+              <span style={{fontWeight:700,fontSize:'0.88rem',color:C.text}}>Lumine Admin Bundle</span>
               <span style={{fontSize:'0.72rem',color:C.muted,marginLeft:8}}>Product Backlog — MVP Open Source</span>
             </div>
           </div>
